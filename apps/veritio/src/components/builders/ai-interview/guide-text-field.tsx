@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { writtenIn } from './guide-language'
 import { ProblemLines } from './problem-lines'
 import { useShownProblems } from './use-shown-problems'
+import { useSteadyCursor } from './use-steady-cursor'
 
 interface GuideTextFieldProps {
   id: string
@@ -52,12 +53,13 @@ export function GuideTextField({
 }: GuideTextFieldProps) {
   const { shown, onBlur } = useShownProblems(problems ?? NO_PROBLEMS, { isFilled: value.trim() !== '', isRevealed })
   const isNearLimit = value.length > maxLength * 0.8
+  const rememberCursor = useSteadyCursor(value)
 
   return (
     <div className="space-y-2">
-      <div className="flex min-h-6 items-center justify-between gap-2">
+      <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <Label htmlFor={id}>{label}</Label>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           {refineContext && !disabled && (
             <AiRefineButton
               value={value}
@@ -79,7 +81,11 @@ export function GuideTextField({
         ref={ref}
         id={id}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => {
+          rememberCursor(event.currentTarget)
+          onChange(event.target.value)
+        }}
+        onSelect={(event) => rememberCursor(event.currentTarget)}
         onBlur={onBlur}
         lang={writtenIn(value)}
         placeholder={placeholder}

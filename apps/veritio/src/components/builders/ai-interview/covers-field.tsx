@@ -106,7 +106,7 @@ export function CoversField({ covers, onChange, hasFollowUps }: CoversFieldProps
         </ul>
       )}
       {isFull ? (
-        <p className="text-xs text-muted-foreground">That is the most: {GUIDE_LIMITS.covers} points for each question.</p>
+        <p className="text-xs text-muted-foreground">A question has room for {GUIDE_LIMITS.covers} points.</p>
       ) : (
         <Button
           ref={addRef}

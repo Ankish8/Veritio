@@ -87,7 +87,9 @@ export function SuggestionsDialog({
               <Button variant="outline" className="focus-visible:border-foreground" onClick={onClose}>
                 Close
               </Button>
-              <Button onClick={onRetry}>Try again</Button>
+              <Button className="focus-visible:bg-foreground/75" onClick={onRetry}>
+                Try again
+              </Button>
             </DialogFooter>
           </>
         )}

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/sonner'
 import { GUIDE_LIMITS } from '@/lib/ai-interview/guide-limits'
 import { cn } from '@/lib/utils'
-import { useAiInterviewActions, useAiInterviewGuide } from '@/stores/study-builder'
+import { useAiInterviewActions, useAiInterviewBuilderStore, useAiInterviewGuide } from '@/stores/study-builder'
 import { InterviewTime } from './interview-time'
 import { NoQuestions, SUGGEST_ID } from './no-questions'
 import { questionCardId } from './question-card'
@@ -15,6 +15,7 @@ import { QuestionList } from './question-list'
 import { isBlank } from './question-text'
 import { SuggestionsDialog } from './suggestions-dialog'
 import { UNDO_ID, UndoRow } from './undo-row'
+import { useFocusAfterRender } from './use-focus-after-render'
 import { useJumpTarget } from './use-jump-target'
 import { useQuestionEditing } from './use-question-editing'
 import { useQuestionSuggestions } from './use-question-suggestions'
@@ -36,8 +37,8 @@ export function QuestionSection({ studyId, isReadOnly, hasModel, onGoalNeeded }:
   const editing = useQuestionEditing()
   const { isOpen, suggestions, request, close } = useQuestionSuggestions(studyId)
   const { ref, highlightClassName } = useJumpTarget('no_questions')
-  const addRef = useRef<HTMLButtonElement>(null)
   const focusAfterDialog = useRef(SUGGEST_ID)
+  const focusAfterRender = useFocusAfterRender()
 
   const { questions } = guide
   const { openIds, undo } = editing
@@ -68,15 +69,23 @@ export function QuestionSection({ studyId, isReadOnly, hasModel, onGoalNeeded }:
     target?.scrollIntoView({ block: 'nearest' })
   }
 
+  /** The focus goes to the question that is now where the notice was. One that comes back takes it by itself. */
+  const closeNotice = (index: number, act: () => void) => {
+    focusAfterRender(() => {
+      if (document.activeElement !== document.body) return null
+      const { questions: now } = useAiInterviewBuilderStore.getState().guide
+      const next = now[Math.min(index, now.length - 1)]
+      return document.getElementById(next ? questionCardId(next.id) : SUGGEST_ID)
+    })
+    act()
+  }
+
   const undoRow = undo && (
     <UndoRow
       key={undo.key}
       message={undo.message}
-      onUndo={editing.runUndo}
-      onDismiss={() => {
-        editing.dismissUndo()
-        addRef.current?.focus()
-      }}
+      onUndo={() => closeNotice(undo.index, editing.runUndo)}
+      onDismiss={() => closeNotice(undo.index, editing.dismissUndo)}
     />
   )
 
@@ -136,7 +145,12 @@ export function QuestionSection({ studyId, isReadOnly, hasModel, onGoalNeeded }:
               onRemove={editing.remove}
             />
             <div className="flex flex-wrap items-center gap-3">
-              <Button ref={addRef} variant="secondary" disabled={isFull} className="focus-visible:bg-accent" onClick={editing.add}>
+              <Button
+                variant="secondary"
+                disabled={isFull}
+                className="border border-transparent focus-visible:border-foreground"
+                onClick={editing.add}
+              >
                 <Plus className="mr-2" />
                 Add question
               </Button>

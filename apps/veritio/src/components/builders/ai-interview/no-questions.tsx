@@ -40,7 +40,7 @@ export function NoQuestions({ hasModel, isGoalReady, onSuggest, onWrite }: NoQue
       }
       secondaryContent={
         <div className="flex flex-wrap justify-center gap-2">
-          <Button id={SUGGEST_ID} onClick={onSuggest}>
+          <Button id={SUGGEST_ID} className="focus-visible:bg-foreground/75" onClick={onSuggest}>
             <Sparkles className="mr-2" />
             Suggest questions
           </Button>

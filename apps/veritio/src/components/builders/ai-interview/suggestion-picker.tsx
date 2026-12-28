@@ -92,7 +92,11 @@ export function SuggestionPicker({ suggestions, existing, onAdd, onReplace, onRe
             Replace my {count(existing)}
           </Button>
         )}
-        <Button disabled={picked.length === 0 || isTooMany} onClick={() => onAdd(picked)}>
+        <Button
+          className="focus-visible:bg-foreground/75"
+          disabled={picked.length === 0 || isTooMany}
+          onClick={() => onAdd(picked)}
+        >
           Add {count(picked.length)}
         </Button>
       </DialogFooter>

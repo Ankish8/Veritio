@@ -2,6 +2,8 @@
 
 import { useCallback, useState } from 'react'
 import type { DraftQuestion } from '@veritio/interview-engine'
+import { toast } from '@/components/ui/sonner'
+import { GUIDE_LIMITS } from '@/lib/ai-interview/guide-limits'
 import { useAiInterviewActions, useAiInterviewBuilderStore } from '@/stores/study-builder'
 import { isBlank } from './question-text'
 
@@ -46,7 +48,10 @@ export function useQuestionEditing() {
   const duplicate = useCallback(
     (id: string) => {
       const copyId = duplicateQuestion(id)
-      if (!copyId) return
+      if (!copyId) {
+        toast.info(`A guide has room for ${GUIDE_LIMITS.questions} questions.`)
+        return
+      }
       setUndo(null)
       setNewId(copyId)
       setOpen(copyId, true)

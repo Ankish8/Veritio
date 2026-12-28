@@ -62,7 +62,7 @@ function GuideEditor({ studyId, isReadOnly }: InterviewTabProps) {
               value={guide.goal}
               onChange={(goal) => updateGuide({ goal })}
               maxLength={GUIDE_LIMITS.goal.max}
-              hint="Only your team and the AI interviewer see this. It decides what is worth a follow-up."
+              hint="Only your team and the AI interviewer see this. The interviewer uses it to decide when to follow up."
               placeholder="For example: Find out how people with a small shop keep track of who owes them money, and what goes wrong."
               problems={guideProblems(guide).filter(({ code }) => code === 'goal')}
               isRevealed={isHighlighted || isGoalNeeded}

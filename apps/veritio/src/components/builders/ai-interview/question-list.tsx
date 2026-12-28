@@ -13,6 +13,7 @@ import {
   useSensors,
   type DragEndEvent,
   type DragStartEvent,
+  type Modifier,
   type UniqueIdentifier,
 } from '@dnd-kit/core'
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -59,6 +60,15 @@ export function QuestionList({
   const positionOf = (id: UniqueIdentifier) => questions.findIndex((question) => question.id === id)
   const nameOf = (id: UniqueIdentifier) => `Question ${positionOf(id) + 1}`
 
+  /** Below the list, a card would make the page longer and longer while it scrolls. */
+  const stayInList: Modifier = ({ transform, draggingNodeRect }) => {
+    const list = listRef.current?.getBoundingClientRect()
+    if (!list || !draggingNodeRect) return transform
+    const highest = list.top - draggingNodeRect.top
+    const lowest = list.bottom - draggingNodeRect.bottom
+    return { ...transform, y: Math.min(Math.max(transform.y, highest), lowest) }
+  }
+
   /** Closes the cards before anything is measured, and leaves the moved one where it is on the screen. */
   const handleDragStart = ({ active }: DragStartEvent) => {
     const minHeight = listRef.current?.offsetHeight ?? 0
@@ -82,6 +92,7 @@ export function QuestionList({
       id="interview-questions"
       sensors={sensors}
       collisionDetection={closestCenter}
+      modifiers={[stayInList]}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onDragCancel={() => setMoving(null)}

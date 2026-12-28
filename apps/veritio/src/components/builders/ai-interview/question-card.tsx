@@ -58,7 +58,7 @@ export const QuestionCard = memo(function QuestionCard({
   const { id, ask, covers, probing, required, show } = question
   const { updateQuestion } = useAiInterviewActions()
 
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id })
   const { ref: wrongFieldRef, isHighlighted, highlightClassName } = useJumpTarget(id)
   const cardRef = useRef<HTMLDivElement>(null)
   const { hasPresence, primaryUser, users, wrapperProps } = useCollaborativeField({
@@ -81,7 +81,7 @@ export const QuestionCard = memo(function QuestionCard({
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn(isDragging && 'relative z-10')}
+      className={cn('group/question', isDragging && 'relative z-10')}
       role="listitem"
       id={questionCardId(id)}
       tabIndex={-1}
@@ -108,8 +108,10 @@ export const QuestionCard = memo(function QuestionCard({
               <QuestionBadges question={question} className="hidden sm:flex" />
             </>
           }
+          className="group-focus-visible/question:border-foreground"
           isDragging={isDragging}
-          dragHandleProps={{ ...attributes, ...listeners }}
+          // The ref brings the focus back to the handle after a move with the keyboard
+          dragHandleProps={{ ...attributes, ...listeners, ref: setActivatorNodeRef }}
           expanded={isOpen || isHighlighted}
           onExpandedChange={(next) => onOpenChange(id, next)}
           onDuplicate={() => onDuplicate(id)}
