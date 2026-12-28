@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@veritio/study-types'
+import { getStudyTypeLabel } from '../lib/study-type-labels'
 import { getStorageMetrics } from './performance-monitoring-service'
 
 type SupabaseClientType = SupabaseClient<Database>
@@ -227,15 +228,20 @@ export async function listUsers(supabase: SupabaseClientType, page: number, limi
 // LIST ORGANIZATIONS
 // ============================================================================
 
-export async function listOrganizations(supabase: SupabaseClientType, page: number, limit: number, logger?: Logger) {
+export async function listOrganizations(supabase: SupabaseClientType, page: number, limit: number, logger?: Logger, search = '') {
   const from = page * limit
   const to = from + limit - 1
 
-  const { data: orgs, count, error } = await supabase
+  let query = supabase
     .from('organizations')
     .select('id, name, slug, created_at', { count: 'exact' })
     .order('created_at', { ascending: false })
-    .range(from, to)
+
+  if (search) {
+    query = query.ilike('name', `%${search}%`)
+  }
+
+  const { data: orgs, count, error } = await query.range(from, to)
 
   if (error) {
     logger?.error('Failed to list organizations', { error: error.message })
@@ -637,7 +643,7 @@ export async function getUserDetail(supabase: SupabaseClientType, userId: string
   const timeline: Array<{ type: string; date: string; detail: string }> = []
   for (const s of studies.slice(0, 10)) {
     if (!s.created_at) continue
-    timeline.push({ type: 'study', date: s.created_at, detail: `Created "${s.title || 'Untitled'}" (${s.study_type})` })
+    timeline.push({ type: 'study', date: s.created_at, detail: `Created "${s.title || 'Untitled'}" (${getStudyTypeLabel(s.study_type)})` })
     if (s.launched_at) {
       timeline.push({ type: 'launch', date: s.launched_at, detail: `Launched "${s.title || 'Untitled'}"` })
     }

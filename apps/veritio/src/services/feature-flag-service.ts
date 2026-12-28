@@ -55,6 +55,9 @@ async function getCachedFlag(key: string, logger?: FlagLogger): Promise<FeatureF
   return flag
 }
 
+/** One wrong entry would make the database refuse the whole list. */
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
+
 /** So a change made in the admin panel counts right away on this server. */
 export function forgetCachedFlags(): void {
   flagCache.clear()
@@ -81,7 +84,8 @@ export async function isFeatureEnabledFor(key: string, userId: string, logger?: 
       .from('organization_members')
       .select('organization_id')
       .eq('user_id', userId)
-      .in('organization_id', allowed)
+      .not('joined_at', 'is', null)
+      .in('organization_id', allowed.filter((id) => UUID.test(id)))
       .limit(1)
     return (data?.length ?? 0) > 0
   }

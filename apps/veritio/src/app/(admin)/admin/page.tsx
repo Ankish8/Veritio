@@ -20,6 +20,7 @@ import {
   LazyTooltip,
   LazyResponsiveContainer,
 } from '@/components/ui/lazy-charts'
+import { getStudyTypeLabel } from '@/lib/study-type-labels'
 
 interface OverviewData {
   totalUsers: number
@@ -150,9 +151,10 @@ export default function AdminOverviewPage() {
               <LazyResponsiveContainer width="100%" height={300}>
                 <LazyBarChart data={data.studiesByType}>
                   <LazyCartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                  <LazyXAxis dataKey="type" className="text-xs" tick={{ fontSize: 12 }} />
+                  <LazyXAxis dataKey="type" tickFormatter={getStudyTypeLabel} className="text-xs" tick={{ fontSize: 12 }} />
                   <LazyYAxis className="text-xs" tick={{ fontSize: 12 }} />
                   <LazyTooltip
+                    labelFormatter={(type) => getStudyTypeLabel(String(type))}
                     contentStyle={{
                       backgroundColor: 'hsl(var(--card))',
                       border: '1px solid hsl(var(--border))',

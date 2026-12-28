@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const rows = vi.hoisted(() => ({ flag: null as Record<string, unknown> | null, email: 'Ana@Example.com', memberships: ['org-1'] }))
+const rows = vi.hoisted(() => ({ flag: null as Record<string, unknown> | null, email: 'Ana@Example.com', memberships: ['11111111-1111-4111-8111-111111111111'] }))
 
 vi.mock('../lib/supabase/motia-client', () => ({
   getMotiaSupabaseClient: () => ({
@@ -9,6 +9,7 @@ vi.mock('../lib/supabase/motia-client', () => ({
       const query = {
         select: () => query,
         eq: () => query,
+        not: () => query,
         in: (_: string, ids: string[]) => ((wanted = ids), query),
         limit: async () => ({ data: rows.memberships.filter((id) => wanted.includes(id)).map((organization_id) => ({ organization_id })) }),
         single: async () => (rows.flag ? { data: rows.flag, error: null } : { data: null, error: { code: 'PGRST116' } }),
@@ -54,8 +55,10 @@ describe('who a feature flag is on for', () => {
   })
 
   it.each([
-    [['org-1'], true],
-    [['org-2'], false],
+    [['11111111-1111-4111-8111-111111111111'], true],
+    [['a typo', '11111111-1111-4111-8111-111111111111'], true],
+    [['a typo'], false],
+    [['22222222-2222-4222-8222-222222222222'], false],
     [[], false],
   ])('goes by organization: %j is %s', async (scope_ids, expected) => {
     flag({ scope: 'organization', scope_ids })
