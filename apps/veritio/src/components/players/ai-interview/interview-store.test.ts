@@ -202,6 +202,57 @@ describe('when an answer does not get through', () => {
   })
 })
 
+describe('ending the interview', () => {
+  const goodbye = [line(4, "Okay, we'll stop here.", 'goodbye')]
+  const next = [said(2, 'In cash'), line(3, 'Why cash?', 'follow_up')]
+  const over = { status: 'ended' as const, endReason: 'participant' as const, question: null, revision: 3 }
+
+  it('works from a tab that is behind', async () => {
+    const { now, requests } = setUp()
+    await now().open()
+    requests.step.mockResolvedValueOnce(reply(next, { applied: false })).mockResolvedValueOnce(reply([...next, ...goodbye], over))
+    await now().end()
+
+    expect(requests.step.mock.calls.map(([, step]) => step)).toEqual([
+      { event: { type: 'end' }, revision: 1, seen: 2 },
+      { event: { type: 'end' }, revision: 2, seen: 2 },
+    ])
+    expect(now().view).toMatchObject({ status: 'ended', revision: 3 })
+    expect(now().view?.turns).toHaveLength(5)
+  })
+
+  it('does not ask forever when the server refuses without a reason', async () => {
+    const { now, requests } = setUp()
+    await now().open()
+    requests.step.mockResolvedValue(reply([], { applied: false, revision: 1 }))
+    await now().end()
+    expect(requests.step).toHaveBeenCalledTimes(1)
+  })
+})
+
+it('does not leave an answer in the box that was heard after all', async () => {
+  const { now, requests } = setUp()
+  await now().open()
+  now().type('Always by phone')
+  requests.step.mockRejectedValueOnce(new RequestProblem('slow'))
+  await now().answer()
+  now().takeBack()
+  expect(now().draft).toBe('Always by phone')
+
+  requests.step.mockResolvedValue(reply([said(2, 'Always by phone'), line(3, 'And cash?')], { applied: false }))
+  await now().skip()
+  expect(now()).toMatchObject({ draft: '', wasReturned: false, view: { revision: 2 } })
+})
+
+it('sends no half emoji, because no database can keep it', async () => {
+  const { now, requests } = setUp()
+  await now().open()
+  requests.step.mockResolvedValue(reply([said(2, 'By phone \u{1F44D}')]))
+  now().type('By phone \u{1F44D}\uD83D')
+  await now().answer()
+  expect(requests.step).toHaveBeenCalledWith('one', expect.objectContaining({ event: { type: 'answer', text: 'By phone \u{1F44D}' } }))
+})
+
 it('gives the text back when another tab was first', async () => {
   const { now, requests, stored } = setUp()
   await now().open()

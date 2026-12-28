@@ -55,6 +55,13 @@ export function putBack(text: string, draft: string): string {
   return [text, draft].filter((part) => part.trim()).join('\n\n')
 }
 
+/** A text that was put back because no reply came may have been heard after all. Then only what was added to it is left. */
+export function withoutHeard(draft: string, newTurns: readonly InterviewTurn[]): string {
+  const whole = draft.trim()
+  const heard = newTurns.find(({ role, text }) => role === 'participant' && `${whole}\n\n`.startsWith(`${text}\n\n`))
+  return heard ? whole.slice(heard.text.length).trim() : draft
+}
+
 /** For the lang attribute. The interviewer follows the script people write in, whatever the interview is in. */
 export function lineLanguage(text: string, interviewLanguage: Language): 'en' | 'hi' | 'hi-Latn' {
   if (/\p{Script=Devanagari}/u.test(text)) return 'hi'

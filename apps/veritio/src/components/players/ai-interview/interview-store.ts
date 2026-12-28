@@ -2,8 +2,9 @@
 
 import type { Show } from '@veritio/interview-engine'
 import { createStore, type StoreApi } from 'zustand/vanilla'
+import { storableText } from '@/lib/ai-interview/storable-text'
 import { MAX_ANSWER_CHARS, type InterviewView, type ParticipantEvent, type StepResult } from '@/lib/ai-interview/types'
-import { latestLinesFrom, mergeTurns, putBack, wasHeard, type SentStep } from './conversation'
+import { latestLinesFrom, mergeTurns, putBack, wasHeard, withoutHeard, type SentStep } from './conversation'
 import type { KeptText } from './kept-text'
 import { RequestProblem, type InterviewRequests, type Problem } from './requests'
 
@@ -74,6 +75,13 @@ export function createInterviewStore(requests: InterviewRequests, kept: KeptText
         shows: view.question?.show ? { ...shows, [view.question.id]: view.question.show } : shows,
       }))
 
+    /** A step from a tab that is behind is refused. Whoever wants to stop must not get another question then, so that one is sent again. */
+    const request = async (interviewId: string, step: SentStep): Promise<StepResult> => {
+      const result = await withPatience(() => requests.step(interviewId, step))
+      const isBehind = !result.applied && result.status !== 'ended' && result.revision > step.revision
+      return isBehind && step.event.type === 'end' ? request(interviewId, { ...step, revision: result.revision }) : result
+    }
+
     const deliver = async (sent: SentStep) => {
       const { view } = get()
       if (!view) return
@@ -82,7 +90,7 @@ export function createInterviewStore(requests: InterviewRequests, kept: KeptText
 
       let result: StepResult
       try {
-        result = await withPatience(() => requests.step(view.interviewId, sent))
+        result = await request(view.interviewId, sent)
       } catch (error) {
         set({ waiting: false, problem: problemOf(error) })
         return
@@ -90,7 +98,10 @@ export function createInterviewStore(requests: InterviewRequests, kept: KeptText
       const { applied, ...reply } = result
       const turns = mergeTurns(view.turns, reply.turns)
       show({ ...reply, turns }, { sent: null, newFrom: sent.seen })
-      if (!applied && !wasHeard(sent, turns)) giveBack(sent)
+      if (!applied) {
+        set(({ draft }) => ({ draft: withoutHeard(draft, reply.turns) }))
+        if (!wasHeard(sent, turns)) giveBack(sent)
+      }
       keep()
     }
 
@@ -135,7 +146,7 @@ export function createInterviewStore(requests: InterviewRequests, kept: KeptText
       },
 
       answer: async () => {
-        const text = get().draft.trim()
+        const text = storableText(get().draft).trim()
         if (!text || text.length > MAX_ANSWER_CHARS || !canAct(get())) return
         set({ draft: '' })
         await send({ type: 'answer', text })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { InterviewTurn } from '@/lib/ai-interview/types'
-import { groupTurns, latestLinesFrom, leavesQuietly, lineLanguage, mergeTurns, putBack, wasHeard } from './conversation'
+import { groupTurns, latestLinesFrom, leavesQuietly, lineLanguage, mergeTurns, putBack, wasHeard, withoutHeard } from './conversation'
 
 const turn = (position: number, role: InterviewTurn['role'], text = `turn ${position}`): InterviewTurn => ({
   position,
@@ -32,6 +32,21 @@ describe('wasHeard', () => {
 
   it('has nothing to look for when there was no text', () => {
     expect(wasHeard({ ...step, event: { type: 'skip' } }, [])).toBe(true)
+  })
+})
+
+describe('withoutHeard', () => {
+  const heard = [turn(2, 'participant', 'By phone'), turn(3, 'interviewer', 'And cash?')]
+
+  it.each([
+    ['By phone', ''],
+    [' By phone\n', ''],
+    [putBack('By phone', 'And in cash'), 'And in cash'],
+    ['By phone and in cash', 'By phone and in cash'],
+    ['And cash?', 'And cash?'],
+    ['', ''],
+  ])('turns %j into %j', (draft, left) => {
+    expect(withoutHeard(draft, heard)).toBe(left)
   })
 })
 
