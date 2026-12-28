@@ -45,9 +45,10 @@ function getOperatingSystem(): string {
 
   const ua = navigator.userAgent
   if (ua.indexOf('Windows') > -1) return 'Windows'
+  // Before macOS: an iPhone says "like Mac OS X"
+  if (ua.indexOf('iPhone') > -1 || ua.indexOf('iPad') > -1) return 'iOS'
   if (ua.indexOf('Mac OS') > -1 || ua.indexOf('Macintosh') > -1) return 'macOS'
   if (ua.indexOf('Android') > -1) return 'Android'
-  if (ua.indexOf('iPhone') > -1 || ua.indexOf('iPad') > -1) return 'iOS'
   if (ua.indexOf('Linux') > -1) return 'Linux'
   if (ua.indexOf('CrOS') > -1) return 'Chrome OS'
   return 'Other'

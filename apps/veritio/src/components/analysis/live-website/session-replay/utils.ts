@@ -17,12 +17,12 @@ export function parseUserAgent(ua: string | null | undefined): ParsedUserAgent {
   else if (has('Firefox/')) browser = 'Firefox'
   else if (has('Safari/')) browser = 'Safari'
 
-  // OS detection
+  // OS detection (order matters: an iPhone says "like Mac OS X")
   let os = 'Unknown'
   if (has('Windows')) os = 'Windows'
+  else if (has('iPhone') || has('iPad')) os = 'iOS'
   else if (has('Mac OS') || has('Macintosh')) os = 'macOS'
   else if (has('Android')) os = 'Android'
-  else if (has('iPhone') || has('iPad')) os = 'iOS'
   else if (has('Linux')) os = 'Linux'
   else if (has('CrOS')) os = 'Chrome OS'
 
