@@ -102,13 +102,13 @@ export function TaskCardShell({
           <div
             {...dragHandleProps}
             aria-label={`Move ${itemName} ${taskNumber}`}
-            className="cursor-grab active:cursor-grabbing touch-none rounded text-muted-foreground/50 hover:text-muted-foreground focus-visible:bg-accent focus-visible:text-foreground transition-colors"
+            className="-m-1.5 cursor-grab active:cursor-grabbing touch-none rounded p-1.5 text-muted-foreground/50 hover:text-muted-foreground focus-visible:bg-accent focus-visible:text-foreground transition-colors"
           >
             <GripVertical className="h-4 w-4" />
           </div>
 
           {/* Task number pill */}
-          <span className="flex-shrink-0 text-xs font-medium text-muted-foreground bg-muted/50 px-2 py-0.5 rounded">
+          <span className="flex-shrink-0 text-xs font-medium tabular-nums text-muted-foreground bg-muted/50 px-2 py-0.5 rounded">
             {taskNumber}
           </span>
 

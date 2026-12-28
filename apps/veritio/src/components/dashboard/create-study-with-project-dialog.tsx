@@ -271,6 +271,7 @@ export function CreateStudyWithProjectDialog({
             <Button
               type="button"
               variant="outline"
+              className="focus-visible:border-foreground"
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
@@ -279,7 +280,7 @@ export function CreateStudyWithProjectDialog({
             <Button
               type="submit"
               disabled={isLoading || !canSubmit}
-              className="inline-flex items-center"
+              className="inline-flex items-center focus-visible:bg-foreground/75"
             >
               {isLoading ? (
                 <>

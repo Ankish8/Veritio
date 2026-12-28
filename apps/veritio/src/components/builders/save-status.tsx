@@ -30,7 +30,7 @@ export function SaveStatusIndicator({ status, className }: SaveStatusIndicatorPr
       {status === 'saved' && (
         <>
           <Check className="h-3.5 w-3.5 text-green-600" />
-          <span className="text-green-600">Saved</span>
+          <span className="text-green-700">Saved</span>
         </>
       )}
       {status === 'error' && (
@@ -68,9 +68,9 @@ export const AutoSaveStatus = memo(function AutoSaveStatus({ isDirty, status, la
   }
 
   // All states are always rendered and hidden via CSS to avoid mount churn in the
-  // builder header while save state changes rapidly. On phones the usual ones are
-  // only an icon with a fixed place: with words, the header would get a second row
-  // and the page would jump with every burst of typing.
+  // builder header while save state changes rapidly. In a narrow header the usual ones
+  // are only an icon with a fixed place: with words, the title would move or the header
+  // would get a second row with every burst of typing.
   const showSaving = status === 'saving'
   const showSaved = status === 'saved'
   const showError = status === 'error'
@@ -78,15 +78,15 @@ export const AutoSaveStatus = memo(function AutoSaveStatus({ isDirty, status, la
   const showLastSaved = status === 'idle' && !isDirty && !!lastSavedAt && !hideWhenIdle
 
   return (
-    <div className={cn('flex items-center gap-2 max-sm:min-w-3.5', className)}>
+    <div className={cn('flex items-center gap-2 @max-5xl/header:min-w-3.5', className)}>
       <div className={cn('flex items-center gap-1.5 text-xs text-muted-foreground', !showSaving && 'hidden')}>
         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        <span className="max-sm:sr-only">Saving...</span>
+        <span className="@max-5xl/header:sr-only">Saving...</span>
       </div>
 
-      <div className={cn('flex items-center gap-1.5 text-xs text-green-600', !showSaved && 'hidden')}>
+      <div className={cn('flex items-center gap-1.5 text-xs text-green-700', !showSaved && 'hidden')}>
         <Cloud className="h-3.5 w-3.5" />
-        <span className="max-sm:sr-only">Saved</span>
+        <span className="@max-5xl/header:sr-only">Saved</span>
       </div>
 
       <div className={cn('flex items-center gap-1.5 text-xs text-destructive', !showError && 'hidden')}>
@@ -101,12 +101,12 @@ export const AutoSaveStatus = memo(function AutoSaveStatus({ isDirty, status, la
         title={onSaveNow ? `Click to save (${saveShortcut})` : 'Unsaved changes'}
         aria-label={onSaveNow ? `Save changes (${saveShortcut})` : 'Unsaved changes'}
         className={cn(
-          'flex items-center gap-1.5 text-xs text-amber-600 hover:text-amber-700 cursor-pointer transition-colors group disabled:cursor-default',
+          'flex items-center gap-1.5 text-xs text-amber-700 hover:text-amber-800 cursor-pointer transition-colors group disabled:cursor-default',
           !showDirty && 'hidden'
         )}
       >
         <div className="h-1.5 w-1.5 rounded-full bg-amber-500 group-hover:bg-amber-600" />
-        <span className="whitespace-nowrap group-hover:underline group-disabled:no-underline max-sm:sr-only">Unsaved changes</span>
+        <span className="whitespace-nowrap group-hover:underline group-disabled:no-underline @max-5xl/header:sr-only">Unsaved changes</span>
       </button>
 
       <div className={cn('flex items-center gap-1.5 text-xs text-muted-foreground', !showLastSaved && 'hidden')}>

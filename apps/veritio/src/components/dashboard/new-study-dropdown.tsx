@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { CreateStudyWithProjectDialog } from "./create-study-with-project-dialog";
 import { useVisibleUseCases } from "@/lib/plugins/study-type-icons";
+import { cn } from "@/lib/utils";
 
 interface NewStudyDropdownProps {
   /** When set, studies are created directly in this project (skips project selection). */
@@ -27,7 +28,12 @@ export function NewStudyDropdown({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button className={className ?? "rounded-lg shadow-sm"}>
+        <Button
+          className={cn(
+            "focus-visible:bg-foreground/75",
+            className ?? "rounded-lg shadow-sm",
+          )}
+        >
           <Plus className="h-4 w-4 mr-1.5" />
           New Study
         </Button>

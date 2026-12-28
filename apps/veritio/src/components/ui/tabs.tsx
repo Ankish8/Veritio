@@ -82,7 +82,7 @@ const tabsTriggerVariants = cva(
           "gap-2 px-5 py-3 text-sm",
           "[&_svg:not([class*='size-'])]:size-4",
           // Colors
-          "text-muted-foreground hover:text-foreground",
+          "text-muted-foreground hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground",
           "data-active:text-foreground data-active:font-medium",
           // Underline indicator - full width, thin (1.5px)
           "after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px]",

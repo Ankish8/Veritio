@@ -97,6 +97,7 @@ export function ConfirmDialog({
           <AlertDialogCancel
             disabled={actualLoading}
             showKeyboardHint={showKeyboardHints}
+            className="focus-visible:border-foreground"
           >
             {cancelText}
           </AlertDialogCancel>
@@ -105,6 +106,7 @@ export function ConfirmDialog({
             variant={variant === 'danger' ? 'destructive' : 'default'}
             disabled={actualLoading}
             showKeyboardHint={showKeyboardHints && !actualLoading}
+            className={variant === 'danger' ? 'focus-visible:bg-red-700' : 'focus-visible:bg-foreground/75'}
           >
             {actualLoading ? (
               <>

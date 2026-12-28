@@ -205,6 +205,7 @@ export function BuilderShell({
                 <Button
                   variant="ghost"
                   size="icon-sm"
+                  className="focus-visible:bg-accent"
                   onClick={handleCopyLink}
                   title={copied ? "Copied!" : "Copy Link"}
                 >
@@ -222,10 +223,13 @@ export function BuilderShell({
                     variant="outline"
                     size="sm"
                     onClick={onPreviewClick}
-                    className={onPreviewFromHere ? "rounded-r-none" : undefined}
+                    className={cn(
+                      "focus-visible:relative focus-visible:border-foreground",
+                      onPreviewFromHere && "rounded-r-none",
+                    )}
                   >
-                    <Eye className="h-4 w-4 sm:mr-2" />
-                    <span className="max-sm:sr-only">Preview</span>
+                    <Eye className="h-4 w-4 @2xl/header:mr-2" />
+                    <span className="@max-2xl/header:sr-only">Preview</span>
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" sideOffset={8}>
@@ -240,7 +244,7 @@ export function BuilderShell({
                         <Button
                           variant="outline"
                           size="sm"
-                          className="-ml-px rounded-l-none px-2"
+                          className="-ml-px rounded-l-none px-2 focus-visible:border-foreground"
                           aria-label="Preview options"
                         >
                           <ChevronDown className="h-4 w-4" />
@@ -281,7 +285,12 @@ export function BuilderShell({
           )}
 
           {!isReadOnly && studyStatus === "draft" && onLaunchClick && (
-            <Button size="sm" onClick={onLaunchClick} disabled={isLaunching}>
+            <Button
+              size="sm"
+              className="focus-visible:bg-foreground/75"
+              onClick={onLaunchClick}
+              disabled={isLaunching}
+            >
               {isLaunching ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
@@ -366,7 +375,7 @@ export function BuilderShell({
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full sm:w-auto"
+                className="w-full focus-visible:border-foreground sm:w-auto"
                 onClick={() => handleTabChange(nextTab.id)}
               >
                 Continue to {nextTab.label}

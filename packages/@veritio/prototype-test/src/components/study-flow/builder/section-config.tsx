@@ -119,7 +119,7 @@ export function buildSections({
         description: 'Configure tasks and website URLs',
       },
       ai_interview: {
-        title: 'AI interview',
+        title: 'AI Interview',
         description: 'Start page and interview',
       },
     }

@@ -85,7 +85,7 @@ export function StepLayout({
           {showBackButton && onBack && (
             <button
               onClick={onBack}
-              className="hidden md:flex w-fit items-center gap-2 text-sm mb-6 transition-colors"
+              className="hidden md:flex w-fit items-center gap-2 text-sm mb-6 transition-colors focus-visible:underline underline-offset-4"
               style={{
                 color: "var(--style-text-secondary)",
                 ...(hasCustomBackground
@@ -192,7 +192,7 @@ export function BrandedButton({
   // Use CSS variables for brand colors when active, otherwise use default button styling
   const brandedClasses =
     isActive && variant === "default" && !disabled
-      ? "bg-brand hover:bg-brand-hover text-brand-foreground border-brand"
+      ? "bg-brand hover:bg-brand-hover focus-visible:bg-brand-hover text-brand-foreground border-brand"
       : "";
 
   return (
@@ -204,7 +204,10 @@ export function BrandedButton({
       size={size}
       className={cn(
         "w-full sm:w-auto",
+        // Rings are hidden in the whole app, so this shows where the keyboard is
+        variant === "default" && "focus-visible:bg-foreground/75",
         brandedClasses,
+        "focus-visible:border-foreground",
         className,
         disabled && "opacity-50 cursor-not-allowed",
       )}

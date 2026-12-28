@@ -91,6 +91,17 @@ export function StepTransition({ stepKey, children, className }: StepTransitionP
     }
   }, [children, stepKey, displayedKey])
 
+  // Screen readers stay silent when only the content of a page changes, so the new title takes the focus.
+  const announcedKey = useRef(stepKey)
+  useEffect(() => {
+    if (announcedKey.current === displayedKey) return
+    announcedKey.current = displayedKey
+    const title = containerRef.current?.querySelector('h1')
+    if (!title || document.activeElement !== document.body) return
+    title.tabIndex = -1
+    title.focus({ preventScroll: true })
+  }, [displayedKey])
+
   return (
     <div
       ref={containerRef}

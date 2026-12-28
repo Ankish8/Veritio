@@ -217,6 +217,14 @@
     --tw-ring-shadow: 0 0 #0000 !important;
   }
 
+  /* Windows high contrast mode takes away the colors that show the focus, so it gets a line there. */
+  @media (forced-colors: active) {
+    *:focus-visible {
+      outline: 2px solid Highlight !important;
+      outline-offset: 1px;
+    }
+  }
+
   /* Suppress wrapper rings without affecting structural rings on popovers. */
   [class*="focus-within:ring-"]:focus-within {
     --tw-ring-offset-width: 0px !important;

@@ -71,7 +71,7 @@ export function SettingSelect<T extends string>({
       className={className}
       control={
         <Select value={value} onValueChange={onValueChange} disabled={disabled}>
-          <SelectTrigger id={id} className="w-full">
+          <SelectTrigger id={id} className="w-full focus-visible:inset-shadow-[0_0_0_1px_var(--foreground)]">
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
           <SelectContent>

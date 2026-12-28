@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { Textarea } from '@/components/ui/textarea'
 import { KeyboardHintText } from '../option-keyboard-hint'
 import { usePlatform } from '@veritio/ui'
@@ -22,6 +23,7 @@ export function MultiLineTextRenderer({
   onCmdEnterPress,
   onFocusChange,
 }: MultiLineTextRendererProps) {
+  const t = useTranslations('questions')
   const textConfig = config as TextQuestionConfig
   const { modifierSymbol } = usePlatform()
 
@@ -36,7 +38,7 @@ export function MultiLineTextRenderer({
     <div className="space-y-2">
       <Textarea
         autoFocus
-        placeholder={textConfig.placeholder || 'Enter your answer...'}
+        placeholder={textConfig.placeholder || t('typeAnswer')}
         value={value || ''}
         onChange={(e) => { if (e.target.value !== (value || '')) onChange(e.target.value) }}
         onKeyDown={handleKeyDown}
