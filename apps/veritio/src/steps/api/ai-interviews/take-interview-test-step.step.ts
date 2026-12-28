@@ -33,7 +33,7 @@ export const handler = (req: ApiRequest, { logger }: ApiHandlerContext) =>
     const supabase = getMotiaSupabaseClient()
     const session = await findInterview(supabase, studyId, { testedBy: req.headers['x-user-id'] as string, interviewId })
     if (!session) throw new InterviewError('not_found')
-    await limitSteps(session.id)
+    await limitSteps(session, step.revision)
     const { view } = await takeStep(supabase, session, step, logger)
     return { status: 200, body: { data: view } }
   })

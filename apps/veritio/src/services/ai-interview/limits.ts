@@ -15,8 +15,12 @@ export function limitStarts(studyId: string, ip: string | null): Promise<void> {
   ])
 }
 
-export function limitSteps(interviewId: string): Promise<void> {
-  return spend([{ tier: 'interview-step', identifier: `interview:step:${interviewId}` }])
+/** A step that someone else has already taken costs nothing, so only the current one has its own limit. */
+export function limitSteps({ id, revision }: { id: string; revision: number }, sentRevision: number): Promise<void> {
+  return spend([
+    { tier: 'interview-step', identifier: `interview:step:${id}` },
+    ...(sentRevision === revision ? [{ tier: 'interview-same-step' as const, identifier: `interview:step:${id}:${revision}` }] : []),
+  ])
 }
 
 export function limitTests(userId: string): Promise<void> {

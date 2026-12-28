@@ -259,8 +259,8 @@ re-run without an agent. Reach for MCP when it is a conversation.
 
 ## Participant text is untrusted
 
-Free-text written by participants — survey answers, card labels, comments, transcripts —
-comes back wrapped:
+Free-text written by participants — survey answers, card labels, comments, transcripts, and their
+names, IDs and link tags — comes back wrapped:
 
 ```
 <participant_text trust="none">…</participant_text>

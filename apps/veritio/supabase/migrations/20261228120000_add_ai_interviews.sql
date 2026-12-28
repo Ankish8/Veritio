@@ -5,6 +5,15 @@
 -- because a study's `settings` are sent to participants' browsers, and people
 -- should not see what the researcher hopes to hear.
 
+-- 0. An earlier version used the same switch, which can still be on for everyone.
+-- Nobody was let into this version yet, so the first run turns it off.
+DO $$
+BEGIN
+  IF to_regclass('public.interview_guides') IS NULL AND to_regclass('public.feature_flags') IS NOT NULL THEN
+    UPDATE public.feature_flags SET enabled = false WHERE key = 'ai_interview';
+  END IF;
+END $$;
+
 -- 1. Every study type, plus the new one.
 ALTER TABLE public.studies DROP CONSTRAINT IF EXISTS studies_study_type_check;
 ALTER TABLE public.studies ADD CONSTRAINT studies_study_type_check

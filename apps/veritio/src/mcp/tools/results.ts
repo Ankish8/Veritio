@@ -23,7 +23,7 @@ import {
 } from "../../services/results";
 import { getInterviewOverview } from "../../services/results/ai-interview-overview";
 import { getLiveWebsiteOverview } from "../../services/results/live-website-overview";
-import { markParticipantText } from "../../lib/untrusted-text";
+import { markParticipant, markParticipantText } from "../../lib/untrusted-text";
 import type { ToolDefinition } from "../authz/define-tool";
 import { uuid, responseFormat } from "../schemas/common";
 import { resolveStudyType } from "./_shared";
@@ -237,13 +237,13 @@ export const responsesList: ToolDefinition = {
       ]),
     );
 
-    return markParticipantText({
+    return {
       study_id: a.study_id,
       study_type: studyType,
       count: participants.length,
-      participants,
-      ...responseData,
-    });
+      participants: participants.map(markParticipant),
+      ...(markParticipantText(responseData) as Record<string, unknown>),
+    };
   },
 };
 

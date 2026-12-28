@@ -94,7 +94,14 @@ export const handler = async (
         body: { error: error.message },
       }
     }
-    if (error.message === 'This study is not currently accepting responses') {
+    if (error.message === 'Incorrect password') {
+      return {
+        status: 401,
+        body: { error: error.message },
+      }
+    }
+    // Paused, finished, not launched yet or full. The message says which.
+    if (error.message.startsWith('This study')) {
       return {
         status: 403,
         body: { error: error.message },

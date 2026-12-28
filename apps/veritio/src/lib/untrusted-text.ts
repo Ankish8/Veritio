@@ -38,6 +38,15 @@ export function markParticipantText(raw: unknown, field?: string): unknown {
   return mark(raw, Boolean(field && PARTICIPANT_TEXT_FIELDS.has(field)))
 }
 
+/** A participant's row: they choose their name and ID themselves, and anyone can change the tags in a link. */
+export function markParticipant(row: Record<string, unknown>): Record<string, unknown> {
+  const { identifier_value, country, region, city, url_tags, metadata, ...rest } = row
+  return {
+    ...(mark(rest, false) as Record<string, unknown>),
+    ...(mark({ identifier_value, country, region, city, url_tags, metadata }, true) as Record<string, unknown>),
+  }
+}
+
 function mark(raw: unknown, tainted: boolean): unknown {
   if (typeof raw === 'string') return tainted ? untrusted(raw) : raw
   if (Array.isArray(raw)) return raw.map((value) => mark(value, tainted))

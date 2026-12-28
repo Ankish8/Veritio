@@ -5,17 +5,20 @@ import { errorHandlerMiddleware } from '../../../../middlewares/error-handler.mi
 import { getMotiaSupabaseClient } from '../../../../lib/supabase/motia-client'
 import { getClientIP } from '../../../../lib/utils/visitor-hash'
 import { requireInterviewStudy } from '../../../../services/ai-interview/access'
-import { reply } from '../../../../services/ai-interview/errors'
+import { InterviewError, reply } from '../../../../services/ai-interview/errors'
 import { limitStarts } from '../../../../services/ai-interview/limits'
 import { requireParticipant } from '../../../../services/ai-interview/participant'
 import { reportCompletion } from '../../../../services/ai-interview/completion'
 import { findInterview, newInterview, resumeInterview } from '../../../../services/ai-interview/session'
 
+/** Far more than anyone tells about themselves. It is loaded again with every step. */
+const MAX_DETAILS = 20_000
+
 const bodySchema = z.object({
   sessionToken: z.string().min(1),
   /** Which start screen they agreed to. */
   consentVersion: z.string().min(1).max(40),
-  demographicData: z.record(z.string(), z.unknown()).nullish(),
+  demographicData: z.record(z.string(), z.unknown()).refine((data) => JSON.stringify(data).length <= MAX_DETAILS, 'Too long').nullish(),
   cookieId: z.string().max(200).nullish(),
   fingerprintHash: z.string().max(200).nullish(),
   fingerprintConfidence: z.number().nullish(),
@@ -48,7 +51,9 @@ export const handler = (req: ApiRequest, context: ApiHandlerContext) =>
       return { status: 200, body: { data: view } }
     }
 
-    await requireInterviewStudy(supabase, studyId)
+    const { isOpen } = await requireInterviewStudy(supabase, studyId)
+    // They may have opened the study before it was paused.
+    if (!isOpen) throw new InterviewError('not_available')
     await limitStarts(studyId, getClientIP(req.headers))
     return { status: 201, body: { data: await newInterview(supabase, studyId, { participantId }, consentVersion, details) } }
   })

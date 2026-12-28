@@ -34,7 +34,7 @@ export const handler = (req: ApiRequest, context: ApiHandlerContext) =>
 
     const session = await findInterview(supabase, studyId, { participantId })
     if (!session) throw new InterviewError('not_found')
-    await limitSteps(session.id)
+    await limitSteps(session, step.revision)
 
     const { view, completed } = await takeStep(supabase, session, step, context.logger)
     if (completed) reportCompletion(supabase, completed, shareCode, req, context)

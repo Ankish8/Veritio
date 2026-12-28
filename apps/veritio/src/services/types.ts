@@ -618,6 +618,8 @@ export const createParticipantSchema = z.object({
   urlTags: z.record(z.string(), z.string()).nullable().optional(),
   // Client-side browser data for demographics
   browserData: browserDataSchema.nullable().optional(),
+  // Of a study that needs one
+  password: z.string().nullable().optional(),
 })
 
 // Common fingerprint fields for duplicate response prevention

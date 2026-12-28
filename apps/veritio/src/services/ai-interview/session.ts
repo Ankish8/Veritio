@@ -195,8 +195,10 @@ export async function participantsWithOpenInterviews(supabase: Supabase): Promis
 }
 
 async function loadInterview(supabase: Supabase, sessionId: string): Promise<InterviewSession> {
-  const { data, error } = await interviewTable(supabase, 'interview_sessions').select(SESSION_COLUMNS).eq('id', sessionId).single()
+  const { data, error } = await interviewTable(supabase, 'interview_sessions').select(SESSION_COLUMNS).eq('id', sessionId).maybeSingle()
   if (error) throw new Error(`Could not load the interview: ${error.message}`)
+  // Deleted while the AI interviewer was thinking.
+  if (!data) throw new InterviewError('not_found')
   return data as InterviewSession
 }
 

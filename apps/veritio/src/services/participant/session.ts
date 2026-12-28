@@ -23,6 +23,7 @@ export interface CreateParticipantInput {
   city?: string | null
   urlTags?: Record<string, string> | null
   browserData?: BrowserData | null
+  password?: string | null
 }
 
 export async function createParticipant(
@@ -32,7 +33,7 @@ export async function createParticipant(
 ): Promise<ServiceResult<SessionResult>> {
   const { data: study, error: studyError } = await supabase
     .from('studies')
-    .select('id, status, organization_id')
+    .select('id, status, organization_id, study_type, password')
     .or(`share_code.eq.${shareCodeOrSlug},url_slug.eq.${shareCodeOrSlug}`)
     .single()
 
@@ -43,6 +44,11 @@ export async function createParticipant(
   if (study.status !== 'active') {
     const errorMessage = getStudyStatusErrorMessage(study.status as StudyStatusForError)
     return { data: null, error: new Error(errorMessage) }
+  }
+
+  // The content of the other types comes with the study, which asks for the password itself.
+  if (study.study_type === 'ai_interview' && study.password && study.password !== input?.password) {
+    return { data: null, error: new Error('Incorrect password') }
   }
 
   // Plan gate: enforce the per-study response cap.

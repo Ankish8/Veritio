@@ -16,7 +16,7 @@ provider. See [Set it up](#set-it-up).
 | Try it | The preview holds a real interview. It never counts as a result. |
 | Launch | Needs a finished guide, also when a paused study is resumed. `guideProblems` says what is missing, and only its errors stop a launch. |
 | Take part | The instructions step is the start page. It says that people chat with an AI interviewer, that their answers are saved and processed by an AI service, and that they can skip a question or stop. Its button is their consent, so this step can't be switched off. |
-| Read the results | The answers to each question, every interview with its transcript, the participants, and downloads. As in every study, only participants who finished are counted. |
+| Read the results | The answers to each question, every interview with its transcript, the participants, and downloads. As in every study, only participants who finished are counted. Whoever finishes after the plan's limit for responses is shown as "Finished, not counted". |
 
 Each question has its wording, up to six points that a good answer covers, how far to follow up (not
 at all, once, or up to three times), and optionally an image or a link to look at. Optional questions
@@ -120,10 +120,15 @@ Every interview costs money, so each of these has a limit (`middlewares/rate-lim
 | New interviews from one address | 200 an hour |
 | New interviews in one study | 500 a day |
 | Answers and button presses in one interview | 40 a minute |
+| The same step, sent again | 5 a minute |
 | Tries by one team member | 50 a day |
 | Suggested questions for one team member | 30 requests an hour |
 
-An answer can have up to 5,000 characters.
+An answer can have up to 5,000 characters, and everything people tell about themselves before the
+interview up to 20,000.
+
+If the study has a password, the server asks for it again when someone joins, so nobody can start
+interviews without it.
 
 ## Tables
 
@@ -159,7 +164,7 @@ taken.
 
 | Code | Status | Meaning |
 | --- | --- | --- |
-| `not_available` | 403 | The owner's account may not use AI interviews |
+| `not_available` | 403 | The study takes nobody new right now, or its owner may not use AI interviews |
 | `not_ready` | 409 | The guide is not finished |
 | `too_many` | 429 | A limit was reached |
 | `no_session` | 401 | The participant's session is not valid for this study |
@@ -177,8 +182,9 @@ taken.
   flow around the interview. It can't create an interview or write its guide. It is never given the
   goal or what a good answer covers.
 
-Everything participants wrote is marked as untrusted text, as described in
-[MCP.md](./MCP.md#participant-text-is-untrusted).
+The MCP server and the assistant get everything participants wrote marked as untrusted text, as
+described in [MCP.md](./MCP.md#participant-text-is-untrusted). So does the REST API, except for names,
+IDs and link tags, because programs match on those.
 
 ## Where the code is
 

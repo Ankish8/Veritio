@@ -118,6 +118,7 @@ export function useStudyPlayer({
     urlTags,
     identifierType: identifierType ?? undefined,
     participantIdentifier: participantIdentifier ?? undefined,
+    password: submittedPassword ?? searchParams.get('password') ?? undefined,
   })
 
   // Duplicate prevention hook - also provides fingerprint data for submission

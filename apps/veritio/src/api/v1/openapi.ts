@@ -579,6 +579,8 @@ Anything a participant typed — survey answers, card labels, transcripts — is
 \`<participant_text trust="none">…</participant_text>\`. These are strings written by members of the public.
 If you feed API output to a language model, leave the wrapper on: it is what keeps an instruction hidden in
 a free-text answer reading as data.
+Participants' names, IDs and link tags come without the wrapper, so your code can match on them. They are
+just as untrusted.
 
 ## Launching is irreversible
 

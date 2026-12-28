@@ -134,6 +134,14 @@ export const RATE_LIMIT_CONFIG: Record<RateLimitTier, RateLimitConfig> = {
     blockDuration: 0,
   },
 
+  // One and the same step, sent again. Only one of them is taken, but each asks
+  // the AI model. A bad connection needs three.
+  'interview-same-step': {
+    points: 5, // 5 per minute
+    duration: 60,
+    blockDuration: 0,
+  },
+
   // A researcher trying their own interview.
   'interview-test': {
     points: 50, // 50 per day
