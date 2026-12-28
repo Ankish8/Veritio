@@ -44,6 +44,7 @@ Comprehensive architectural patterns, conventions, and guidelines for the Veriti
 - First-Click Test (single-click task analysis)
 - First Impression (5-second test for initial reactions)
 - Live Website Test (task-based testing on real websites via URL redirect or JS snippet)
+- AI Interview (written interview held by an AI interviewer, off until someone is let in)
 
 **Architecture Pattern:** Split frontend/backend with event-driven processing
 
@@ -166,6 +167,7 @@ src/
 │
 ├── components/
 │   ├── builders/                     # Study builder components
+│   │   ├── ai-interview/             # Interview guide editor
 │   │   ├── card-sort/                # Card sort builder
 │   │   ├── first-click/              # First click builder
 │   │   ├── first-impression/         # First impression builder
@@ -175,6 +177,7 @@ src/
 │   │   ├── shared/                   # Shared builder components
 │   │   └── save-status.tsx           # Save indicator
 │   ├── players/                      # Participant player components
+│   │   ├── ai-interview/             # Interview conversation
 │   │   ├── card-sort/                # Card sort player
 │   │   ├── first-click/              # First click player
 │   │   ├── first-impression/         # First impression player
@@ -182,6 +185,7 @@ src/
 │   │   ├── tree-test/                # Tree test player
 │   │   └── shared/                   # Shared player components
 │   ├── analysis/                     # Results analysis components
+│   │   ├── ai-interview/             # Interview answers and transcripts
 │   │   ├── card-sort/                # Card sort analysis
 │   │   ├── first-click/              # First click analysis
 │   │   ├── first-impression/         # First impression analysis
@@ -221,6 +225,7 @@ src/
 │   └── panel/                        # Panel hooks
 │
 ├── services/                         # Business logic layer
+│   ├── ai-interview/                 # AI interviews: guide, steps, access, limits
 │   ├── assistant/shared-enrichment.ts # Shared context enrichment for AI assistant
 │   ├── figma/                        # Modular Figma integration (9 modules)
 │   ├── participant/                  # Participant services
@@ -256,6 +261,7 @@ src/
 ├── steps/                            # Backend API/Event/Cron steps (registered with the iii engine)
 │   ├── api/                          # REST endpoints across 47+ domains
 │   │   ├── admin/                    # Superadmin endpoints (overview, users, orgs, flags, audit)
+│   │   ├── ai-interviews/            # Interview guide and tries
 │   │   ├── organizations/            # Org management
 │   │   ├── invitations/              # Invitation handling
 │   │   ├── projects/                 # Project CRUD
@@ -337,7 +343,7 @@ The project uses Turborepo for monorepo management. Packages are located in `pac
 | **@veritio/yjs** | Real-time collaboration | Yjs components, hooks, lib utilities |
 | **@veritio/prototype-test** | Prototype testing (largest package) | Builder, player, analysis, algorithms, stores, 25+ hooks, i18n, services, shared components, Figma integration, branding provider |
 | **@veritio/analysis-shared** | Analysis components & algorithms | Click maps, heatmaps, tagging, participant panels, floating action bar, visualization base, findability/lostness algorithms |
-| **@veritio/interview-engine** | AI interviewer (not used by the app yet) | Guide schema, `startInterview`, `advance`, model client |
+| **@veritio/interview-engine** | AI interviewer | Guide schema, `startInterview`, `advance`, model client |
 
 ### Package Usage
 
@@ -443,6 +449,7 @@ The backend runs on the **iii engine + iii-sdk (v0.22.x)**. Steps are authored t
 | `first-click/` | First click tasks, events |
 | `first-impression/` | First impression designs, ratings |
 | `live-website/` | Live website test tasks, snippet generation, event ingestion |
+| `ai-interviews/` | Interview guide, suggested questions, tries |
 | `card-sort/` | Card sort cards, categories |
 | `tree-test/` | Tree test nodes, tasks |
 | `survey/` | Survey sections, questions |
@@ -468,7 +475,7 @@ The backend runs on the **iii engine + iii-sdk (v0.22.x)**. Steps are authored t
 | `results/` | Results aggregation |
 | `responses/` | Response management |
 | `tasks/` | Task management |
-| `participate/` | Participant session creation |
+| `participate/` | Participant session creation, submissions, AI interview steps |
 | `public/` | Public API endpoints |
 | `storage/` | File upload/download |
 | `user/` | User profile |
@@ -694,7 +701,7 @@ Admin Panel (/admin)
     │
     ├── Participants              # All participants across all orgs
     │
-    ├── Feature Flags             # CRUD for feature toggles (upsert/delete)
+    ├── Feature Flags             # What is switched on, and for whom: everyone, some people or some workspaces
     │
     ├── Audit Log                 # Filterable action log (async write via event step)
     │
@@ -726,6 +733,7 @@ Admin Panel (/admin)
 | Service | Purpose |
 |---------|---------|
 | `admin-service.ts` | Overview stats, user/org listing, feature flags, usage stats |
+| `feature-flag-service.ts` | Whether a flag is on for a person |
 | `audit-log-service.ts` | Audit entry writing and filtered retrieval |
 
 ### Event Handlers
@@ -756,7 +764,8 @@ save-strategies/
 ├── prototype-test-save-strategy.ts   # Prototype test save logic
 ├── first-click-save-strategy.ts      # First click save logic
 ├── first-impression-save-strategy.ts # First impression save logic
-└── live-website-save-strategy.ts     # Live website test save logic
+├── live-website-save-strategy.ts     # Live website test save logic
+└── ai-interview-save-strategy.ts     # Interview guide save logic
 ```
 
 Each strategy reads from its corresponding Zustand store, sanitizes the data (removing invalid enum values, normalizing formats), and submits to the API. The `use-builder-auto-save` hook triggers saves on a debounced interval, using dirty-tracking from the store to skip no-op saves.
@@ -1057,6 +1066,7 @@ const settings = data.settings as unknown as CardSortSettings
 | `first_click_tasks`, `first_click_events` | First click data |
 | `first_impression_designs`, `first_impression_ratings` | First impression data |
 | `live_website_tasks`, `live_website_responses`, `live_website_events` | Live website test data |
+| `interview_guides`, `interview_sessions`, `interview_turns` | AI interview guides, interviews and transcripts |
 | `recordings` | Session recordings |
 | `study_comments` | Threaded comments |
 | `study_share_links` | Public sharing |
@@ -1122,6 +1132,7 @@ export async function getStudyById(
 | `survey-rules-service.ts` | Survey branching rules |
 | `first-impression-service.ts` | First impression design management |
 | `live-website-service.ts` | Live website test task CRUD |
+| `ai-interview/` | Interview guide, starting and carrying on an interview, access, limits |
 
 ### Platform Services
 
@@ -1162,6 +1173,7 @@ Per-study-type results aggregation (`src/services/results/`):
 | `prototype-test.ts` / `prototype-test-overview.ts` / `prototype-test-clicks.ts` | Prototype results |
 | `first-click.ts` / `first-click-overview.ts` / `first-click-clicks.ts` | First click results |
 | `first-impression.ts` / `first-impression-overview.ts` | First impression results |
+| `ai-interview.ts` / `ai-interview-overview.ts` / `ai-interview-transcript.ts` | AI interview results and transcripts |
 
 ### Panel Services
 
@@ -1279,7 +1291,7 @@ export { usePrototypeTestBuilderStore } from '@veritio/prototype-test/stores'
 
 **Current status:** All builder stores are FIXED — app files are pure re-exports from packages:
 - `prototype-test-builder`, `study-flow-builder`, `card-sort-builder`, `tree-test-builder`, `first-click-builder`, `first-impression-builder`, `study-meta-store` — All use re-export pattern
-- `live-website-builder` — App-only (uses package factory but no package counterpart, single instantiation)
+- `live-website-builder`, `ai-interview-builder` — App-only (use package factory but no package counterpart, single instantiation)
 
 ### SSR Safety
 
@@ -1299,6 +1311,9 @@ export const useStore = create(
 ---
 
 ## Study Types
+
+A new study type has to be known in many places. `src/lib/study-type-completeness.test.ts` starts from
+the types the database accepts and names every place that misses one.
 
 ### Card Sort
 
@@ -1401,6 +1416,14 @@ export const useStore = create(
   - API Steps: `steps/api/live-website/` (get-tasks, update-tasks, generate-snippet, serve-snippet, ingest-events)
   - Public snippet API: `steps/api/snippet/` (verify-snippet, get-snippet-tasks)
 - **Doc:** `docs/LIVE_WEBSITE_TESTING.md`
+
+### AI Interview
+
+- **Tables:** `interview_guides`, `interview_sessions`, `interview_turns`
+- **Access:** Only for accounts on the list of the feature flag `ai_interview`. The study owner's account counts
+- **Interviewer:** `@veritio/interview-engine` decides what happens next. The AI model only judges one answer and suggests one line
+- **Analysis:** Answers by question, transcripts, "May need help"
+- **Doc:** `docs/AI_INTERVIEWS.md`
 
 ---
 
@@ -1837,3 +1860,4 @@ For more detailed documentation, see:
 - `docs/MONITORING_DASHBOARD_GUIDE.md` — Monitoring dashboard setup
 - `docs/V3-PATHWAY-DETECTION.md` — V3 pathway format specification
 - `docs/LIVE_WEBSITE_TESTING.md` — Live website test architecture and snippet system
+- `docs/AI_INTERVIEWS.md`: how AI interviews work, setup, access, endpoints

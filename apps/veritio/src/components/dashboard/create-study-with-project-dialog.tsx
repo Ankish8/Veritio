@@ -51,6 +51,7 @@ const STUDY_TYPE_PLACEHOLDERS: Record<string, string> = {
   first_click: 'Homepage CTA Click Test',
   first_impression: 'Landing Page First Impression',
   live_website_test: 'Live Website Usability Test',
+  ai_interview: 'Customer Onboarding Interviews',
 }
 
 const CREATE_NEW_PROJECT = '__create_new__'

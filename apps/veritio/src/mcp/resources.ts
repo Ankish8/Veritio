@@ -20,7 +20,7 @@
  */
 
 import type { McpServer } from '@modelcontextprotocol/server'
-import { STUDY_TYPES } from './schemas/common'
+import { newStudyTypeSchema } from './schemas/common'
 import { getMethodologyGuidance } from '../services/assistant/methodology-guidance'
 
 const OPENAPI_URI = 'veritio://openapi.json'
@@ -73,9 +73,9 @@ export function registerResources(server: McpServer): void {
   )
 }
 
-/** Assemble the per-type guidance the builder assistant already ships. */
+/** Assemble the guidance the builder assistant already ships, for every type study_create accepts. */
 function methodologyDigest(): string {
-  const sections = STUDY_TYPES.map((studyType) => {
+  const sections = newStudyTypeSchema.options.map((studyType) => {
     const guidance = getMethodologyGuidance(studyType)
     return guidance ? `## ${studyType}\n\n${guidance.trim()}` : null
   }).filter(Boolean)

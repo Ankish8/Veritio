@@ -142,7 +142,8 @@ export async function executeOneToolCall(
     hasResult: toolResult.result !== null && toolResult.result !== undefined,
     isError,
     dataChanged: toolResult.dataChanged,
-    resultPreview: resultStr.slice(0, isError ? 500 : 200),
+    // What people said in an interview doesn't belong in a log
+    ...(ctx.currentStudyType === 'ai_interview' && !isError ? {} : { resultPreview: resultStr.slice(0, isError ? 500 : 200) }),
   })
 
   if (toolResult.metadata?.type === 'connect_prompt') {

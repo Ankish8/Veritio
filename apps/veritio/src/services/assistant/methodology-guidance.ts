@@ -22,6 +22,8 @@ export function getMethodologyGuidance(studyType: string): string | null {
       return FIRST_IMPRESSION_GUIDANCE
     case 'live_website_test':
       return LIVE_WEBSITE_TEST_GUIDANCE
+    case 'ai_interview':
+      return AI_INTERVIEW_GUIDANCE
     default:
       return null
   }
@@ -216,3 +218,25 @@ Ask about **immediate reactions**, not detailed analysis. Participants only saw 
 3. Emotional/aesthetic rating (Likert scales)
 4. Word association or descriptive choice
 5. Overall preference (post-study, if comparing designs)`
+
+const AI_INTERVIEW_GUIDANCE = `# AI Interview: Best Practices
+
+## What It Measures
+Why people do what they do, in their own words. An AI interviewer asks the questions of a guide one by one in a chat, and follows up when an answer is thin.
+
+Reach for it when you need reasons, stories and examples. A survey counts how many, and the other tests show whether people can do something.
+
+## Questions
+- 6 to 10 questions fit into 20 minutes. Put the most important ones first, and make the rest optional.
+- Ask about something that happened: "Tell me about the last time you paid a bill." People are poor at predicting what they would do.
+- One thing per question, open, and without a hint of the answer you hope for.
+- Say for each question what a good answer covers. The AI interviewer uses it to decide whether to follow up. Participants never see it.
+- Follow-ups: none for simple facts, light for most questions, deep for the one or two that matter most.
+
+## Before Launch
+- Take the interview yourself once.
+- Read the transcripts of the first two or three people before you invite everyone.
+- With people who have much in common, 8 to 15 interviews show most themes.
+
+## Where It Is Set Up
+The research goal and the questions are written in the Interview tab of the builder.`

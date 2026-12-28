@@ -47,6 +47,7 @@ import {
   MapPin,
 } from 'lucide-react'
 
+import { getStudyTypeDisplay } from '@/lib/plugins/study-type-icons'
 import type { PanelStudyParticipationWithDetails } from '@/lib/supabase/panel-types'
 
 interface ParticipantStudiesTabProps {
@@ -182,8 +183,8 @@ export const ParticipantStudiesTab = memo(function ParticipantStudiesTab({
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{participation.study.title}</span>
-                      <Badge variant="outline" className="text-xs capitalize shrink-0">
-                        {participation.study.study_type.replace('_', ' ')}
+                      <Badge variant="outline" className="text-xs shrink-0">
+                        {getStudyTypeDisplay(participation.study.study_type).label}
                       </Badge>
                     </div>
                   </TableCell>

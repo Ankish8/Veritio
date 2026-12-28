@@ -21,6 +21,7 @@ import {
 import { useCallback, useMemo } from 'react'
 import type { StudyType } from '@veritio/core'
 import { useFeatureFlag } from '@/hooks/use-feature-flag'
+import { getLiveWebsiteStudyLabel, getLiveWebsiteStudyVariant } from '@/lib/live-website/study-label'
 
 /**
  * Map of study types to their icon components
@@ -108,6 +109,22 @@ export const STUDY_TYPE_DESCRIPTIONS: Record<StudyType, string> = {
  */
 export function getStudyTypeDescription(studyType: StudyType): string {
   return STUDY_TYPE_DESCRIPTIONS[studyType] ?? ''
+}
+
+/**
+ * Icon and name of a study in lists and tables. Pass its settings when you have
+ * them: only they say which of the two website products a study is. A type nobody
+ * registered gets a question mark, never the icon and name of another type.
+ */
+export function getStudyTypeDisplay(studyType: string, settings?: unknown): { icon: LucideIcon; label: string } {
+  if (studyType === 'live_website_test' && settings !== undefined) {
+    const isPrototype = getLiveWebsiteStudyVariant(settings) === 'website_prototype'
+    return { icon: isPrototype ? AppWindow : Globe, label: getLiveWebsiteStudyLabel(settings) }
+  }
+  return {
+    icon: getStudyTypeIconComponent(studyType as StudyType),
+    label: STUDY_TYPE_NAMES[studyType as StudyType] ?? studyType.replace(/_/g, ' '),
+  }
 }
 
 /**
@@ -252,6 +269,18 @@ function useIsVisible(): (studyType: StudyType) => boolean {
 export function useVisibleStudyTypes(): StudyType[] {
   const isVisible = useIsVisible()
   return useMemo(() => ALL_STUDY_TYPES.filter(isVisible), [isVisible])
+}
+
+/**
+ * The types to filter a list of studies by. Someone who can't create a type can
+ * still have studies of it, made by a colleague.
+ */
+export function useStudyTypeFilterOptions(studies: ReadonlyArray<{ study_type: string }> | undefined): StudyType[] {
+  const isVisible = useIsVisible()
+  return useMemo(() => {
+    const present = new Set((Array.isArray(studies) ? studies : []).map(({ study_type }) => study_type))
+    return ALL_STUDY_TYPES.filter((type) => isVisible(type) || present.has(type))
+  }, [isVisible, studies])
 }
 
 /**

@@ -4,7 +4,8 @@ import type { ApiHandlerContext, ApiRequest } from '../../../lib/motia/types'
 import { authMiddleware } from '../../../middlewares/auth.middleware'
 import { errorHandlerMiddleware } from '../../../middlewares/error-handler.middleware'
 import { getMotiaSupabaseClient } from '../../../lib/supabase/motia-client'
-import { listKnowledgeArticles, selectContextArticles } from '../../../services/knowledge-service'
+import { listKnowledgeArticles, selectContextArticles, withoutInterviewArticles } from '../../../services/knowledge-service'
+import { canUseInterviews } from '../../../services/ai-interview/access'
 import { streamChat } from '../../../services/assistant/openai'
 import { getAdminAiConfigRaw } from '../../../services/admin-ai-config-service'
 import type { ChatCompletionMessageParam } from '../../../services/assistant/openai'
@@ -84,7 +85,8 @@ export const handler = async (req: ApiRequest, { logger, streams }: ApiHandlerCo
   }
 
   // Select top relevant articles for RAG
-  const selectedArticles = selectContextArticles(articles, context, 5)
+  const visibleArticles = (await canUseInterviews(userId)) ? articles : withoutInterviewArticles(articles)
+  const selectedArticles = selectContextArticles(visibleArticles, context, 5)
   const usedArticleSlugs = selectedArticles.map((a) => a.slug)
 
   logger.info('Knowledge QA', {

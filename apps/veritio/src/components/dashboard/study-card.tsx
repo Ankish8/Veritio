@@ -1,30 +1,9 @@
 'use client'
 
-import { Layers3, GitBranch, ClipboardList, Frame, MousePointerClick, Eye, Globe, Users, AppWindow } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { Users } from 'lucide-react'
 import type { RecentStudy } from '@/hooks/use-dashboard-stats'
 import { getAnalysisIncludedParticipantCount } from '@/lib/analysis/participant-analysis-counts'
-import { getLiveWebsiteStudyLabel, getLiveWebsiteStudyVariant } from '@/lib/live-website/study-label'
-
-const studyTypeIcons: Record<string, LucideIcon> = {
-  card_sort: Layers3,
-  tree_test: GitBranch,
-  survey: ClipboardList,
-  prototype_test: Frame,
-  first_click: MousePointerClick,
-  first_impression: Eye,
-  live_website_test: Globe,
-}
-
-const studyTypeLabels: Record<string, string> = {
-  card_sort: 'Card Sort',
-  tree_test: 'Tree Test',
-  survey: 'Survey',
-  prototype_test: 'Figma Prototype Test',
-  first_click: 'First Click',
-  first_impression: 'First Impression',
-  live_website_test: 'Web App Test',
-}
+import { getStudyTypeDisplay } from '@/lib/plugins/study-type-icons'
 
 const studyTypeColors: Record<string, { icon: string; bg: string }> = {
   card_sort: { icon: 'text-violet-500', bg: 'bg-violet-500/10' },
@@ -34,6 +13,7 @@ const studyTypeColors: Record<string, { icon: string; bg: string }> = {
   first_click: { icon: 'text-blue-500', bg: 'bg-blue-500/10' },
   first_impression: { icon: 'text-violet-500', bg: 'bg-violet-500/10' },
   live_website_test: { icon: 'text-amber-500', bg: 'bg-amber-500/10' },
+  ai_interview: { icon: 'text-pink-500', bg: 'bg-pink-500/10' },
 }
 
 const defaultColors = { icon: 'text-muted-foreground', bg: 'bg-muted' }
@@ -44,13 +24,7 @@ interface StudyCardProps {
 }
 
 export function StudyCard({ study, onClick }: StudyCardProps) {
-  const isLiveWebsite = study.study_type === 'live_website_test'
-  const isWebsitePrototype =
-    isLiveWebsite && getLiveWebsiteStudyVariant(study.settings) === 'website_prototype'
-  const Icon = isWebsitePrototype ? AppWindow : studyTypeIcons[study.study_type] ?? Layers3
-  const typeLabel = isLiveWebsite
-    ? getLiveWebsiteStudyLabel(study.settings)
-    : studyTypeLabels[study.study_type] ?? study.study_type
+  const { icon: Icon, label: typeLabel } = getStudyTypeDisplay(study.study_type, study.settings)
   const colors = studyTypeColors[study.study_type] ?? defaultColors
   const includedCount =
     study.analysis_included_participant_count ??

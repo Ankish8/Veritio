@@ -2,41 +2,16 @@
 
 import { memo } from "react"
 import Link from "next/link"
-import {
-  Layers3,
-  GitBranch,
-  ClipboardList,
-  Users,
-  MousePointerClick,
-  Frame,
-  Eye,
-  Globe,
-  Scale,
-  AppWindow,
-} from "lucide-react"
+import { Users } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import type { RecentStudy } from "@/hooks/use-dashboard-stats"
 import { cn } from "@/lib/utils"
 import { getAnalysisIncludedParticipantCount } from "@/lib/analysis/participant-analysis-counts"
-import {
-  getLiveWebsiteStudyLabel,
-  getLiveWebsiteStudyVariant,
-} from "@/lib/live-website/study-label"
+import { getStudyTypeDisplay } from "@/lib/plugins/study-type-icons"
 
 interface RecentStudyCardProps {
   study: RecentStudy
 }
-
-const studyTypeConfig = {
-  card_sort: { icon: Layers3, label: "Card Sort" },
-  tree_test: { icon: GitBranch, label: "Tree Test" },
-  survey: { icon: ClipboardList, label: "Survey" },
-  first_click: { icon: MousePointerClick, label: "First-Click Test" },
-  prototype_test: { icon: Frame, label: "Figma Prototype Test" },
-  first_impression: { icon: Eye, label: "First Impression Test" },
-  live_website_test: { icon: Globe, label: "Web App Test" },
-  preference_test: { icon: Scale, label: "Preference Test" },
-} as const
 
 const statusColors: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
@@ -46,13 +21,7 @@ const statusColors: Record<string, string> = {
 }
 
 export const RecentStudyCard = memo(function RecentStudyCard({ study }: RecentStudyCardProps) {
-  const studyType = study.study_type as keyof typeof studyTypeConfig
-  const config = studyTypeConfig[studyType] ?? studyTypeConfig.card_sort
-  // live_website_test backs two products; the settings blob says which one.
-  const isLiveWebsite = study.study_type === "live_website_test"
-  const isWebsitePrototype =
-    isLiveWebsite && getLiveWebsiteStudyVariant(study.settings) === "website_prototype"
-  const Icon = isWebsitePrototype ? AppWindow : config.icon
+  const { icon: Icon, label } = getStudyTypeDisplay(study.study_type, study.settings)
   const includedCount =
     study.analysis_included_participant_count ??
     getAnalysisIncludedParticipantCount(study)
@@ -73,7 +42,7 @@ export const RecentStudyCard = memo(function RecentStudyCard({ study }: RecentSt
 
       {/* Type label */}
       <p className="text-sm text-muted-foreground mt-1">
-        {isLiveWebsite ? getLiveWebsiteStudyLabel(study.settings) : config.label}
+        {label}
       </p>
 
       {/* Footer */}

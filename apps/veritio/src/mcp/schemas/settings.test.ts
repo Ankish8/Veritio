@@ -126,6 +126,7 @@ describe('per-study-type settings validation', () => {
         allowMobile: false,
         mode: 'url_only',
       },
+      ai_interview: {},
     }
 
     for (const [type, patch] of Object.entries(defaults)) {

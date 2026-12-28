@@ -510,6 +510,8 @@ function intro(origin: string): string {
   return `
 The Veritio API lets you do everything the dashboard does: create studies of any of the seven research
 methodologies, fill them with content, launch them to real participants, and read the analysed results back.
+AI interviews, which only some accounts can use so far, are the one exception: they are created in the dashboard,
+because their guide is written in the builder. Here you can read, launch and duplicate them.
 
 Two ways in, one credential:
 

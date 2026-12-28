@@ -74,12 +74,19 @@ export function useStudyActions({ authFetch, onRefetch, projectId: scopeProjectI
           method: 'POST',
         })
 
-        if (!response.ok) throw new Error('Failed to duplicate')
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}))
+          throw Object.assign(new Error(data.error || 'Failed to duplicate study'), {
+            requiredPlan: data.requiredPlan,
+            code: data.code,
+            status: response.status,
+          })
+        }
 
         toast.success('Study duplicated')
         onRefetch()
-      } catch {
-        toast.error('Failed to duplicate study')
+      } catch (err) {
+        toastApiError(err, 'Failed to duplicate study')
       }
     },
     [authFetch, onRefetch]

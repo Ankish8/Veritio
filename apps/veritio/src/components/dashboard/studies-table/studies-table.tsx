@@ -14,6 +14,7 @@ import { Pencil, Copy, Check } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { useAuthFetch, useSorting } from "@/hooks";
 import { getAnalysisIncludedParticipantCount } from "@/lib/analysis/participant-analysis-counts";
+import { useStudyTypeFilterOptions } from "@/lib/plugins/study-type-icons";
 import { prefetchStudy } from "@/lib/swr";
 import {
   Table,
@@ -152,6 +153,7 @@ export const StudiesTable = memo(function StudiesTable({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StudyStatus | "all">("all");
   const [typeFilter, setTypeFilter] = useState<StudyType | "all">("all");
+  const typeOptions = useStudyTypeFilterOptions(studies);
   // Use deferred value for smooth filtering
   const deferredSearch = useDeferredValue(searchQuery);
 
@@ -256,6 +258,7 @@ export const StudiesTable = memo(function StudiesTable({
         statusFilter={statusFilter}
         onStatusFilterChange={handleStatusFilterChange}
         typeFilter={typeFilter}
+        typeOptions={typeOptions}
         onTypeFilterChange={handleTypeFilterChange}
         selectedCount={selectedIds.size}
         onBulkDelete={actions.openBulkDeleteDialog}

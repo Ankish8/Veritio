@@ -1,6 +1,6 @@
 # Veritio
 
-Open-source UX research platform for running Card Sorts, Tree Tests, Surveys, Prototype Tests, First-Click Tests, First Impression Tests, and Web App Tests.
+Open-source UX research platform for running Card Sorts, Tree Tests, Surveys, Prototype Tests, First-Click Tests, First Impression Tests, Web App Tests, and AI Interviews.
 
 [![CI](https://github.com/Ankish8/Veritio/actions/workflows/ci.yml/badge.svg)](https://github.com/Ankish8/Veritio/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
@@ -15,6 +15,7 @@ Open-source UX research platform for running Card Sorts, Tree Tests, Surveys, Pr
 - **First Click Test** -- Measure where users click first on designs
 - **First Impression Test** -- Capture immediate reactions to brief design exposure
 - **Web App Test** -- Heatmaps, session recordings, and JS tracking on live websites
+- **AI Interview** -- An AI interviewer holds a written interview with each participant. Off until you [set it up](docs/AI_INTERVIEWS.md)
 
 ### Platform Capabilities
 
@@ -123,6 +124,7 @@ veritio/
 │   ├── card-sort/         # Card sort components
 │   ├── prototype-test/    # Prototype test components
 │   ├── analysis-shared/   # Analysis algorithms
+│   ├── interview-engine/  # AI interviewer
 │   ├── dashboard-common/  # Dashboard components
 │   └── ...
 ├── workers/               # Cloudflare Worker (proxy)
@@ -212,6 +214,7 @@ Key sections:
 - [Troubleshooting](apps/docs/content/docs/guides/troubleshooting.mdx) -- Common issues and fixes
 - [REST API](docs/API.md) -- Conventions, authorization model, adding an endpoint
 - [MCP server](docs/MCP.md) -- Endpoints, auth, tool surface, authorization model
+- [AI interviews](docs/AI_INTERVIEWS.md) -- How they work, setup, who can use them, testing without a real model
 
 ### Run Docs Locally
 

@@ -15,7 +15,8 @@ import {
   createPDFFilename,
   closeBrowser,
 } from '../../../services/pdf/index'
-import { getSectionById } from '../../../lib/export/pdf/section-registry'
+import { getSectionById, getSectionsForStudyType } from '../../../lib/export/pdf/section-registry'
+import type { StudyType } from '../../../lib/export/pdf/types'
 
 export const config = {
   name: 'ExportPDF',
@@ -83,6 +84,13 @@ export const handler = async (
       return {
         status: 404,
         body: { success: false, error: 'Study not found' },
+      }
+    }
+
+    if (getSectionsForStudyType(study.study_type as StudyType).length === 0) {
+      return {
+        status: 400,
+        body: { success: false, error: 'There are no PDF reports for this type of study yet. You can download the results as CSV files.' },
       }
     }
 

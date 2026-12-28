@@ -118,8 +118,13 @@ function buildPrompt(context: z.infer<typeof bodySchema>): string {
   const integrationNote = hasIntegrations ? ` Connected integrations: ${connectedToolkits.join(', ')}.` : ''
   const excludeNote = exclude && exclude.length > 0 ? `\nDo NOT use any of these (already shown): ${exclude.join(' | ')}` : ''
 
+  const interviewNote =
+    mode === 'builder' && studyType === 'ai_interview'
+      ? '\nThe assistant can neither read nor change the interview questions. Only suggest help with the study flow, screening, branding and settings.'
+      : ''
+
   let prompt = `UX research platform. User is ${ctx}.${integrationNote}
-Generate 5 varied, specific suggestion questions (<50 chars each). Be creative and unique.${excludeNote}`
+Generate 5 varied, specific suggestion questions (<50 chars each). Be creative and unique.${interviewNote}${excludeNote}`
 
   if (hasIntegrations) {
     prompt += `\nAlso generate 1 creative action suggestion per connected integration (<50 chars). Include the toolkit slug.`

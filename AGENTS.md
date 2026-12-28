@@ -4,7 +4,7 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Project Overview
 
-Veritio is an open-source UX research platform supporting Card Sorts, Tree Tests, Surveys, Prototype Tests, First-Click Tests, First Impression Tests, and Live Website Tests. It uses a split frontend/backend architecture within a Turborepo + Bun monorepo.
+Veritio is an open-source UX research platform supporting Card Sorts, Tree Tests, Surveys, Prototype Tests, First-Click Tests, First Impression Tests, Live Website Tests, and AI Interviews. It uses a split frontend/backend architecture within a Turborepo + Bun monorepo.
 
 ## Development Commands
 
@@ -177,3 +177,4 @@ Detailed guides in `docs/`:
 - `V3-PATHWAY-DETECTION.md` — Tree-test pathway detection logic
 - `MCP.md` — MCP server: endpoints, auth, tool surface, authorization model
 - `API.md` — Public REST API: conventions, authorization, adding an endpoint
+- `AI_INTERVIEWS.md`: how AI interviews work, setup, access, endpoints

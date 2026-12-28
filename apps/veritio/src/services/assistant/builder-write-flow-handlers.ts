@@ -10,6 +10,7 @@ import { updateStudy } from '../study-service'
 import { createFlowQuestion, invalidateFlowQuestionsCache } from '../flow-question-service'
 import { prepareQuestionData, normalizeBranchingLogic, stripHtmlForResult } from './builder-write-normalizers'
 import type { WriteToolContext } from './builder-write-tools'
+import { refusedSettings } from './interview-setup'
 
 // ---------------------------------------------------------------------------
 // Flow section configuration
@@ -63,9 +64,12 @@ export async function handleConfigureFlowSection(
   if (settingsKey) {
     const { data: study } = await ctx.supabase
       .from('studies')
-      .select('settings, title, description, purpose, participant_requirements')
+      .select('study_type, settings, title, description, purpose, participant_requirements')
       .eq('id', ctx.studyId)
       .single()
+
+    const refusal = study?.study_type === 'ai_interview' ? refusedSettings({ studyFlow: { [settingsKey]: sectionUpdate } }) : null
+    if (refusal) return { result: { error: refusal } }
 
     const currentSettings = (study?.settings as Record<string, any>) ?? {}
     const studyFlow = { ...((currentSettings.studyFlow ?? {}) as Record<string, any>) }

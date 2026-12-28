@@ -1,5 +1,7 @@
 'use client'
 
+import type { StudyType } from '@veritio/core'
+import { STUDY_TYPE_NAMES } from '@/lib/plugins/study-type-icons'
 import { cn } from '@/lib/utils'
 
 interface StudySummaryCardProps {
@@ -14,6 +16,8 @@ interface StudySummaryCardProps {
 }
 
 function formatStudyType(type: string): string {
+  const name = STUDY_TYPE_NAMES[type as StudyType]
+  if (name) return name
   return type
     .replace(/_/g, ' ')
     .replace(/-/g, ' ')

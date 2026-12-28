@@ -8,6 +8,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { executeAction, getComposioConnection } from '../composio/index'
+import { neutralizeCsvFormula } from '../../lib/export/csv/formula-safety'
 
 export interface ExportSheet {
   name: string
@@ -129,7 +130,7 @@ async function writeToGoogleSheets(
     // Build values: headers row + data rows, all as strings
     const values = [
       sheet.headers.map(String),
-      ...sheet.rows.map((row) => row.map((cell) => (cell == null ? '' : String(cell)))),
+      ...sheet.rows.map((row) => row.map((cell) => (cell == null ? '' : neutralizeCsvFormula(String(cell))))),
     ]
 
     onProgress?.('GOOGLESHEETS_BATCH_UPDATE', `Writing "${sheet.name}" (${sheet.rows.length} rows)...`, 'start')

@@ -2,7 +2,8 @@
 
 Veritio's whole research workflow is available over HTTPS: create a study of any of the seven
 methodologies, fill it with content, launch it to real participants, and read the analysed results
-back.
+back. [AI interviews](./AI_INTERVIEWS.md) are the one exception: you create them in the dashboard,
+because their guide is written in the builder. Here you can read, launch and duplicate them.
 
 **Reference:** [veritio.io/docs/api](https://veritio.io/docs/api) — rendered with Scalar from the
 live OpenAPI 3.1 document at [`/api/v1/openapi.json`](https://veritio.io/api/v1/openapi.json).
@@ -237,7 +238,8 @@ precisely so it is greppable in a review and gateable behind confirmation in a c
 Readiness is checked first. `updateStudy` will happily mark a study with no tasks as active — the
 builder UI warns a human, but nothing enforces it — so the API refuses with `409 conflict` and names
 each failing check. `override_validation: true` skips that, and should only be sent when a person has
-seen the specific problems and chosen to proceed.
+seen the specific problems and chosen to proceed. It does not get an AI interview with an unfinished
+guide past the check, because nobody could take part in it.
 
 ---
 
@@ -273,6 +275,8 @@ listed, replaced, appended to, patched and deleted from:
 
 The item shape does vary, so `GET /content-types` publishes the JSON Schema for each one. Fetch it
 once and you can construct a valid write for a methodology you have never handled.
+
+`interview_guide` can only be read. It holds the one guide of an AI interview.
 
 Building a tree in one call is worth knowing about: give each node a `temp_id` and reference it as
 `parent_id` on its children, and the whole hierarchy lands in a single `PUT`.

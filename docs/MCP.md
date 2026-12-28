@@ -6,7 +6,9 @@ results back.
 
 Most UX research platforms that ship an MCP server ship a read-only one. Veritio's is
 write-capable: card sorts, tree tests, surveys, first-click, first-impression, prototype and
-live website tests can all be created and configured through it.
+live website tests can all be created and configured through it. [AI interviews](./AI_INTERVIEWS.md)
+are created in the dashboard, because their guide is written in the builder. Here they can be read,
+launched and duplicated.
 
 ## Connect in a few clicks
 
@@ -172,6 +174,7 @@ the reason is not obvious — it distinguishes a plan boundary from a bug.
 **`study_content_get`** reads content back, with ids. Do this before any partial edit: `update`
 needs real ids, and `replace_all` without reading first silently discards work someone did in the
 dashboard between your two calls. Omit `content_type` to get every collection for the study type.
+`interview_guide`, the guide of an AI interview, can only be read.
 
 **`study_content_set`** is one polymorphic tool rather than thirteen `manage_*` tools. It takes
 a `content_type` (`cards`, `tree_nodes`, `survey_questions`, …) and refuses content that does
@@ -182,7 +185,8 @@ give each node a `temp_id` and reference it as `parent_id` on its children withi
 **`study_launch`** is separate from `study_set_status` on purpose: it is the one irreversible,
 outward-facing act in the surface. It runs launch-readiness checks first and refuses an
 incomplete study, listing what is wrong. `override_validation: true` bypasses that and should
-only be set after the user has seen the specific problems.
+only be set after the user has seen the specific problems. It does not bypass an unfinished interview
+guide, because nobody could take part.
 
 **`study_delete`** is deferred and destructive-hinted. It removes every response ever collected —
 research data that cannot be recreated, because the participants are gone. Deferring it means an

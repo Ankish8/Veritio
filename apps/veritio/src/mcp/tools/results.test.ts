@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { untrusted } from "../schemas/common";
-import { markParticipantText } from "./results";
+import { markParticipantText, untrusted } from "../../lib/untrusted-text";
 
 describe("participant-text trust boundary", () => {
   it("encodes every tag variant so participant text cannot close the wrapper", () => {

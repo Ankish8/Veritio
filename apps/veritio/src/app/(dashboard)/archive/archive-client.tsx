@@ -4,8 +4,6 @@ import { useState } from "react";
 import {
   FolderKanban,
   FlaskConical,
-  Layers3,
-  GitBranch,
   RotateCcw,
   Trash2,
   Archive,
@@ -42,7 +40,17 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useArchivedProjects, useArchivedStudies } from "@/hooks/use-archive";
+import { getStudyTypeDisplay } from "@/lib/plugins/study-type-icons";
 import { toast } from "@/components/ui/sonner";
+
+function ArchivedStudyIcon({ studyType }: { studyType: string }) {
+  const { icon: Icon } = getStudyTypeDisplay(studyType);
+  return (
+    <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2">
+      <Icon className="h-4 w-4 text-slate-600 dark:text-slate-400" />
+    </div>
+  );
+}
 
 function ArchivedProjectsTab() {
   const { projects, isLoading, error, restoreProject, deleteProject } =
@@ -337,21 +345,13 @@ function ArchivedStudiesTab() {
             className="rounded-xl border border-border/60 bg-card p-3 shadow-sm"
           >
             <div className="flex items-start gap-3">
-              <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2">
-                {study.study_type === "card_sort" ? (
-                  <Layers3 className="h-4 w-4 text-orange-600 dark:text-orange-400" />
-                ) : (
-                  <GitBranch className="h-4 w-4 text-green-600 dark:text-green-400" />
-                )}
-              </div>
+              <ArchivedStudyIcon studyType={study.study_type} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-foreground">
                   {study.title}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span className="capitalize">
-                    {study.study_type.replace("_", " ")}
-                  </span>
+                  <span>{getStudyTypeDisplay(study.study_type).label}</span>
                   <span>{study.participant_count} participants</span>
                 </div>
               </div>
@@ -401,21 +401,15 @@ function ArchivedStudiesTab() {
               <TableRow key={study.id}>
                 <TableCell>
                   <div className="flex items-center gap-3">
-                    <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2">
-                      {study.study_type === "card_sort" ? (
-                        <Layers3 className="h-4 w-4 text-orange-600 dark:text-orange-400" />
-                      ) : (
-                        <GitBranch className="h-4 w-4 text-green-600 dark:text-green-400" />
-                      )}
-                    </div>
+                    <ArchivedStudyIcon studyType={study.study_type} />
                     <span className="font-medium text-foreground">
                       {study.title}
                     </span>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <span className="text-muted-foreground capitalize">
-                    {study.study_type.replace("_", " ")}
+                  <span className="text-muted-foreground">
+                    {getStudyTypeDisplay(study.study_type).label}
                   </span>
                 </TableCell>
                 <TableCell>

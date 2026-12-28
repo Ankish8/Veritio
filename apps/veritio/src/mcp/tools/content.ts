@@ -19,21 +19,22 @@ import { uuid } from '../schemas/common'
 import { invalidInput } from '../authz/errors'
 import { validateSettingsFor, settingsKeysFor } from '../schemas/settings'
 import {
-  CONTENT_TYPES,
   CONTENT_TOOL,
   MAX_QUESTIONS,
+  contentTypeSchema,
   contentTypesFor,
   validateItems,
+  writableContentTypeSchema,
   type ContentType,
+  type WritableContentType,
 } from '../schemas/content'
+import { INTERVIEW_REFUSALS } from '../../services/assistant/interview-setup'
 import { resolveStudyType } from './_shared'
 import {
   FLOW_QUESTION_SECTIONS,
   readFlowQuestions,
   type FlowQuestionSection,
 } from '../../services/study-content'
-
-const ALL_CONTENT_TYPES = Object.keys(CONTENT_TYPES) as [ContentType, ...ContentType[]]
 
 export const studyContentSet: ToolDefinition = {
   name: 'study_content_set',
@@ -47,7 +48,7 @@ export const studyContentSet: ToolDefinition = {
   feature: 'content',
   inputSchema: z.object({
     study_id: uuid('study'),
-    content_type: z.enum(ALL_CONTENT_TYPES),
+    content_type: writableContentTypeSchema,
     action: z
       .enum(['add', 'update', 'remove', 'replace_all'])
       .describe('replace_all discards existing items — confirm with the user before using it on a live study.'),
@@ -86,7 +87,7 @@ export const studyContentSet: ToolDefinition = {
   handler: async (args, ctx) => {
     const a = args as {
       study_id: string
-      content_type: ContentType
+      content_type: WritableContentType
       action: string
       items: Record<string, unknown>[]
     }
@@ -95,8 +96,9 @@ export const studyContentSet: ToolDefinition = {
     const studyType = await resolveStudyType(ctx.supabase, a.study_id)
     const allowed = contentTypesFor(studyType)
     if (!allowed.includes(a.content_type)) {
+      if (studyType === 'ai_interview') throw invalidInput(`${INTERVIEW_REFUSALS.content}.`)
       throw invalidInput(
-        `A ${studyType} study has no "${a.content_type}" content.`,
+        `This ${studyType} study has no "${a.content_type}" content.`,
         `Valid content_type values for this study: ${allowed.join(', ')}.`,
       )
     }
@@ -145,6 +147,7 @@ export const studySettingsSet: ToolDefinition = {
 
     const validated = validateSettingsFor(studyType, a.settings)
     if (!validated.ok) {
+      if (studyType === 'ai_interview') throw invalidInput(`${INTERVIEW_REFUSALS.settings}.`)
       throw invalidInput(
         `Invalid settings for a ${studyType} study — ${validated.errors.slice(0, 8).join('; ')}.`,
         `Valid keys: ${settingsKeysFor(studyType).join(', ')}.`,
@@ -308,15 +311,14 @@ export const studyContentGet: ToolDefinition = {
   name: 'study_content_get',
   title: 'Read study content',
   description:
-    'Read a study`s content - cards, categories, tree nodes, tasks, survey questions, designs - as stored, ' +
+    'Read a study`s content - cards, categories, tree nodes, tasks, survey questions, designs, interview guide - as stored, ' +
     'with their ids. Do this before any partial edit: study_content_set with action "update" needs real ids, ' +
     'and "replace_all" without reading first will silently discard work someone else did in the dashboard. ' +
     'Omit content_type to get every collection that applies to this study type.',
   feature: 'content',
   inputSchema: z.object({
     study_id: uuid('study'),
-    content_type: z
-      .enum(ALL_CONTENT_TYPES)
+    content_type: contentTypeSchema
       .optional()
       .describe('Omit to read every collection valid for this study type.'),
   }),
@@ -336,7 +338,7 @@ export const studyContentGet: ToolDefinition = {
 
     if (a.content_type && !allowed.includes(a.content_type)) {
       throw invalidInput(
-        `A ${studyType} study has no "${a.content_type}" content.`,
+        `This ${studyType} study has no "${a.content_type}" content.`,
         `Valid content_type values for this study: ${allowed.join(', ')}.`,
       )
     }

@@ -21,6 +21,7 @@ export interface StudyWithProject {
   participant_count: number
   excluded_participant_count: number
   analysis_included_participant_count: number
+  settings?: unknown
 }
 
 export interface AllStudiesFilters {

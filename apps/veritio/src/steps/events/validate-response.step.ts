@@ -41,7 +41,7 @@ export const handler = async (input: z.infer<typeof responseSubmittedSchema>, { 
       if (placedCards < (cardCount || 0)) {
         logger.warn(`Incomplete card sort response: ${placedCards}/${cardCount} cards placed`)
       }
-    } else {
+    } else if (data.studyType === 'tree_test') {
       const { count: responseCount } = await supabase
         .from('tree_test_responses')
         .select('*', { count: 'exact', head: true })

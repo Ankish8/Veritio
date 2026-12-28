@@ -20,6 +20,7 @@ const USE_CASE_COLORS: Record<string, { icon: string; bg: string }> = {
   first_click: { icon: "text-orange-500", bg: "bg-orange-500/10" },
   first_impression: { icon: "text-amber-500", bg: "bg-amber-500/10" },
   survey: { icon: "text-emerald-500", bg: "bg-emerald-500/10" },
+  ai_interview: { icon: "text-pink-500", bg: "bg-pink-500/10" },
 };
 
 const DEFAULT_COLORS = { icon: "text-muted-foreground", bg: "bg-muted" };

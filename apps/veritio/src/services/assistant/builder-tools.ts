@@ -7,6 +7,9 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { BuilderToolName, ToolExecutionResult } from './types'
+import { canUseInterviews } from '../ai-interview/access'
+import { getGuide } from '../ai-interview/guide'
+import { guideFindings, type GuideFinding } from './interview-setup'
 import { getMethodologyGuidance } from './methodology-guidance'
 import { getStudyFlowReference } from './study-flow-reference'
 
@@ -82,7 +85,7 @@ async function handleGetStudyConfig(ctx: BuilderToolContext): Promise<ToolExecut
 async function handleValidateStudySetup(ctx: BuilderToolContext): Promise<ToolExecutionResult> {
   const { data: study } = await ctx.supabase
     .from('studies')
-    .select('id, title, study_type, status, settings')
+    .select('id, title, study_type, status, settings, user_id')
     .eq('id', ctx.studyId)
     .single()
 
@@ -152,7 +155,7 @@ function handleGetStudyFlowReference(args: Record<string, unknown>): ToolExecuti
 async function handleCheckLaunchReadiness(ctx: BuilderToolContext): Promise<ToolExecutionResult> {
   const { data: study } = await ctx.supabase
     .from('studies')
-    .select('id, title, study_type, status, settings')
+    .select('id, title, study_type, status, settings, user_id')
     .eq('id', ctx.studyId)
     .single()
 
@@ -237,6 +240,8 @@ export interface StudyReadiness {
   /** Whether this type is content-checked at all. */
   contentChecked: boolean
   enabledSections: string[]
+  /** For an AI interview: what its guide still needs. */
+  guide?: GuideFinding[]
 }
 
 /**
@@ -251,13 +256,28 @@ export interface StudyReadiness {
 async function readStudyReadiness(
   supabase: BuilderToolContext['supabase'],
   studyId: string,
-  study: { study_type: string; settings?: unknown },
+  study: { study_type: string; user_id?: string | null; settings?: unknown },
 ): Promise<StudyReadiness> {
   const source = STUDY_CONTENT_SOURCES[study.study_type]
 
   const settings = (study.settings ?? {}) as Record<string, unknown>
   const studyFlow = (settings.studyFlow ?? {}) as Record<string, { enabled?: boolean }>
   const enabledSections = Object.keys(studyFlow).filter((key) => studyFlow[key]?.enabled !== false)
+
+  if (study.study_type === 'ai_interview') {
+    const [guide, allowed] = await Promise.all([getGuide(supabase, studyId), canUseInterviews(study.user_id ?? null)])
+    return {
+      contentCount: guide.questions.length,
+      contentLabel: 'question',
+      unlabelledCount: 0,
+      contentChecked: false,
+      enabledSections,
+      guide: [
+        ...(allowed ? [] : [{ level: 'error' as const, item: 'AI interviews', detail: 'Not available for this account' }]),
+        ...guideFindings(guide),
+      ],
+    }
+  }
 
   if (!source) {
     return {
@@ -323,6 +343,10 @@ function validateStudy(
     issues.push(`${readiness.unlabelledCount} ${readiness.contentLabel}(s) have no text`)
   }
 
+  for (const { level, item, detail } of readiness.guide ?? []) {
+    if (level === 'error') issues.push(`${item}: ${detail}`)
+  }
+
   if (readiness.enabledSections.length === 0) {
     issues.push('Study flow has no steps configured')
   }
@@ -372,6 +396,8 @@ function buildLaunchChecklist(
     )
   }
 
+  if (readiness.guide) checklist.push(...guideChecklist(readiness.guide, readiness.contentCount))
+
   // Study flow
   checklist.push(
     readiness.enabledSections.length === 0
@@ -398,4 +424,10 @@ function buildLaunchChecklist(
   )
 
   return checklist
+}
+
+function guideChecklist(findings: GuideFinding[], questionCount: number): ChecklistItem[] {
+  const items = findings.map(({ level, item, detail }): ChecklistItem => ({ item, detail, status: level === 'error' ? 'fail' : 'warn' }))
+  if (items.some(({ status }) => status === 'fail')) return items
+  return [{ item: 'Interview guide', status: 'pass', detail: `${questionCount} question(s) configured` }, ...items]
 }
