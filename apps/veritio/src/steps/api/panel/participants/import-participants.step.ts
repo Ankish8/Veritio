@@ -15,6 +15,7 @@ export const config = {
     path: '/api/panel/participants/import',
     middleware: [authMiddleware, errorHandlerMiddleware],
     bodySchema: importParticipantsSchema as any,
+    maxBodyValues: 600_000, // 10,000 participants with 60 values each
   }],
   enqueues: ['panel-participants-imported'],
   flows: ['panel'],

@@ -2,7 +2,7 @@ import type { StepConfig } from '@/lib/motia/types'
 import { z } from 'zod'
 import type { ApiHandlerContext, ApiRequest } from '../../../../lib/motia/types'
 import { authMiddleware } from '../../../../middlewares/auth.middleware'
-import { errorHandlerMiddleware } from '../../../../middlewares/error-handler.middleware'
+import { errorHandlerMiddleware, listIssues } from '../../../../middlewares/error-handler.middleware'
 import { requireStudyEditor } from '../../../../middlewares/permissions.middleware'
 import { createResponseTagsService } from '../../../../services/response-tags'
 import { getMotiaSupabaseClient } from '../../../../lib/supabase/motia-client'
@@ -50,7 +50,7 @@ export const handler = async (
     if (error instanceof z.ZodError) {
       return {
         status: 400 as const,
-        body: { error: 'Invalid input', issues: error.issues },
+        body: { error: 'Invalid input', issues: listIssues(error) },
       }
     }
 

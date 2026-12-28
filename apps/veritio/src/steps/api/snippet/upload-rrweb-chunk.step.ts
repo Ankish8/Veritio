@@ -6,11 +6,14 @@ import { rateLimitMiddleware } from '../../../middlewares/rate-limit'
 import { getMotiaSupabaseClient } from '../../../lib/supabase/motia-client'
 
 const MAX_CHUNKS_PER_SESSION = 500
+/** The recorder sends at most 500 events at a time. */
+const MAX_EVENTS_PER_CHUNK = 5_000
 
 const BodySchema = z.object({
   session_id: z.string().min(1).max(128),
   chunk_index: z.number().int().min(0).max(MAX_CHUNKS_PER_SESSION - 1),
-  events: z.array(z.record(z.unknown())).min(1),
+  // Two steps, because zod checks every item of a list even when the list is too long
+  events: z.array(z.unknown()).min(1).max(MAX_EVENTS_PER_CHUNK).pipe(z.array(z.record(z.unknown()))),
   is_final: z.boolean().optional().default(false),
   viewport: z.object({
     width: z.number().int().positive(),
@@ -28,6 +31,7 @@ export const config = {
     method: 'POST',
     path: '/api/snippet/:snippetId/rrweb',
     middleware: [rateLimitMiddleware({ tier: 'public-mutation' }), errorHandlerMiddleware],
+    maxBodyValues: 500_000, // Real recordings count up to 150 per KB: 300,000 for the 2 MB maximum
     // No bodySchema — companion may send without Content-Type in edge cases.
     // We parse and validate manually in the handler.
   }],
