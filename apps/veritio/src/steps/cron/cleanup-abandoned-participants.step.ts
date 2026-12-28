@@ -1,10 +1,11 @@
 import type { StepConfig } from '@/lib/motia/types'
 import { getMotiaSupabaseClient } from '../../lib/supabase/motia-client'
 import type { EventHandlerContext } from '../../lib/motia/types'
+import { uploadIdleCutoff } from '../../lib/recording/recording-state'
 
 export const config = {
   name: 'CleanupAbandonedParticipants',
-  description: 'Mark stale in-progress participants as abandoned after 24 hours',
+  description: 'Mark participants still in progress an hour after they started as abandoned, unless they are recording',
   triggers: [{ type: 'cron', expression: '0 0 * * * * *' }],
   enqueues: [],
   flows: ['study-lifecycle'],
@@ -34,18 +35,38 @@ export const handler = async (_input: unknown, { logger }: EventHandlerContext) 
 
     logger.info(`Found ${staleCount} stale participants, fetching details`)
 
-    const { data: staleParticipants, error: fetchError } = await supabase
-      .from('participants')
-      .select('id, study_id, started_at')
-      .eq('status', 'in_progress')
-      .lt('started_at', cutoffTime)
+    const [
+      { data: inProgressParticipants, error: fetchError },
+      { data: liveUploads, error: uploadsError },
+    ] = await Promise.all([
+      supabase
+        .from('participants')
+        .select('id, study_id, started_at')
+        .eq('status', 'in_progress')
+        .lt('started_at', cutoffTime),
+      supabase
+        .from('recordings')
+        .select('participant_id')
+        .eq('status', 'uploading')
+        .gte('updated_at', uploadIdleCutoff()),
+    ])
 
     if (fetchError) {
       logger.error('Failed to fetch stale participants', { error: fetchError })
       return
     }
 
-    if (!staleParticipants || staleParticipants.length === 0) {
+    // Without this list a long session looks the same as an abandoned one, and
+    // the next run is only an hour away.
+    if (uploadsError) {
+      logger.error('Failed to check for live recordings', { error: uploadsError })
+      return
+    }
+
+    const recordingNow = new Set((liveUploads ?? []).map((r) => r.participant_id))
+    const staleParticipants = (inProgressParticipants ?? []).filter((p) => !recordingNow.has(p.id))
+
+    if (staleParticipants.length === 0) {
       logger.info('No stale participants found')
       return
     }

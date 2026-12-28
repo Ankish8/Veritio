@@ -5,6 +5,7 @@ import { sessionAuthMiddleware } from '../../../middlewares/session-auth.middlew
 import { errorHandlerMiddleware } from '../../../middlewares/error-handler.middleware'
 import { getMotiaSupabaseClient } from '../../../lib/supabase/motia-client'
 import { getPlaybackUrl } from '../../../services/storage/r2-client'
+import { hasPlayableFile } from '../../../lib/recording/recording-state'
 
 const paramsSchema = z.object({
   recordingId: z.string().uuid(),
@@ -43,9 +44,10 @@ export const handler = async (req: ApiRequest, { logger }: ApiHandlerContext) =>
 
   const { data: recording, error: recordingError } = await supabase
     .from('recordings')
-    .select('id, participant_id, storage_path, storage_provider, status')
+    .select('id, participant_id, storage_path, storage_provider, status, completed_at')
     .eq('id', params.recordingId)
     .eq('participant_id', participantId)
+    .is('deleted_at', null)
     .single()
 
   if (recordingError || !recording) {
@@ -59,7 +61,7 @@ export const handler = async (req: ApiRequest, { logger }: ApiHandlerContext) =>
     }
   }
 
-  if (recording.status !== 'completed') {
+  if (!hasPlayableFile(recording)) {
     logger.warn('Recording not ready for playback', {
       recordingId: params.recordingId,
       status: recording.status,

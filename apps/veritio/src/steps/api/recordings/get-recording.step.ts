@@ -6,6 +6,7 @@ import { requireStudyEditor } from '../../../middlewares/permissions.middleware'
 import { errorHandlerMiddleware } from '../../../middlewares/error-handler.middleware'
 import { getMotiaSupabaseClient } from '../../../lib/supabase/motia-client'
 import { getPlaybackUrl } from '../../../services/storage/r2-client'
+import { hasPlayableFile } from '../../../lib/recording/recording-state'
 
 const transcriptSegmentSchema = z.object({
   start: z.number(),
@@ -147,7 +148,7 @@ export const handler = async (req: ApiRequest, { logger }: ApiHandlerContext) =>
   }
 
   let playbackUrl: string | null = null
-  if (recording.status === 'ready' || recording.status === 'completed') {
+  if (hasPlayableFile(recording)) {
     try {
       playbackUrl = await getPlaybackUrl(recording.storage_path, 3600)
     } catch (error) {
