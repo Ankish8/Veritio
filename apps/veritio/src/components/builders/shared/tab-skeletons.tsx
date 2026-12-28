@@ -174,3 +174,33 @@ export function BrandingTabSkeleton() {
     </div>
   )
 }
+
+export function InterviewTabSkeleton() {
+  return (
+    <div className="flex-1 space-y-8 p-3 sm:p-4 lg:p-6">
+      <div className="space-y-2">
+        <Skeleton className="h-6 w-52" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-4 w-full max-w-sm" />
+      </div>
+      <div className="grid gap-6 sm:grid-cols-2">
+        {Array.from({ length: 2 }).map((_, i) => (
+          <div key={i} className="space-y-2">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-11 w-full" />
+            <Skeleton className="h-4 w-full max-w-sm" />
+          </div>
+        ))}
+      </div>
+      <div className="space-y-4">
+        <Skeleton className="h-7 w-32" />
+        <Skeleton className="h-5 w-full max-w-lg" />
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full rounded-lg" />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}

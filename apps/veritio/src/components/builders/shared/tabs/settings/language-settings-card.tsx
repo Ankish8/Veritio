@@ -1,6 +1,6 @@
 'use client'
 
-import { memo } from 'react'
+import { memo, type ReactNode } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -11,12 +11,15 @@ export interface LanguageSettingsCardProps {
   language: string
   onLanguageChange: (language: string) => void
   isReadOnly: boolean
+  /** Below the choice, such as a hint about it */
+  children?: ReactNode
 }
 
 export const LanguageSettingsCard = memo(function LanguageSettingsCard({
   language,
   onLanguageChange,
   isReadOnly,
+  children,
 }: LanguageSettingsCardProps) {
   return (
     <Card className="h-fit">
@@ -46,6 +49,7 @@ export const LanguageSettingsCard = memo(function LanguageSettingsCard({
             </SelectContent>
           </Select>
         </div>
+        {children}
       </CardContent>
     </Card>
   )

@@ -314,6 +314,7 @@ export function useBuilderPanels(
     'first-impression-designs': firstImpressionDesignsActions,
     'live-website-tasks': liveWebsiteTasksActions,
     'live-website-setup': defaultActions,
+    'interview-guide': defaultActions,
     content: cardSortContentActions,
     sharing: sharingActions,
     // Tabs without specific actions use default (just Comments)
@@ -331,7 +332,7 @@ export function useBuilderPanels(
     }
 
     // Map database study types to context study types
-    const typeMap: Record<string, 'card-sort' | 'tree-test' | 'survey' | 'prototype' | 'first-click' | 'first-impression'> = {
+    const typeMap: Record<string, 'card-sort' | 'tree-test' | 'survey' | 'prototype' | 'first-click' | 'first-impression' | 'ai-interview'> = {
       'card_sort': 'card-sort',
       'tree_test': 'tree-test',
       'survey': 'survey',
@@ -339,6 +340,7 @@ export function useBuilderPanels(
       'first_click': 'first-click',
       'first_impression': 'first-impression',
       'live_website_test': 'first-click', // Reuse first-click context for live website (closest match)
+      'ai_interview': 'ai-interview',
     }
     setStudyType(typeMap[study.study_type] || null)
 
@@ -432,6 +434,7 @@ export function useBuilderPanels(
       'first-impression-designs': isFirstImpressionTest ? 'builder-first-impression-settings' : null,
       'live-website-tasks': isLiveWebsiteTest ? 'builder-live-website-settings' : null,
       'live-website-setup': null,
+      'interview-guide': null,
       'content': isCardSort ? 'builder-card-sort-settings' : null,
       'sharing': null, // Panel visibility for sharing tab is controlled by sub-tab state in SharingTab component
       'study-flow': null,

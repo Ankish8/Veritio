@@ -1,6 +1,9 @@
 'use client'
 
 import DOMPurify from 'dompurify'
+import { useTranslations } from 'next-intl'
+import { InterviewFacts } from '@/components/players/ai-interview/interview-facts'
+import { useAiInterviewGuide } from '@/stores/study-builder'
 import { PreviewLayout, PreviewButton } from '../preview-layout'
 import type { StudyFlowSettings } from '@veritio/prototype-test/lib/supabase/study-flow-types'
 
@@ -11,6 +14,8 @@ interface InstructionsPreviewProps {
 
 export function InstructionsPreview({ settings, studyType }: InstructionsPreviewProps) {
   const { title, part1, part2 } = settings
+  const t = useTranslations('interview')
+  const { minutes, language } = useAiInterviewGuide()
 
   const getDefaultTitle = () => {
     switch (studyType) {
@@ -18,6 +23,8 @@ export function InstructionsPreview({ settings, studyType }: InstructionsPreview
         return 'Card Sorting Instructions'
       case 'tree_test':
         return 'Tree Test Instructions'
+      case 'ai_interview':
+        return t('title')
       default:
         return 'Instructions'
     }
@@ -29,6 +36,8 @@ export function InstructionsPreview({ settings, studyType }: InstructionsPreview
         return 'Start Card Sorting'
       case 'tree_test':
         return 'Start Tree Test'
+      case 'ai_interview':
+        return t('start.agree')
       default:
         return 'Start Activity'
     }
@@ -69,6 +78,12 @@ export function InstructionsPreview({ settings, studyType }: InstructionsPreview
             [&_p]:leading-relaxed"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(part2) }}
         />
+      )}
+
+      {studyType === 'ai_interview' && (
+        <div className="mt-4 border-t pt-4 text-sm">
+          <InterviewFacts minutes={minutes} language={language} />
+        </div>
       )}
     </PreviewLayout>
   )

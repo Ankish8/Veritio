@@ -10,6 +10,7 @@ const tabBundlePrefetchers: Record<string, () => Promise<unknown>> = {
   'first-impression-designs': () => import('@/components/builders/first-impression'),
   'live-website-setup': () => import('@/components/builders/live-website'),
   'live-website-tasks': () => import('@/components/builders/live-website'),
+  'interview-guide': () => import('@/components/builders/ai-interview'),
   'study-flow': () => import('@veritio/prototype-test/components/study-flow/builder'),
 }
 

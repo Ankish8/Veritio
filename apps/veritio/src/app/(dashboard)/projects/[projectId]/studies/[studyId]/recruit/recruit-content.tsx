@@ -11,6 +11,7 @@
 import 'server-only'
 import type { Database } from '@veritio/study-types'
 import { createServiceRoleClient } from '@/lib/supabase/server'
+import { getFinishedGuide, getGuide } from '@/services/ai-interview/guide'
 import {
   calculateTimeEstimate,
   formatTimeEstimate,
@@ -68,6 +69,7 @@ async function getTimeEstimateAndFlowSettings(studyId: string, studyType: string
   let firstClickTaskCount = 0
   let designCount = 0
   let liveWebsiteTaskCount = 0
+  let interviewMinutes = 0
   let postTaskQuestionCount = 0
 
   switch (studyType) {
@@ -125,6 +127,10 @@ async function getTimeEstimateAndFlowSettings(studyId: string, studyType: string
       }
       break
     }
+    case 'ai_interview':
+      // Participants get the last version without gaps, which may be older than the one in the builder
+      interviewMinutes = ((await getFinishedGuide(supabase, studyId)) ?? (await getGuide(supabase, studyId))).minutes
+      break
   }
 
   const counts: StudyContentCounts = {
@@ -136,6 +142,7 @@ async function getTimeEstimateAndFlowSettings(studyId: string, studyType: string
     firstClickTaskCount,
     designCount,
     liveWebsiteTaskCount,
+    interviewMinutes,
     screeningQuestionCount: questions.filter((q) => q.section === 'screening').length,
     preStudyQuestionCount: questions.filter((q) => q.section === 'pre_study').length,
     postStudyQuestionCount: questions.filter((q) => q.section === 'post_study').length,

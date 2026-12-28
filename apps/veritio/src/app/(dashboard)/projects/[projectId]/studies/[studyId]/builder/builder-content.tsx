@@ -23,6 +23,7 @@ import { listTasks, invalidateTasksCache } from '@/services/task-service'
 import { getPrototype, listFrames } from '@/services/prototype-service'
 import { listPrototypeTasks, invalidatePrototypeTasksCache } from '@/services/prototype-task-service'
 import { listDesigns, invalidateFirstImpressionCache } from '@/services/first-impression-service'
+import { getGuide } from '@/services/ai-interview/guide'
 import { migrateToStudyFlowSettings } from '@/lib/study-flow/defaults'
 import { contentSettingsWithDefaults } from '@/lib/study-builder/content-settings'
 import type {
@@ -159,6 +160,8 @@ async function fetchContentByType(
       return fetchFirstImpressionContent(supabase, studyId, study)
     case 'live_website_test':
       return fetchLiveWebsiteContent(supabase, studyId, study)
+    case 'ai_interview':
+      return { guide: await getGuide(supabase, studyId) }
     case 'survey':
       return null
     default:

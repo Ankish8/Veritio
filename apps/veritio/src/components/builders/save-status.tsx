@@ -68,7 +68,9 @@ export const AutoSaveStatus = memo(function AutoSaveStatus({ isDirty, status, la
   }
 
   // All states are always rendered and hidden via CSS to avoid mount churn in the
-  // builder header while save state changes rapidly.
+  // builder header while save state changes rapidly. On phones the usual ones are
+  // only an icon with a fixed place: with words, the header would get a second row
+  // and the page would jump with every burst of typing.
   const showSaving = status === 'saving'
   const showSaved = status === 'saved'
   const showError = status === 'error'
@@ -76,15 +78,15 @@ export const AutoSaveStatus = memo(function AutoSaveStatus({ isDirty, status, la
   const showLastSaved = status === 'idle' && !isDirty && !!lastSavedAt && !hideWhenIdle
 
   return (
-    <div className={cn('flex items-center gap-2', className)}>
+    <div className={cn('flex items-center gap-2 max-sm:min-w-3.5', className)}>
       <div className={cn('flex items-center gap-1.5 text-xs text-muted-foreground', !showSaving && 'hidden')}>
         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        <span>Saving...</span>
+        <span className="max-sm:sr-only">Saving...</span>
       </div>
 
       <div className={cn('flex items-center gap-1.5 text-xs text-green-600', !showSaved && 'hidden')}>
         <Cloud className="h-3.5 w-3.5" />
-        <span>Saved</span>
+        <span className="max-sm:sr-only">Saved</span>
       </div>
 
       <div className={cn('flex items-center gap-1.5 text-xs text-destructive', !showError && 'hidden')}>
@@ -104,7 +106,7 @@ export const AutoSaveStatus = memo(function AutoSaveStatus({ isDirty, status, la
         )}
       >
         <div className="h-1.5 w-1.5 rounded-full bg-amber-500 group-hover:bg-amber-600" />
-        <span className="whitespace-nowrap group-hover:underline group-disabled:no-underline">Unsaved changes</span>
+        <span className="whitespace-nowrap group-hover:underline group-disabled:no-underline max-sm:sr-only">Unsaved changes</span>
       </button>
 
       <div className={cn('flex items-center gap-1.5 text-xs text-muted-foreground', !showLastSaved && 'hidden')}>

@@ -31,6 +31,7 @@ const VALID_TABS: BuilderTabId[] = [
   'first-impression-designs', // First impression test designs
   'live-website-setup',     // Live website test setup
   'live-website-tasks',     // Live website test tasks
+  'interview-guide',        // AI interview guide
   'study-flow',
   'settings',
   'branding',

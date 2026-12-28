@@ -113,7 +113,7 @@ export const SECTION_LABELS: Record<ValidationSectionId, string> = {
   first_click_content: 'First Click Tasks',
   first_impression_content: 'First Impression Designs',
   live_website_content: 'Live Website Tasks',
-  ai_interview_content: 'Interview Guide',
+  ai_interview_content: 'Interview',
 }
 
 export function flowSectionToValidationSection(section: FlowSection): ValidationSectionId {

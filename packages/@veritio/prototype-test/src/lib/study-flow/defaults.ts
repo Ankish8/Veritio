@@ -18,7 +18,7 @@ import {
 export const defaultWelcomeSettings: StudyFlowSettings['welcome'] = {
   enabled: true,
   title: 'Welcome',
-  message: '<p>Thank you for taking the time to participate in this study.</p><p>Your feedback will help us improve our information architecture.</p>',
+  message: '<p>Thank you for taking the time to participate in this study.</p><p>Your feedback will help us improve.</p>',
   // Include from Details tab - all disabled by default
   includeStudyTitle: false,
   includeDescription: false,

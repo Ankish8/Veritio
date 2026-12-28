@@ -38,6 +38,8 @@ import { useAutoSave } from '@/hooks/use-auto-save'
 import { useUnsavedChangesWarning } from '@/hooks/use-unsaved-changes-warning'
 import { withRetry } from '@/lib/utils/retry'
 
+import { defaultInvitation } from './default-invitation'
+
 // Panel hooks
 import { useRecruitPanels } from './hooks/use-recruit-panels'
 import { useStudyIncentiveConfig } from '@/hooks/panel'
@@ -195,12 +197,8 @@ export const RecruitClient = memo(function RecruitClient({
 
   // Lifted email template state — shared between EmailTemplateCard and PanelInviteSection
   const isIncentiveEnabled = incentiveConfig?.enabled ?? false
-  const [emailSubject, setEmailSubject] = useState('Help us improve - Take a quick survey')
-  const [emailBody, setEmailBody] = useState(() =>
-    isIncentiveEnabled
-      ? `Hi there,\n\nWe're conducting research to improve our product and would love your feedback.\n\nStudy: {study_name}\nEstimated time: {time_estimate}\nReward: {incentive}\n\nClick here to participate:\n{link}\n\nYour input is valuable and will help us make better decisions.\n\nThank you!`
-      : `Hi there,\n\nWe're conducting research to improve our product and would love your feedback.\n\nStudy: {study_name}\nEstimated time: {time_estimate}\n\nClick here to participate:\n{link}\n\nYour input is valuable and will help us make better decisions.\n\nThank you!`
-  )
+  const [emailSubject, setEmailSubject] = useState(() => defaultInvitation(study.study_type, isIncentiveEnabled).subject)
+  const [emailBody, setEmailBody] = useState(() => defaultInvitation(study.study_type, isIncentiveEnabled).body)
 
   // Memoize panel options to prevent unnecessary re-renders
   const panelOptions = useMemo(() => ({
@@ -256,8 +254,8 @@ export const RecruitClient = memo(function RecruitClient({
           {!isDraft && (
             <Button asChild variant="outline" size="sm">
               <a href={participantUrl} target="_blank" rel="noopener noreferrer">
-                <Eye className="mr-2 h-4 w-4" />
-                Preview Study
+                <Eye className="h-4 w-4 sm:mr-2" />
+                <span className="max-sm:sr-only">Preview Study</span>
               </a>
             </Button>
           )}

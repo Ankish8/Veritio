@@ -39,9 +39,11 @@ import {
 } from "@/components/yjs";
 import { useYjsMetaSync } from "@veritio/prototype-test/hooks";
 
+import { GuideSync } from "@/components/builders/ai-interview/guide-sync";
 import { AutoSaveStatus } from "@/components/builders/save-status";
 import { useStudyMetaStore } from "@/stores/study-meta-store";
 import { useBuilderShellSave } from "@/hooks/use-builder-shell-save";
+import { cn } from "@/lib/utils";
 import type { BuilderShellProps, BuilderTabId } from "./types";
 import {
   createMountedBuilderTabs,
@@ -72,7 +74,7 @@ function TabLoadingFallback() {
 
 export function BuilderShell({
   studyId,
-  studyType: _studyType,
+  studyType,
   studyTitle,
   projectId,
   projectName,
@@ -160,6 +162,9 @@ export function BuilderShell({
       {collaborationEnabled && (
         <>
           <YjsMetaSyncBridge />
+          {studyType === "ai_interview" && (
+            <GuideSync studyId={studyId} isReadOnly={isReadOnly} />
+          )}
           <TabPresenceSync activeTab={activeTab} />
         </>
       )}
@@ -219,8 +224,8 @@ export function BuilderShell({
                     onClick={onPreviewClick}
                     className={onPreviewFromHere ? "rounded-r-none" : undefined}
                   >
-                    <Eye className="mr-2 h-4 w-4" />
-                    Preview
+                    <Eye className="h-4 w-4 sm:mr-2" />
+                    <span className="max-sm:sr-only">Preview</span>
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" sideOffset={8}>
@@ -280,7 +285,7 @@ export function BuilderShell({
               {isLaunching ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
-                <Rocket className="mr-2 h-4 w-4" />
+                <Rocket className="mr-2 h-4 w-4 max-sm:hidden" />
               )}
               {isLaunching ? "Launching..." : "Launch"}
             </Button>
@@ -311,40 +316,49 @@ export function BuilderShell({
             ))}
           </TabsList>
 
+          {/* Nothing inside an inert element can scroll, so for viewers the area around it does */}
           <div
-            className="relative flex-1 flex flex-col min-h-0"
-            inert={isReadOnly || undefined}
-          >
-            {tabs.map((tab) => {
-              const isMounted =
-                tab.id === activeTab ||
-                (mountedTabs.studyId === studyId &&
-                  mountedTabs.ids.has(tab.id));
-
-              if (!isMounted) return null;
-
-              return (
-                <TabsContent
-                  key={tab.id}
-                  value={tab.id}
-                  className="flex-1 mt-0 flex flex-col min-h-0"
-                  keepMounted={tab.keepMounted}
-                >
-                  <Suspense fallback={<TabLoadingFallback />}>
-                    {tab.component}
-                  </Suspense>
-                </TabsContent>
-              );
-            })}
-
-            {/* AI content refresh overlay — subtle frost + indeterminate progress bar */}
-            {isRefreshingContent && (
-              <div className="absolute inset-0 z-20 bg-background/40 animate-in fade-in duration-150 pointer-events-none">
-                <div className="absolute top-0 left-0 right-0 h-0.5 overflow-hidden">
-                  <div className="h-full w-1/3 bg-primary/60 rounded-full animate-[shimmer-bar_1.2s_ease-in-out_infinite]" />
-                </div>
-              </div>
+            className={cn(
+              "relative flex-1 flex flex-col min-h-0",
+              isReadOnly && "overflow-y-auto",
             )}
+            tabIndex={isReadOnly ? 0 : undefined}
+          >
+            <div
+              className={isReadOnly ? "shrink-0" : "contents"}
+              inert={isReadOnly || undefined}
+            >
+              {tabs.map((tab) => {
+                const isMounted =
+                  tab.id === activeTab ||
+                  (mountedTabs.studyId === studyId &&
+                    mountedTabs.ids.has(tab.id));
+
+                if (!isMounted) return null;
+
+                return (
+                  <TabsContent
+                    key={tab.id}
+                    value={tab.id}
+                    className="flex-1 mt-0 flex flex-col min-h-0"
+                    keepMounted={tab.keepMounted}
+                  >
+                    <Suspense fallback={<TabLoadingFallback />}>
+                      {tab.component}
+                    </Suspense>
+                  </TabsContent>
+                );
+              })}
+
+              {/* AI content refresh overlay — subtle frost + indeterminate progress bar */}
+              {isRefreshingContent && (
+                <div className="absolute inset-0 z-20 bg-background/40 animate-in fade-in duration-150 pointer-events-none">
+                  <div className="absolute top-0 left-0 right-0 h-0.5 overflow-hidden">
+                    <div className="h-full w-1/3 bg-primary/60 rounded-full animate-[shimmer-bar_1.2s_ease-in-out_infinite]" />
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           {nextTab && activeTab !== "study-flow" && (

@@ -7,12 +7,14 @@ import {
   useFirstClickBuilderStore,
   useFirstImpressionBuilderStore,
   useLiveWebsiteBuilderStore,
+  useAiInterviewBuilderStore,
   useCardSortIsDirty,
   useTreeTestIsDirty,
   usePrototypeTestIsDirty,
   useFirstClickIsDirty,
   useFirstImpressionIsDirty,
   useLiveWebsiteIsDirty,
+  useAiInterviewIsDirty,
 } from '@/stores/study-builder'
 import { useStudyFlowBuilderStore, useFlowIsDirty } from '@/stores/study-flow-builder'
 import { useStudyMetaStore, useMetaIsDirty } from '@/stores/study-meta-store'
@@ -27,6 +29,7 @@ import type { SaveStatus } from '@/stores/study-builder'
  * - Tree Test builder store
  * - Prototype Test builder store
  * - First-Click builder store
+ * - AI Interview builder store
  * - Study Flow builder store
  * - Study Meta store (details, settings, branding)
  *
@@ -158,6 +161,21 @@ export function useBuilderStores(study: Study | null) {
   const liveWebsiteDirty = useLiveWebsiteIsDirty()
 
   // ============================================================================
+  // AI Interview Store
+  // ============================================================================
+  const {
+    saveStatus: aiInterviewSaveStatus,
+    lastSavedAt: aiInterviewLastSavedAt,
+    studyId: storedAiInterviewStudyId,
+    isHydrated: aiInterviewHydrated,
+    _version: aiInterviewVersion,
+    loadFromApi: loadAiInterviewFromApi,
+    setSaveStatus: setAiInterviewSaveStatus,
+  } = useAiInterviewBuilderStore()
+
+  const aiInterviewDirty = useAiInterviewIsDirty()
+
+  // ============================================================================
   // Study Flow Store
   // ============================================================================
   const {
@@ -196,6 +214,7 @@ export function useBuilderStores(study: Study | null) {
   const isFirstImpression = study?.study_type === 'first_impression'
   const isCardSort = study?.study_type === 'card_sort'
   const isLiveWebsiteTest = study?.study_type === 'live_website_test'
+  const isAiInterview = study?.study_type === 'ai_interview'
 
   // ============================================================================
   // Computed Dirty State
@@ -208,6 +227,7 @@ export function useBuilderStores(study: Study | null) {
     if (isFirstClick) return firstClickDirty
     if (isFirstImpression) return firstImpressionDirty
     if (isLiveWebsiteTest) return liveWebsiteDirty
+    if (isAiInterview) return aiInterviewDirty
     return cardSortDirty
   }
   const contentDirty = getContentDirty()
@@ -221,6 +241,7 @@ export function useBuilderStores(study: Study | null) {
     if (isFirstClick) return firstClickVersion
     if (isFirstImpression) return firstImpressionVersion
     if (isLiveWebsiteTest) return liveWebsiteVersion
+    if (isAiInterview) return aiInterviewVersion
     return cardSortVersion
   }
   const contentVersion = getContentVersion()
@@ -236,6 +257,7 @@ export function useBuilderStores(study: Study | null) {
     if (isFirstClick) return firstClickSaveStatus
     if (isFirstImpression) return firstImpressionSaveStatus
     if (isLiveWebsiteTest) return liveWebsiteSaveStatus
+    if (isAiInterview) return aiInterviewSaveStatus
     return cardSortSaveStatus
   }
   const contentSaveStatus = getContentSaveStatus()
@@ -260,6 +282,7 @@ export function useBuilderStores(study: Study | null) {
     if (isFirstClick) return firstClickLastSavedAt
     if (isFirstImpression) return firstImpressionLastSavedAt
     if (isLiveWebsiteTest) return liveWebsiteLastSavedAt
+    if (isAiInterview) return aiInterviewLastSavedAt
     return cardSortLastSavedAt
   }
   const lastSavedAt = Math.max(getLastSavedAt() || 0, flowLastSavedAt || 0) || null
@@ -276,6 +299,7 @@ export function useBuilderStores(study: Study | null) {
     if (isFirstClick) return firstClickHydrated
     if (isFirstImpression) return firstImpressionHydrated
     if (isLiveWebsiteTest) return liveWebsiteHydrated
+    if (isAiInterview) return aiInterviewHydrated
     return cardSortHydrated
   }
   const contentStoreHydrated = getContentStoreHydrated()
@@ -289,6 +313,7 @@ export function useBuilderStores(study: Study | null) {
       (isFirstClick && storedFirstClickStudyId === study?.id) ||
       (isFirstImpression && storedFirstImpressionStudyId === study?.id) ||
       (isLiveWebsiteTest && storedLiveWebsiteStudyId === study?.id) ||
+      (isAiInterview && storedAiInterviewStudyId === study?.id) ||
       (isCardSort && storedCardSortStudyId === study?.id))
   const hasRecoverableFlowDraft = flowDirty && storedFlowStudyId === study?.id
   const hasRecoverableMetaDraft = metaDirty && storedMetaStudyId === study?.id
@@ -350,6 +375,7 @@ export function useBuilderStores(study: Study | null) {
     isFirstImpression,
     isCardSort,
     isLiveWebsiteTest,
+    isAiInterview,
 
     // Card Sort store values
     cards,
@@ -432,6 +458,10 @@ export function useBuilderStores(study: Study | null) {
     setLiveWebsiteSaveStatus,
     resetLiveWebsite,
     liveWebsiteDirty,
+
+    // AI Interview store values
+    loadAiInterviewFromApi,
+    setAiInterviewSaveStatus,
 
     // Flow store values
     flowSettings,

@@ -57,13 +57,14 @@ function stripEmpty<T extends object>(obj: T | undefined): Partial<T> {
 /**
  * Creates a copy of default settings with optional overrides.
  * Useful for initializing new studies with customizations.
+ *
+ * Every section is a copy too, because callers write into them. Sharing the defaults would show the texts of one
+ * study in the next one.
  */
 export function createStudyFlowSettings(
-  overrides?: Partial<StudyFlowSettings>
+  saved?: Partial<StudyFlowSettings> | null
 ): StudyFlowSettings {
-  if (!overrides) {
-    return { ...defaultStudyFlowSettings }
-  }
+  const overrides = saved ?? {}
 
   // Handle legacy pageMode migration
   let paginationOverride = overrides.pagination

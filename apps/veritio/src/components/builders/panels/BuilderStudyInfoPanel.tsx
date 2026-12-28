@@ -5,6 +5,7 @@ import { toast } from '@/components/ui/sonner'
 import { useStudyMetaStore } from '@/stores/study-meta-store'
 import { StudyInfoPanel } from '@/components/shared'
 import { useAuthFetch, useRealtimeParticipants } from '@/hooks'
+import { toastApiError } from '@/lib/api/toast-api-error'
 import { useLiveWebsiteSettings } from '@/stores/study-builder'
 import { getLiveWebsiteStudyLabel } from '@/lib/live-website/study-label'
 
@@ -59,7 +60,12 @@ export function BuilderStudyInfoPanel({ studyType, studyId }: BuilderStudyInfoPa
         body: JSON.stringify({ status: newStatus }),
       })
 
-      if (!response.ok) throw new Error('Failed to update status')
+      if (!response.ok) {
+        // The API says what is in the way, such as a plan limit or gaps in an interview guide
+        const { error, requiredPlan } = await response.json().catch(() => ({}))
+        toastApiError(Object.assign(new Error(error), { requiredPlan }), 'Failed to update study status')
+        return
+      }
 
       // API returns the study directly in the body (not wrapped in { study: ... })
       const updatedStudy = await response.json()

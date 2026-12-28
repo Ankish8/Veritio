@@ -1,6 +1,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { toast } from '@/components/ui/sonner'
 import { BuilderStudyInfoPanel } from './BuilderStudyInfoPanel'
 
 /**
@@ -42,13 +43,14 @@ const realtimeState = vi.hoisted(() => ({
 }))
 
 const useRealtimeParticipants = vi.hoisted(() => vi.fn())
+const authFetch = vi.hoisted(() => vi.fn())
 
 vi.mock('@/stores/study-meta-store', () => ({
   useStudyMetaStore: () => storeState,
 }))
 
 vi.mock('@/hooks', () => ({
-  useAuthFetch: () => vi.fn(),
+  useAuthFetch: () => authFetch,
   useRealtimeParticipants: useRealtimeParticipants,
 }))
 
@@ -147,5 +149,40 @@ describe('BuilderStudyInfoPanel response stats', () => {
     expect(text).toContain('Session recording')
     // The password value itself must never reach the panel
     expect(text).not.toContain('hunter2')
+  })
+})
+
+describe('BuilderStudyInfoPanel status change', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    useRealtimeParticipants.mockReturnValue(realtimeState)
+    storeState.meta.status = 'paused'
+  })
+
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  const resume = async () => {
+    const container = await renderPanel()
+    const button = [...container.querySelectorAll('button')].find(({ textContent }) => textContent?.includes('Resume'))
+    await act(async () => button?.click())
+  }
+
+  it('says why a study cannot be resumed', async () => {
+    const error = 'The interview guide is not finished. Question 4: Write the question.'
+    authFetch.mockResolvedValue(Response.json({ error }, { status: 409 }))
+    await resume()
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith(error)
+    expect(storeState.loadFromStudy).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['the answer has no reason', () => Promise.resolve(new Response('Bad gateway', { status: 502 }))],
+    ['the connection is lost', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('has words of its own when %s', async (_, answer) => {
+    authFetch.mockImplementation(answer)
+    await resume()
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith('Failed to update study status')
   })
 })

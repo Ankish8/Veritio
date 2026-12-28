@@ -103,3 +103,12 @@ export {
   useLiveWebsiteSelectedVariantId,
   useLiveWebsiteActions,
 } from './live-website-builder'
+
+// AI Interview Builder Store
+export {
+  useAiInterviewBuilderStore,
+  useAiInterviewIsDirty,
+  selectAiInterviewIsDirty,
+  useAiInterviewGuide,
+  useAiInterviewActions,
+} from './ai-interview-builder'

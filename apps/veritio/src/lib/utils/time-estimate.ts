@@ -16,6 +16,8 @@ export interface StudyContentCounts {
   firstClickTaskCount: number
   designCount: number
   liveWebsiteTaskCount: number
+  /** Set by the researcher, so it is added as it is */
+  interviewMinutes?: number
   screeningQuestionCount: number
   preStudyQuestionCount: number
   postStudyQuestionCount: number
@@ -104,9 +106,11 @@ export function calculateTimeEstimate(counts: StudyContentCounts): TimeEstimateR
 
   totalSeconds += counts.postTaskQuestionCount * SECONDS.postTaskQuestion
 
+  const interviewSeconds = (counts.interviewMinutes ?? 0) * 60
+
   return {
-    min: Math.round(totalSeconds * MIN_FACTOR),
-    max: Math.round(totalSeconds * MAX_FACTOR),
+    min: Math.round(totalSeconds * MIN_FACTOR) + interviewSeconds,
+    max: Math.round(totalSeconds * MAX_FACTOR) + interviewSeconds,
   }
 }
 

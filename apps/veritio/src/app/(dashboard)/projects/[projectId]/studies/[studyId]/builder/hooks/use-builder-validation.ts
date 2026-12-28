@@ -192,9 +192,17 @@ export function useBuilderValidation({
           "Participants can now access your study via the share link.",
       });
       router.push(`/projects/${projectId}/studies/${studyId}/recruit`);
-    } catch {
+    } catch (error) {
+      // The API says what is in the way, such as a plan limit. A lost connection or a crash has no useful text.
+      const reason =
+        error instanceof Error &&
+        !(error instanceof TypeError) &&
+        error.message !== "Failed to update study"
+          ? error.message
+          : null;
       toast.error("Failed to launch study", {
         description:
+          reason ??
           "Please try again or contact support if the issue persists.",
       });
     } finally {
@@ -239,6 +247,10 @@ export function useBuilderValidation({
       // Live website tasks
       if (tab === "live-website-tasks" && taskId) {
         setHighlightedItem(taskId, "task");
+      }
+      // Interview guide: a question, the goal or the list of questions
+      if (tab === "interview-guide" && itemId) {
+        setHighlightedItem(itemId, "question");
       }
     },
     [

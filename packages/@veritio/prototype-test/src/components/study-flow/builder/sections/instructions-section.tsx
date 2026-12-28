@@ -1,6 +1,7 @@
 'use client'
 
 import { Label } from '@veritio/ui/components/label'
+import { StartPageFacts } from '@/components/builders/ai-interview/start-page-facts'
 import { useStudyFlowBuilderStore } from '@veritio/prototype-test/stores'
 import { cardSortInstructions, treeTestInstructions, prototypeTestInstructions, firstClickInstructions, firstImpressionInstructions, liveWebsiteTestInstructions, aiInterviewInstructions } from '@veritio/prototype-test/lib/study-flow/defaults'
 import { Button } from '@veritio/ui/components/button'
@@ -22,6 +23,22 @@ const STUDY_TYPE_LABELS = {
   live_website_test: { name: 'Live Website Testing', editLabel: 'Tasks' },
   ai_interview: { name: 'AI Interview', editLabel: 'Interview' },
 } as const
+
+const ACTIVITY_TEXTS = {
+  heading: (name: string) => `${name} Instructions`,
+  about: 'Explain to participants how to complete the activity.',
+  part1Label: 'Initial Instructions',
+  part1Placeholder: 'Enter instructions shown before the activity begins...',
+  part1Hint: 'These instructions are shown before the participant starts.',
+}
+
+const INTERVIEW_TEXTS: typeof ACTIVITY_TEXTS = {
+  heading: () => 'Start page',
+  about: 'Always on, because people agree to the interview here.',
+  part1Label: 'Your text',
+  part1Placeholder: 'For example: We want to make paying bills easier, and your experience helps us do that.',
+  part1Hint: 'Say what the interview is about and who is asking.',
+}
 
 export function InstructionsSection({ studyType, studyId, onNavigateToContent }: InstructionsSectionProps) {
   const { flowSettings, updateInstructionsSettings } = useStudyFlowBuilderStore()
@@ -73,7 +90,7 @@ export function InstructionsSection({ studyType, studyId, onNavigateToContent }:
     } else if (studyType === 'ai_interview') {
       updateInstructionsSettings({
         enabled: true,
-        title: 'Instructions',
+        title: aiInterviewInstructions.title,
         part1: aiInterviewInstructions.part1,
         part2: aiInterviewInstructions.part2,
       })
@@ -81,19 +98,21 @@ export function InstructionsSection({ studyType, studyId, onNavigateToContent }:
   }
 
   const labels = STUDY_TYPE_LABELS[studyType]
+  const isInterview = studyType === 'ai_interview'
+  const texts = isInterview ? INTERVIEW_TEXTS : ACTIVITY_TEXTS
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="min-w-48 flex-1">
           <h4 className="text-sm font-medium">
-            {labels.name} Instructions
+            {texts.heading(labels.name)}
           </h4>
           <p className="text-sm text-muted-foreground">
-            Explain to participants how to complete the activity.
+            {texts.about}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {onNavigateToContent && (
             <Button
               variant="default"
@@ -127,34 +146,38 @@ export function InstructionsSection({ studyType, studyId, onNavigateToContent }:
       </div>
 
       <div className="space-y-2">
-        <Label>Initial Instructions</Label>
+        <Label>{texts.part1Label}</Label>
         <CollaborativeRichText
           fieldPath="flow.instructions.part1"
           content={activityInstructions.part1}
           onChange={(html) => updateInstructionsSettings({ part1: html })}
-          placeholder="Enter instructions shown before the activity begins..."
+          placeholder={texts.part1Placeholder}
           minHeight="150px"
           studyId={studyId}
         />
         <p className="text-xs text-muted-foreground">
-          These instructions are shown before the participant starts.
+          {texts.part1Hint}
         </p>
       </div>
 
-      <div className="space-y-2">
-        <Label>Secondary Instructions (Optional)</Label>
-        <CollaborativeRichText
-          fieldPath="flow.instructions.part2"
-          content={activityInstructions.part2 || ''}
-          onChange={(html) => updateInstructionsSettings({ part2: html || undefined })}
-          placeholder="Additional instructions shown after they begin..."
-          minHeight="100px"
-          studyId={studyId}
-        />
-        <p className="text-xs text-muted-foreground">
-          Optional: Show additional guidance after the participant makes their first action.
-        </p>
-      </div>
+      {isInterview ? (
+        <StartPageFacts />
+      ) : (
+        <div className="space-y-2">
+          <Label>Secondary Instructions (Optional)</Label>
+          <CollaborativeRichText
+            fieldPath="flow.instructions.part2"
+            content={activityInstructions.part2 || ''}
+            onChange={(html) => updateInstructionsSettings({ part2: html || undefined })}
+            placeholder="Additional instructions shown after they begin..."
+            minHeight="100px"
+            studyId={studyId}
+          />
+          <p className="text-xs text-muted-foreground">
+            Optional: Show additional guidance after the participant makes their first action.
+          </p>
+        </div>
+      )}
     </div>
   )
 }

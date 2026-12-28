@@ -312,7 +312,7 @@ export function validateQuestionsSectionSettings(
 
 export function validateInstructionsSection(
   settings: ActivityInstructionsSettings,
-  _studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = []
 
@@ -325,7 +325,9 @@ export function validateInstructionsSection(
     issues.push(
       createIssue(
         'instructions',
-        'Activity instructions (Part 1) cannot be empty',
+        studyType === 'ai_interview'
+          ? 'Write a short text for the start page of the interview.'
+          : 'Activity instructions (Part 1) cannot be empty',
         navPath,
         { rule: 'empty-instructions-part1' }
       )

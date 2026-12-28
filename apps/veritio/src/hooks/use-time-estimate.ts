@@ -7,6 +7,7 @@ import {
   useFirstClickTasks,
   useFirstImpressionDesigns,
   useLiveWebsiteTasks,
+  useAiInterviewGuide,
 } from '@/stores/study-builder'
 import {
   useFlowSettings,
@@ -58,6 +59,7 @@ export function useTimeEstimate(studyType: StudyType): string {
   const firstClickTasks = useFirstClickTasks()
   const firstImpressionDesigns = useFirstImpressionDesigns()
   const liveWebsiteTasks = useLiveWebsiteTasks()
+  const { minutes: interviewMinutes } = useAiInterviewGuide()
 
   const flowSettings = useFlowSettings()
   const screeningQuestions = useScreeningQuestions()
@@ -112,6 +114,7 @@ export function useTimeEstimate(studyType: StudyType): string {
       firstClickTaskCount: studyType === 'first_click' ? firstClickTasks.length : 0,
       designCount: studyType === 'first_impression' ? firstImpressionDesigns.length : 0,
       liveWebsiteTaskCount: studyType === 'live_website_test' ? liveWebsiteTasks.length : 0,
+      interviewMinutes: studyType === 'ai_interview' ? interviewMinutes : 0,
       screeningQuestionCount: screeningQuestions.length,
       preStudyQuestionCount: preStudyQuestions.length,
       postStudyQuestionCount: postStudyQuestions.length,
@@ -135,6 +138,7 @@ export function useTimeEstimate(studyType: StudyType): string {
     firstClickTasks,
     firstImpressionDesigns,
     liveWebsiteTasks,
+    interviewMinutes,
     flowSettings,
     screeningQuestions,
     preStudyQuestions,

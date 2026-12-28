@@ -193,6 +193,11 @@ export function BuilderContentClient({
         selectedVariantId: null,
         studyId,
       });
+    } else if (studyType === "ai_interview") {
+      stores.loadAiInterviewFromApi({
+        guide: (content as any).guide,
+        studyId,
+      });
     }
   }, [
     studyId,
@@ -278,6 +283,7 @@ export function BuilderContentClient({
       "first-impression-questions",
       "live-website-setup",
       "live-website-tasks",
+      "interview-guide",
     ];
     return activityTabs.includes(activeTab)
       ? { kind: "section", id: "activity" }

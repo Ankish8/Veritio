@@ -83,7 +83,7 @@ export function StudyNavigationHeader({
   ]
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex min-w-0 items-center gap-4">
       {/* Left: Back button + Study name + Status */}
       <div className="flex items-center gap-3 min-w-0">
         <Button

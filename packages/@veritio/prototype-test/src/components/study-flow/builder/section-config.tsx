@@ -120,7 +120,7 @@ export function buildSections({
       },
       ai_interview: {
         title: 'AI interview',
-        description: 'Write the interview guide',
+        description: 'Start page and interview',
       },
     }
 

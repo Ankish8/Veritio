@@ -10,7 +10,7 @@ import type {
 export const defaultWelcomeSettings: StudyFlowSettings['welcome'] = {
   enabled: true,
   title: 'Welcome',
-  message: '<p>Thank you for taking the time to participate in this study.</p><p>Your feedback will help us improve our information architecture.</p>',
+  message: '<p>Thank you for taking the time to participate in this study.</p><p>Your feedback will help us improve.</p>',
   includeStudyTitle: false,
   includeDescription: false,
   includePurpose: false,
@@ -211,6 +211,7 @@ export const liveWebsiteTestInstructions = {
 }
 
 export const aiInterviewInstructions = {
+  title: 'About this interview',
   part1: `<p>You're about to have a short conversation about your experiences.</p>
 <p>There are no right or wrong answers. Answer in your own words, and share as much as you like.</p>`,
   part2: undefined,
@@ -251,7 +252,7 @@ export function createStudyFlowSettings(
   }
 }
 
-const STUDY_TYPE_INSTRUCTIONS: Record<StudyType, { enabled: boolean; part1: string; part2?: string }> = {
+const STUDY_TYPE_INSTRUCTIONS: Record<StudyType, { enabled: boolean; title?: string; part1: string; part2?: string }> = {
   tree_test: { enabled: true, ...treeTestInstructions },
   card_sort: { enabled: true, ...cardSortInstructions.open },
   prototype_test: { enabled: true, ...prototypeTestInstructions },
