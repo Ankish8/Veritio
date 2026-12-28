@@ -130,8 +130,8 @@ export function useStudyPlayer({
     studyLoaded: !!study,
   })
 
-  // An interview is complete as soon as it ends, and people may still come back to its last screens.
-  const isBackInInterview = study?.study_type === 'ai_interview' && restoredProgress !== null
+  // People count as soon as the activity is over. Whoever comes back still has something to answer or send.
+  const isBack = restoredProgress !== null
 
   // Start session only when the participant reaches the actual study activity.
   useEffect(() => {
@@ -232,7 +232,7 @@ export function useStudyPlayer({
     error,
     isLoading,
     isPasswordError,
-    isBlocked: isBlocked && !isBackInInterview,
+    isBlocked: isBlocked && !isBack,
     blockMessage,
     preventionData,
     currentStep,

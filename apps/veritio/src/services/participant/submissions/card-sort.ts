@@ -45,6 +45,7 @@ export async function submitCardSortResponse(
     supabase,
     shareCodeOrSlug,
     input.sessionToken,
+    "card_sort",
   );
 
   if (error) {

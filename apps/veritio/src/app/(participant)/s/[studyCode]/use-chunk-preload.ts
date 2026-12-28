@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { withRetry } from '@/lib/utils/retry'
 
 /**
  * Warm the lazy chunks this specific study will need, while the participant is
@@ -33,7 +34,8 @@ type StudyType =
   | 'live_website_test'
   | 'ai_interview'
 
-const playerChunkLoaders: Partial<Record<StudyType, () => Promise<unknown>>> = {
+/** Used by the `dynamic()` wrappers too: an `import()` written there becomes one more file. */
+export const playerChunkLoaders = {
   card_sort: () => import('@/components/players/card-sort'),
   tree_test: () => import('@/components/players/tree-test'),
   prototype_test: () => import('@veritio/prototype-test/player'),
@@ -42,6 +44,16 @@ const playerChunkLoaders: Partial<Record<StudyType, () => Promise<unknown>>> = {
   live_website_test: () => import('@/components/players/live-website'),
   ai_interview: () => import('@/components/players/ai-interview'),
   // survey has no separate activity player — questions render inline
+} satisfies Partial<Record<StudyType, () => Promise<unknown>>>
+
+/** Waits for the connection. React remembers a failed import, so trying again on the error page never helps. */
+export function loadPlayer<T>(load: () => Promise<T>): Promise<T> {
+  return withRetry(load, {
+    maxAttempts: Infinity,
+    maxDelayMs: 3_000,
+    // After a new release the file may be gone.
+    shouldRetry: (_, attempt) => !navigator.onLine || attempt < 10,
+  })
 }
 
 const questionChunkLoaders: Record<string, () => Promise<unknown>> = {
@@ -87,7 +99,7 @@ export function useChunkPreload({ studyType, questionTypes, enabled }: ChunkPrel
     const cancel = whenIdle(() => {
       const loaders: Array<() => Promise<unknown>> = []
 
-      const playerLoader = playerChunkLoaders[studyType as StudyType]
+      const playerLoader = playerChunkLoaders[studyType as keyof typeof playerChunkLoaders]
       if (playerLoader) loaders.push(playerLoader)
 
       for (const type of questionTypeKey ? questionTypeKey.split(',') : []) {

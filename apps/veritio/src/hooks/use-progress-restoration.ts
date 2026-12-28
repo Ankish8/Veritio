@@ -9,30 +9,34 @@ import type { ResponseValue } from '@veritio/study-types/study-flow-types'
 const PROGRESS_KEY_PREFIX = 'survey_progress_'
 
 // Progress data structure - matches ResumeData for compatibility
-export type SavedProgress = ResumeData & { studyType?: string }
+export type SavedProgress = ResumeData & { studyType?: string; assignedVariantId?: string | null }
+
+/** Nothing follows these screens, so whoever opens the study next starts fresh. */
+const FINAL_STEPS = ['early_end', 'rejected', 'closed']
 
 // Helper to restore progress from localStorage
-function getSavedProgress(studyCode: string): SavedProgress | null {
+function getSavedProgress(studyCode: string, sessionToken?: string): SavedProgress | null {
   try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i)
-      if (key?.startsWith(`${PROGRESS_KEY_PREFIX}${studyCode}_`)) {
-        const saved = localStorage.getItem(key)
-        if (!saved) continue
-        const data = JSON.parse(saved)
-        if (data.expiresAt && Date.now() > data.expiresAt) {
-          localStorage.removeItem(key)
-          continue
-        }
-        return {
-          participantId: data.participantId,
-          sessionToken: data.sessionToken,
-          currentStep: data.currentStep,
-          currentQuestionIndex: data.currentQuestionIndex,
-          responses: data.responses || [],
-          demographicData: data.demographicData,
-          studyType: data.studyType,
-        }
+    const keys = Object.keys(localStorage).filter((key) => key.startsWith(`${PROGRESS_KEY_PREFIX}${studyCode}_`))
+    for (const key of keys) {
+      const saved = localStorage.getItem(key)
+      if (!saved) continue
+      const data = JSON.parse(saved)
+      if ((data.expiresAt && Date.now() > data.expiresAt) || FINAL_STEPS.includes(data.currentStep)) {
+        localStorage.removeItem(key)
+        continue
+      }
+      if (sessionToken && data.sessionToken !== sessionToken) continue
+      // Browsers only open a website right after a click, and the instructions have the button for it
+      const needsClick = data.studyType === 'live_website_test' && data.currentStep === 'activity'
+      return {
+        participantId: data.participantId,
+        sessionToken: data.sessionToken,
+        currentStep: needsClick ? 'instructions' : data.currentStep,
+        currentQuestionIndex: data.currentQuestionIndex,
+        responses: data.responses || [],
+        demographicData: data.demographicData,
+        studyType: data.studyType,
       }
     }
   } catch {
@@ -58,18 +62,20 @@ export function clearSavedProgress(studyCode: string): void {
 }
 
 // Validate a session token against the server
-async function validateSessionToken(studyCode: string, sessionToken: string): Promise<boolean> {
+async function validateSessionToken(
+  studyCode: string,
+  sessionToken: string
+): Promise<{ valid: boolean; assignedVariantId?: string | null }> {
   try {
     const res = await fetch(`/api/participate/${studyCode}/validate-session`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ sessionToken }),
     })
-    if (!res.ok) return true // Fail open on non-200 — will be caught at submission time
-    const data = await res.json()
-    return data.valid === true
+    if (!res.ok) return { valid: true } // Fail open on non-200 — will be caught at submission time
+    return await res.json()
   } catch {
-    return true // Fail open on network error
+    return { valid: true } // Fail open on network error
   }
 }
 
@@ -111,10 +117,13 @@ export function useProgressRestoration({
   // Handle URL resume data
   useEffect(() => {
     if (urlResumeData && !restoredProgress) {
+      // The link keeps what was saved when it was made. They may have gone on here since.
+      const here = getSavedProgress(studyCode, urlResumeData.sessionToken)
+      const isAhead = here !== null && here.responses.length >= urlResumeData.responses.length
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setRestoredProgress(urlResumeData)
+      setRestoredProgress(isAhead ? here : urlResumeData)
     }
-  }, [urlResumeData, restoredProgress])
+  }, [studyCode, urlResumeData, restoredProgress])
 
   // Check localStorage for saved progress and validate session
   useEffect(() => {
@@ -123,24 +132,26 @@ export function useProgressRestoration({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHasCheckedLocalStorage(true)
 
-    if (!saved || saved.currentStep === 'thank_you') {
-      if (saved) clearSavedProgress(studyCode)
+    // It is cleared once everything is sent. Whoever is back on the last page still has something to send.
+    if (!saved) {
       setIsRestorationComplete(true)
       return
     }
 
     // Skip validation in preview mode — no real sessions to validate.
     // An interview is complete before its last screens, and it checks the session itself.
-    if (isPreviewMode || saved.studyType === 'ai_interview') {
+    // The other types are complete before their last pages, except for the survey.
+    const isComplete = saved.studyType !== 'survey' && ['post_study', 'thank_you'].includes(saved.currentStep)
+    if (isPreviewMode || isComplete || saved.studyType === 'ai_interview') {
       setRestoredProgress(saved)
       return
     }
 
     // Validate the session token before restoring
     setIsValidatingSession(true)
-    validateSessionToken(studyCode, saved.sessionToken).then((valid) => {
+    validateSessionToken(studyCode, saved.sessionToken).then(({ valid, assignedVariantId }) => {
       if (valid) {
-        setRestoredProgress(saved)
+        setRestoredProgress({ ...saved, assignedVariantId })
       } else {
         clearSavedProgress(studyCode)
         setIsRestorationComplete(true)

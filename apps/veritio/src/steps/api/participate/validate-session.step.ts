@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { ApiRequest } from '../../../lib/motia/types'
 import { errorHandlerMiddleware } from '../../../middlewares/error-handler.middleware'
 import { getMotiaSupabaseClient } from '../../../lib/supabase/motia-client'
+import { getAssignedVariantId } from '../../../services/live-website-service'
 
 export const config = {
   name: 'ValidateSession',
@@ -33,7 +34,7 @@ export const handler = async (req: ApiRequest) => {
 
   const { data: study, error: studyError } = await supabase
     .from('studies')
-    .select('id')
+    .select('id, study_type')
     .or(`share_code.eq.${params.shareCode},url_slug.eq.${params.shareCode}`)
     .single()
 
@@ -49,5 +50,8 @@ export const handler = async (req: ApiRequest) => {
     .single()
 
   const valid = !!participant && participant.status === 'in_progress'
-  return { status: 200, body: { valid } }
+  const assignedVariantId = valid && study.study_type === 'live_website_test'
+    ? await getAssignedVariantId(supabase, participant.id)
+    : null
+  return { status: 200, body: { valid, assignedVariantId } }
 }

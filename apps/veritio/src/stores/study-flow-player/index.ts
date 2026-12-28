@@ -208,6 +208,7 @@ export const useStudyFlowPlayerStore = create<StudyFlowPlayerState>()(
             : {}),
         });
         set(hiddenByAnswers(get()));
+        if (get().isProgressiveMode()) get().initializeProgressiveReveal();
       },
 
       // =========================================================================
@@ -472,7 +473,12 @@ export const useStudyFlowPlayerStore = create<StudyFlowPlayerState>()(
           });
           return;
         }
-        const state = initReveal(visibleQuestions);
+        const { revealedQuestionIds, activeQuestionId, responses } = get();
+        const state = initReveal(
+          { revealedQuestionIds, activeQuestionId },
+          visibleQuestions,
+          responses,
+        );
         set({
           revealedQuestionIds: state.revealedQuestionIds,
           activeQuestionId: state.activeQuestionId,

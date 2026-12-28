@@ -17,15 +17,17 @@ const noCar = {
 const store = () => useStudyFlowPlayerStore.getState()
 const visible = () => store().getVisibleQuestions().map(({ id }) => id)
 
+const start = (settings = createStudyFlowSettings()) => store().initialize({
+  studyId: 's', participantId: 'p', studyType: 'survey', settings,
+  screeningQuestions: [], preStudyQuestions: [], postStudyQuestions: [],
+  surveyQuestions: [question('has_car'), question('car_brand', 'car'), question('age')],
+  initialRules: [noCar],
+})
+
 describe('coming back to a study', () => {
   beforeEach(() => {
     store().reset()
-    store().initialize({
-      studyId: 's', participantId: 'p', studyType: 'survey', settings: createStudyFlowSettings(),
-      screeningQuestions: [], preStudyQuestions: [], postStudyQuestions: [],
-      surveyQuestions: [question('has_car'), question('car_brand', 'car'), question('age')],
-      initialRules: [noCar],
-    })
+    start()
   })
 
   it('goes on at the same question with the same answers', () => {
@@ -41,6 +43,15 @@ describe('coming back to a study', () => {
 
     expect(visible()).toEqual(['has_car', 'age'])
     expect(store().getCurrentQuestion()?.id).toBe('age')
+  })
+
+  it('shows the answered questions and the next one when a survey shows them one after the other', () => {
+    start({ ...createStudyFlowSettings(), pagination: { mode: 'progressive' } })
+    store().initializeProgressiveReveal()
+    store().restoreFromSaved('survey', 0, [{ questionId: 'has_car', value: 'yes' }, { questionId: 'car_brand', value: 'Tata' }])
+
+    expect([...store().revealedQuestionIds]).toEqual(['has_car', 'car_brand', 'age'])
+    expect(store().activeQuestionId).toBe('age')
   })
 
   it('keeps what people told about themselves, because it is only sent at the end', () => {

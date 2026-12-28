@@ -24,11 +24,12 @@ import type { StudyFlowSettings } from '@veritio/study-types/study-flow-types'
 import type { ResponsePreventionData } from '@/hooks/use-response-prevention'
 import { getBrowserData } from '@/lib/browser-detection'
 import { PostTaskQuestionsScreen as RealPostTaskQuestionsScreen } from '@/components/players/shared/post-task-questions-screen'
+import { loadPlayer, playerChunkLoaders } from './use-chunk-preload'
 
 // PERFORMANCE: Dynamic imports for heavy player components
 const CardSortPlayer = dynamic(
   () =>
-    import('@/components/players/card-sort').then((mod) => ({
+    loadPlayer(playerChunkLoaders.card_sort).then((mod) => ({
       default: mod.CardSortPlayer,
     })),
   { loading: () => <CardSortPlayerSkeleton />, ssr: false },
@@ -36,7 +37,7 @@ const CardSortPlayer = dynamic(
 
 const TreeTestPlayer = dynamic(
   () =>
-    import('@/components/players/tree-test').then((mod) => ({
+    loadPlayer(playerChunkLoaders.tree_test).then((mod) => ({
       default: mod.TreeTestPlayer,
     })),
   { loading: () => <TreeTestPlayerSkeleton />, ssr: false },
@@ -44,7 +45,7 @@ const TreeTestPlayer = dynamic(
 
 const PrototypeTestPlayer = dynamic(
   () =>
-    import('@veritio/prototype-test/player').then((mod) => ({
+    loadPlayer(playerChunkLoaders.prototype_test).then((mod) => ({
       default: mod.PrototypeTestPlayer,
     })),
   { loading: () => <PrototypeTestPlayerSkeleton />, ssr: false },
@@ -52,7 +53,7 @@ const PrototypeTestPlayer = dynamic(
 
 const FirstClickPlayer = dynamic(
   () =>
-    import('@/components/players/first-click').then((mod) => ({
+    loadPlayer(playerChunkLoaders.first_click).then((mod) => ({
       default: mod.FirstClickPlayer,
     })),
   { loading: () => <FirstClickPlayerSkeleton />, ssr: false },
@@ -60,7 +61,7 @@ const FirstClickPlayer = dynamic(
 
 const FirstImpressionPlayer = dynamic(
   () =>
-    import('@/components/players/first-impression').then((mod) => ({
+    loadPlayer(playerChunkLoaders.first_impression).then((mod) => ({
       default: mod.FirstImpressionPlayer,
     })),
   { loading: () => <FirstClickPlayerSkeleton />, ssr: false }, // Reuse skeleton
@@ -68,7 +69,7 @@ const FirstImpressionPlayer = dynamic(
 
 const LiveWebsitePlayer = dynamic(
   () =>
-    import('@/components/players/live-website').then((mod) => ({
+    loadPlayer(playerChunkLoaders.live_website_test).then((mod) => ({
       default: mod.LiveWebsitePlayer,
     })),
   { loading: () => <FirstClickPlayerSkeleton />, ssr: false },
@@ -76,7 +77,7 @@ const LiveWebsitePlayer = dynamic(
 
 const AiInterviewPlayer = dynamic(
   () =>
-    import('@/components/players/ai-interview').then((mod) => ({
+    loadPlayer(playerChunkLoaders.ai_interview).then((mod) => ({
       default: mod.AiInterviewPlayer,
     })),
   { loading: () => <InterviewLoading />, ssr: false },

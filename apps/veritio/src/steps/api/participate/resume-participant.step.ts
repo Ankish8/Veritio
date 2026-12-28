@@ -62,13 +62,6 @@ export const handler = async (req: ApiRequest) => {
     }
   }
 
-  if (participant.status === 'completed') {
-    return {
-      status: 410,
-      body: { error: 'This survey has already been completed' },
-    }
-  }
-
   const metadata = (participant.metadata as Record<string, unknown>) || {}
   const savedProgress = metadata.saved_progress as {
     currentStep?: string
@@ -78,6 +71,14 @@ export const handler = async (req: ApiRequest) => {
     saved_at?: string
     expires_at?: string
   } | undefined
+
+  // People count as soon as the activity is over. The questions after it still need their answers.
+  if (participant.status === 'completed' && savedProgress?.currentStep !== 'post_study') {
+    return {
+      status: 410,
+      body: { error: 'This survey has already been completed' },
+    }
+  }
 
   if (savedProgress?.expires_at && new Date(savedProgress.expires_at) < new Date()) {
     return {

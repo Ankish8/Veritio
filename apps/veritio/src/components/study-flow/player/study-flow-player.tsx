@@ -11,6 +11,7 @@ import {
   useStudyId,
   useResponses,
   useCurrentQuestionIndex,
+  useActivityComplete,
   useEarlyEndConfig,
   usePlayerActions,
 } from "@/stores/study-flow-player";
@@ -121,6 +122,7 @@ export function StudyFlowPlayer({
   const storedStudyId = useStudyId();
   const responses = useResponses();
   const currentQuestionIndex = useCurrentQuestionIndex();
+  const activityComplete = useActivityComplete();
   const earlyEndConfig = useEarlyEndConfig();
   const demographicData = useStudyFlowPlayerStore(
     (s) => s.participantDemographicData,
@@ -333,42 +335,59 @@ export function StudyFlowPlayer({
     demographicData,
   ]);
 
-  // Submit responses when leaving question steps
-  const submitResponses = async () => {
+  // Submit responses when leaving question steps. False means it may still work later.
+  const submitResponses = async (): Promise<boolean> => {
     const responses = getResponsesForSubmission();
     if (responses.length === 0 || isPreviewMode) return true;
 
     if (!sessionToken) return false;
 
+    const body = JSON.stringify({ responses });
     try {
-      const response = await fetch(`/api/studies/${studyId}/flow-responses`, {
+      const { status } = await fetch(`/api/studies/${studyId}/flow-responses`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "X-Session-Token": sessionToken,
         },
-        body: JSON.stringify({ responses }),
+        body,
+        // Goes through even if they close the page. Browsers allow 64 KB for this.
+        keepalive: body.length < 20_000,
+        signal: AbortSignal.timeout(15_000),
       });
-      return response.ok;
+      // What the server turns down once, it turns down again.
+      return status < 500 && status !== 429;
     } catch {
-      // Keep the participant uncompleted rather than recording completion without answers.
       return false;
     }
   };
 
-  // Handle flow completion
-  const handleFlowComplete = async () => {
+  const submitWithRetries = async (): Promise<boolean> => {
+    for (const pause of [1_000, 3_000]) {
+      if (await submitResponses()) return true;
+      await new Promise((resolve) => setTimeout(resolve, pause));
+    }
+    return submitResponses();
+  };
+
+  // People count as soon as the activity is over, and some leave right there.
+  // The thank-you page sends the answers itself.
+  useEffect(() => {
+    if (activityComplete && currentStep !== "thank_you")
+      void submitWithRetries();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activityComplete]);
+
+  // Handle flow completion. False when the answers could not be saved.
+  const handleFlowComplete = async (): Promise<boolean> => {
     if (studyType === "survey") {
       const completed = await onFlowComplete();
-      if (completed === false) {
-        await submitResponses();
-      }
-      return;
+      return completed !== false || submitWithRetries();
     }
 
-    await submitResponses();
-    const completed = await onFlowComplete();
-    if (completed === false) return;
+    if (!(await submitWithRetries())) return false;
+    await onFlowComplete();
+    return true;
   };
 
   // Render current step
@@ -453,7 +472,7 @@ export function StudyFlowPlayer({
             onClick={() => setSaveDialogOpen(true)}
             aria-label="Save progress"
             title="Save progress"
-            className="bg-background/90 backdrop-blur-sm shadow-sm hover:bg-background max-sm:size-8 max-sm:px-0"
+            className="bg-background/90 backdrop-blur-sm shadow-sm hover:bg-background focus-visible:border-foreground max-sm:size-8 max-sm:px-0"
           >
             <Bookmark className="h-4 w-4 sm:mr-2" />
             <span className="max-sm:sr-only">Save Progress</span>

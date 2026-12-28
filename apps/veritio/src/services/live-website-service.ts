@@ -266,6 +266,15 @@ async function assignByCountBalance(
   return selected.id
 }
 
+/** The version someone got when they started. */
+export async function getAssignedVariantId(supabase: SupabaseClient, participantId: string): Promise<string | null> {
+  const { data } = await (supabase.from('live_website_participant_variants' as any) as any)
+    .select('variant_id')
+    .eq('participant_id', participantId)
+    .maybeSingle()
+  return data?.variant_id ?? null
+}
+
 async function insertVariantAssignment(supabase: SupabaseClient, participantId: string, studyId: string, variantId: string): Promise<void> {
   const { error } = await (supabase.from('live_website_participant_variants' as any) as any).insert({
     participant_id: participantId,

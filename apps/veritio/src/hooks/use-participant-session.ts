@@ -14,6 +14,8 @@ export interface UseParticipantSessionOptions {
   urlTags: Record<string, string> | null
   identifierType?: string
   participantIdentifier?: string
+  /** What they typed, or what is in the link. */
+  password?: string
 }
 
 /**
@@ -30,6 +32,7 @@ export function useParticipantSession({
   urlTags,
   identifierType,
   participantIdentifier,
+  password,
 }: UseParticipantSessionOptions) {
   // Core session state
   const [participantId, setParticipantId] = useState<string | null>(null)
@@ -61,6 +64,7 @@ export function useParticipantSession({
     if (restoredProgress && !sessionStarted) {
       setParticipantId(restoredProgress.participantId)
       setSessionToken(restoredProgress.sessionToken)
+      setAssignedVariantId(restoredProgress.assignedVariantId ?? null)
       setSessionStarted(true)
     }
   }, [restoredProgress, sessionStarted])
@@ -77,7 +81,8 @@ export function useParticipantSession({
   // Create participant session
   const startSession = useCallback(async () => {
     // With restored progress there is a session already. It only arrives one render after the step.
-    if (sessionStarted || restoredProgress || !studyLoaded) return
+    // A new one while the saved one is still being checked would be a second participant.
+    if (sessionStarted || restoredProgress || !isRestorationComplete || !studyLoaded) return
 
     if (isPreviewMode) {
       setParticipantId('preview-participant')
@@ -105,6 +110,7 @@ export function useParticipantSession({
           identifierValue: participantIdentifier,
           urlTags,
           browserData,
+          password,
         }),
       })
 
@@ -125,7 +131,7 @@ export function useParticipantSession({
     } finally {
       isStarting.current = false
     }
-  }, [studyCode, studyLoaded, sessionStarted, restoredProgress, identifierType, participantIdentifier, isPreviewMode, urlTags])
+  }, [studyCode, studyLoaded, sessionStarted, restoredProgress, isRestorationComplete, identifierType, participantIdentifier, password, isPreviewMode, urlTags])
 
   return {
     participantId,

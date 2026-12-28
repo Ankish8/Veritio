@@ -25,22 +25,24 @@ export function isProgressiveMode(
 }
 
 /**
- * Initializes progressive reveal state with the first question revealed.
+ * Shows the first question, or everything up to the last one that was shown or answered.
+ * Whoever comes back also gets the question after it, because nothing else brings it up.
  */
 export function initializeProgressiveReveal(
-  visibleQuestions: StudyFlowQuestion[]
+  state: ProgressiveRevealState,
+  visibleQuestions: StudyFlowQuestion[],
+  responses: ReadonlyMap<string, unknown>
 ): ProgressiveRevealState {
-  if (visibleQuestions.length === 0) {
-    return {
-      revealedQuestionIds: new Set(),
-      activeQuestionId: null,
-    }
-  }
+  const ids = visibleQuestions.map(({ id }) => id)
+  const lastShown = ids.map((id) => state.revealedQuestionIds.has(id)).lastIndexOf(true)
+  const lastAnswered = ids.map((id) => responses.has(id)).lastIndexOf(true)
+  const isBack = lastAnswered > lastShown
 
-  const firstQuestion = visibleQuestions[0]
+  const revealed = ids.slice(0, isBack ? lastAnswered + 2 : Math.max(lastShown, 0) + 1)
+  const isActiveShown = state.activeQuestionId !== null && revealed.includes(state.activeQuestionId)
   return {
-    revealedQuestionIds: new Set([firstQuestion.id]),
-    activeQuestionId: firstQuestion.id,
+    revealedQuestionIds: new Set(revealed),
+    activeQuestionId: isActiveShown ? state.activeQuestionId : (revealed[revealed.length - 1] ?? null),
   }
 }
 
