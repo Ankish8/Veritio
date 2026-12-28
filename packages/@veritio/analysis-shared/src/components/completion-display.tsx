@@ -51,7 +51,8 @@ export function CompletionDisplay({ completed, total }: CompletionDisplayProps) 
       >
         <Suspense fallback={<PieChartLoadingSkeleton size={130} />}>
           <LazyResponsiveContainer width="100%" height="100%">
-            <LazyPieChart>
+            {/* The numbers are in the text next to it, so the keyboard has nothing to do here. */}
+            <LazyPieChart accessibilityLayer={false}>
               <LazyPie
                 data={data}
                 innerRadius={42}
@@ -61,6 +62,7 @@ export function CompletionDisplay({ completed, total }: CompletionDisplayProps) 
                 dataKey="value"
                 strokeWidth={0}
                 isAnimationActive={false}
+                rootTabIndex={-1}
               >
                 <LazyCell fill={COMPLETION_COLORS.completed} />
                 <LazyCell fill={COMPLETION_COLORS.abandoned} />

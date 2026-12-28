@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useCallback, ReactNode } from 'react'
+import { useState, useRef, useCallback, useEffect, ReactNode } from 'react'
 import { useFloatingActionBar } from '@/components/analysis/shared/floating-action-bar/FloatingActionBarContext'
 import type { DialogHandlers } from '@/components/analysis/shared'
 
@@ -29,7 +29,7 @@ export function useParticipantDetailPanel<T>(
   options: UseParticipantDetailPanelOptions = {}
 ): UseParticipantDetailPanelReturn<T> {
   const { onPanelClosed } = options
-  const { openDynamicPanel, closePanel: closeFabPanel } = useFloatingActionBar()
+  const { activePanel, openDynamicPanel, closePanel: closeFabPanel } = useFloatingActionBar()
 
   // Track the selected participant for panel updates
   const [panelState, setPanelState] = useState<PanelRenderState<T> | null>(null)
@@ -39,6 +39,14 @@ export function useParticipantDetailPanel<T>(
 
   // Track previous row ID to detect actual changes (not just re-renders)
   const prevRowIdRef = useRef<string | null>(null)
+
+  // On a phone, tapping next to the sheet closes it without the list knowing.
+  // The next tap on the same participant would then only deselect them.
+  const wasOpenRef = useRef(false)
+  useEffect(() => {
+    if (wasOpenRef.current && activePanel === null) panelState?.handlers.onClose()
+    wasOpenRef.current = activePanel === 'participant-detail'
+  }, [activePanel, panelState])
 
   // Close handler - stable reference that coordinates all state
   const closePanel = useCallback(() => {

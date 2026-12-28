@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 import { AlertCircle } from 'lucide-react'
 import { createServiceRoleClient } from '@/lib/supabase/server'
 import { getLiveWebsiteStudyLabel } from '@/lib/live-website/study-label'
-import { LazyPublicResultsClient } from './results-loader'
+import { LazyPublicInterviewOverview, LazyPublicResultsClient } from './results-loader'
 import { PasswordGate } from './password-gate'
 import { ResultsSkeleton } from './results-skeleton'
 import { verifyAccessCookie } from './actions'
@@ -19,6 +19,7 @@ import { getPrototypeTestOverview } from '@/services/results/prototype-test-over
 import { getFirstClickOverview } from '@/services/results/first-click-overview'
 import { getFirstImpressionOverview } from '@/services/results/first-impression-overview'
 import { getLiveWebsiteOverview } from '@/services/results/live-website-overview'
+import { getPublicInterviewNumbers } from '@/services/results/ai-interview-public'
 import { fetchAllFlowResponses } from '@/services/results/pagination'
 import { computeTreeTestMetrics } from '@/lib/algorithms/tree-test-analysis'
 import { computePrototypeTestMetrics } from '@/lib/algorithms/prototype-test-analysis'
@@ -42,6 +43,7 @@ const STUDY_TYPE_LABELS: Record<string, string> = {
   prototype_test: 'Figma Prototype Test',
   first_click: 'First Click',
   first_impression: 'First Impression',
+  ai_interview: 'AI Interview',
 }
 
 /** live_website_test has no single label — the tracking mode decides. */
@@ -75,6 +77,14 @@ function InlineError() {
         <p className="text-sm text-muted-foreground">Please try refreshing the page.</p>
       </div>
     </div>
+  )
+}
+
+function NothingShared() {
+  return (
+    <p className="rounded-lg border bg-card px-4 py-16 text-center text-sm text-muted-foreground shadow-sm">
+      The owner of this study isn’t sharing any results at the moment.
+    </p>
   )
 }
 
@@ -231,6 +241,13 @@ async function ResultsDataLoader({
   token: string
 }) {
   const supabase = createServiceRoleClient()
+
+  // Numbers only, whatever is shared. What people said must never reach this page.
+  if (studyType === 'ai_interview') {
+    if (!sharedMetrics.overview) return <NothingShared />
+    const { data: numbers } = await getPublicInterviewNumbers(supabase, studyId)
+    return numbers ? <LazyPublicInterviewOverview {...numbers} /> : <InlineError />
+  }
 
   // Parallel fetch: results data + AI insights + survey flow responses + recordings + exclusions
   const [resultsResponse, aiReport, surveyFlowResponses, recordingsResult, excludedRows] = await Promise.all([

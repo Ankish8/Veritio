@@ -168,6 +168,7 @@ export function FloatingActionBarIcons() {
                     'relative'
                   )}
                   onClick={() => togglePanel(button.id)}
+                  aria-label={button.tooltip}
                 >
                   <Icon className="size-4" />
                   {button.badge && <ActionBadge badge={button.badge} />}

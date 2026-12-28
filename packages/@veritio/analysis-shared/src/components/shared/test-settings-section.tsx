@@ -1,6 +1,6 @@
 'use client'
 
-import { Clock, Timer, Shuffle, ListChecks, Layers, Navigation, SkipForward, BarChart3, MousePointerClick, Image, Zap, Layout } from 'lucide-react'
+import { Clock, Timer, Shuffle, ListChecks, Layers, Navigation, SkipForward, BarChart3, MousePointerClick, Image, Zap, Layout, Languages } from 'lucide-react'
 import type { TestDisplaySettings, FirstImpressionDisplaySettings } from './study-info-panel-types'
 import {
   formatDuration,
@@ -9,6 +9,7 @@ import {
   formatSortMode,
   formatImageScaling,
   formatBoolean,
+  formatLanguage,
 } from './study-info-panel-utils'
 
 interface SettingRowProps {
@@ -238,6 +239,29 @@ function SurveySettings({ settings }: { settings: TestDisplaySettings & { type: 
   )
 }
 
+function AiInterviewSettings({ settings }: { settings: TestDisplaySettings & { type: 'ai_interview' } }) {
+  const s = settings.settings
+  return (
+    <>
+      <SettingRow
+        icon={<Languages className="size-4 text-muted-foreground shrink-0" />}
+        label="Interview language"
+        value={formatLanguage(s.language)}
+      />
+      <SettingRow
+        icon={<Clock className="size-4 text-muted-foreground shrink-0" />}
+        label="Planned length"
+        value={`${s.minutes} minutes`}
+      />
+      <SettingRow
+        icon={<ListChecks className="size-4 text-muted-foreground shrink-0" />}
+        label="Questions"
+        value={String(s.questions)}
+      />
+    </>
+  )
+}
+
 interface TestSettingsSectionProps {
   testSettings?: TestDisplaySettings | null
   studyType: string
@@ -261,6 +285,7 @@ export function TestSettingsSection({ testSettings, studyType, firstImpressionSe
         {testSettings?.type === 'first_click' && <FirstClickSettings settings={testSettings} />}
         {testSettings?.type === 'prototype_test' && <PrototypeTestSettings settings={testSettings} />}
         {testSettings?.type === 'survey' && <SurveySettings settings={testSettings} />}
+        {testSettings?.type === 'ai_interview' && <AiInterviewSettings settings={testSettings} />}
       </div>
     </div>
   )

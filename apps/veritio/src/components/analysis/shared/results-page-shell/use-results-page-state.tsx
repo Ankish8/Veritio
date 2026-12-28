@@ -100,7 +100,10 @@ export function useResultsPageState({
     closePanel,
     activePanel,
   } = useFloatingActionBar();
-  const { loadFromStudy, meta } = useStudyMetaStore();
+  const { loadFromStudy, meta, studyId: metaStudyId } = useStudyMetaStore();
+  // The store keeps the study that was last open in the builder, which can be another one.
+  const effectiveStatus =
+    metaStudyId === studyId ? meta.status || studyStatus : studyStatus;
   const { pendingCount } = useAssistantPendingEvents(
     activePanel === "ai-assistant",
   );
@@ -120,6 +123,7 @@ export function useResultsPageState({
     studyId,
     { analysisSubTab: defaultAnalysisSubTab },
     availableMainTabs,
+    studyType !== "ai_interview",
   );
 
   // Track initialization
@@ -144,11 +148,10 @@ export function useResultsPageState({
           loadFromStudy(updatedStudy);
         }
 
-        const currentStatus = meta.status || studyStatus;
         const labels: Record<StudyStatus, string> = {
           draft: "moved to draft",
           active:
-            newStatus === "active" && currentStatus === "paused"
+            newStatus === "active" && effectiveStatus === "paused"
               ? "resumed"
               : "launched",
           paused: "paused",
@@ -161,11 +164,8 @@ export function useResultsPageState({
         setIsChangingStatus(false);
       }
     },
-    [authFetch, studyId, loadFromStudy, meta.status, studyStatus],
+    [authFetch, studyId, loadFromStudy, effectiveStatus],
   );
-
-  // Get reactive status from store (falls back to prop if not loaded)
-  const effectiveStatus = meta.status || studyStatus;
 
   // Memoize panel content
   const studyInfoPanelContent = useMemo(
@@ -251,11 +251,7 @@ export function useResultsPageState({
     };
 
     addPageAction(studyInfoAction);
-
-    return () => {
-      removePageAction("study-info");
-    };
-  }, [studyId, studyInfoPanelContent, addPageAction, removePageAction]);
+  }, [studyInfoPanelContent, addPageAction]);
 
   // Register AI assistant action
   const isPanelOpen = activePanel === "ai-assistant";
@@ -283,17 +279,16 @@ export function useResultsPageState({
     };
 
     addPageAction(assistantAction);
+  }, [assistantPanelContent, addPageAction, pendingCount]);
 
-    return () => {
+  // Only when leaving the page: removing an action closes its panel, and their content changes while they are open
+  useEffect(
+    () => () => {
+      removePageAction("study-info");
       removePageAction("ai-assistant");
-    };
-  }, [
-    studyId,
-    assistantPanelContent,
-    addPageAction,
-    pendingCount,
-    removePageAction,
-  ]);
+    },
+    [removePageAction],
+  );
 
   // Listen for toast "Open Assistant" action clicks
   useEffect(() => {

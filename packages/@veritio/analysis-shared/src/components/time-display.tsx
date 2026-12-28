@@ -81,12 +81,17 @@ export function TimeDisplay({ avgMs, times }: TimeDisplayProps) {
           {/* Track */}
           <div className="h-3 bg-gradient-to-r from-emerald-100 via-blue-100 to-amber-100 rounded-full" />
 
-          {/* Median marker */}
+          {/* Median marker. Its label stays within the track. */}
           <div
-            className="absolute top-0 flex flex-col items-center"
-            style={{ left: `${medianPosition}%`, transform: 'translateX(-50%)' }}
+            className="absolute top-0 -translate-x-1/2 text-xs font-medium text-primary"
+            style={{ left: `clamp(1.3rem, ${medianPosition}%, 100% - 1.3rem)` }}
           >
-            <div className="text-xs font-medium text-primary mb-1">median</div>
+            median
+          </div>
+          <div
+            className="absolute top-5 flex -translate-x-1/2 flex-col items-center"
+            style={{ left: `${medianPosition}%` }}
+          >
             <div className="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-primary" />
             <div className="w-1 h-3 bg-primary -mt-0.5" />
           </div>

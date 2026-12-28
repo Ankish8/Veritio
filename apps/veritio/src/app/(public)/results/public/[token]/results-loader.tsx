@@ -22,4 +22,8 @@ const LazyPublicResultsClient = dynamic(
   }
 )
 
-export { LazyPublicResultsClient }
+const LazyPublicInterviewOverview = dynamic(
+  () => import('./components/public-interview-overview').then((m) => ({ default: m.PublicInterviewOverview })),
+)
+
+export { LazyPublicResultsClient, LazyPublicInterviewOverview }

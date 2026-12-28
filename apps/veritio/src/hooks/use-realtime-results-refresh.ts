@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useTransition } from 'react'
+import { useEffect, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 
 /**
@@ -19,25 +19,28 @@ import { useRouter } from 'next/navigation'
  * Uses startTransition to prevent Suspense boundaries from showing
  * loading fallbacks during background refreshes (avoids visible blink).
  */
-export function useRealtimeResultsRefresh(studyId: string, enabled = true) {
+export function useRealtimeResultsRefresh(studyId: string, enabled = true, everyMs = 10000) {
   const router = useRouter()
-  const intervalRef = useRef<NodeJS.Timeout | null>(null)
   const [, startTransition] = useTransition()
 
   useEffect(() => {
     if (!studyId || !enabled) return
+    let isDue = false
 
-    intervalRef.current = setInterval(() => {
-      startTransition(() => {
-        router.refresh()
-      })
-    }, 10000)
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current)
-        intervalRef.current = null
-      }
+    function refresh() {
+      // While nobody is looking, it waits until they come back.
+      isDue = document.visibilityState === 'hidden'
+      if (!isDue) startTransition(() => router.refresh())
     }
-  }, [studyId, enabled, router, startTransition])
+    function onVisibilityChange() {
+      if (isDue) refresh()
+    }
+
+    const interval = setInterval(refresh, everyMs)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [studyId, enabled, everyMs, router, startTransition])
 }

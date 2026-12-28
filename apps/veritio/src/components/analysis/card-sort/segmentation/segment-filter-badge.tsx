@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { X } from 'lucide-react'
 import { useSegment } from '@/contexts/segment-context'
+import { CONDITION_DEFINITIONS } from '@/lib/segment-conditions'
 import type { SegmentFilter } from '@/stores/segment-store'
 
 function formatValue(filter: SegmentFilter): string {
@@ -29,7 +30,7 @@ function formatType(filter: SegmentFilter): string {
         ? filter.questionText.slice(0, 20) + (filter.questionText.length > 20 ? '...' : '')
         : 'Question'
     default:
-      return filter.type
+      return CONDITION_DEFINITIONS.find(({ type }) => type === filter.type)?.label ?? filter.type
   }
 }
 

@@ -524,6 +524,9 @@ export function ParticipantsListBase<T>({
             {showSelection && isColumnVisible(0) && (
               <div className="flex min-w-0 items-center justify-center px-4">
                 <Checkbox
+                  aria-label="Select everyone on this page"
+                  className="focus-visible:border-primary"
+                  style={{ borderColor: undefined }}
                   checked={
                     selectedIds.size === pagination.items.length &&
                     pagination.items.length > 0
@@ -647,6 +650,7 @@ export function ParticipantsListBase<T>({
                 variant="outline"
                 size="icon"
                 className="h-7 w-7 sm:h-8 sm:w-8"
+                aria-label="Previous page"
                 onClick={pagination.previousPage}
                 disabled={!pagination.hasPreviousPage}
               >
@@ -656,6 +660,7 @@ export function ParticipantsListBase<T>({
                 variant="outline"
                 size="icon"
                 className="h-7 w-7 sm:h-8 sm:w-8"
+                aria-label="Next page"
                 onClick={pagination.nextPage}
                 disabled={!pagination.hasNextPage}
               >

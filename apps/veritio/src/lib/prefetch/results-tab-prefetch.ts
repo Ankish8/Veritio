@@ -10,6 +10,7 @@ const resultTabBundlePrefetchers: Record<string, () => Promise<unknown>> = {
   'prototype-test-analysis': () => import('@/components/analysis/prototype-test/analysis-tab'),
   'first-click-analysis': () => import('@/components/analysis/first-click/analysis-tab'),
   'first-impression-analysis': () => import('@/components/analysis/first-impression/analysis-tab'),
+  'ai-interview-analysis': () => import('@/components/analysis/ai-interview/analysis-tab'),
   'similarity-matrix': () => import('@/components/analysis/card-sort/similarity-matrix'),
   pca: () => import('@/components/analysis/card-sort/pca-tab'),
   pietree: () => import('@/components/analysis/tree-test/pietree/pietree-tab'),
@@ -67,6 +68,7 @@ const analysisTabMap: Record<string, string> = {
   prototype_test: 'prototype-test-analysis',
   first_click: 'first-click-analysis',
   first_impression: 'first-impression-analysis',
+  ai_interview: 'ai-interview-analysis',
 }
 
 export function usePrefetchResultsBundles(studyType?: string): void {

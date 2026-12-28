@@ -11,7 +11,7 @@ export type PanelType = 'knowledge' | 'shortcuts' | 'study-info' | 'participant-
 export type ShortcutsContext = 'default' | 'builder-tree' | 'builder-tasks' | null
 
 // Study type for context-aware knowledge base
-export type StudyType = 'card-sort' | 'tree-test' | 'survey' | 'prototype' | 'first-click' | 'first-impression' | null
+export type StudyType = 'card-sort' | 'tree-test' | 'survey' | 'prototype' | 'first-click' | 'first-impression' | 'ai-interview' | null
 
 import type { PanelWidth } from './PanelContainer'
 

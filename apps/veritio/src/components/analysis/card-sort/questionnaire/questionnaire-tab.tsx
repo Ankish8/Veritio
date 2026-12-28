@@ -22,6 +22,7 @@ import { PostTaskQuestionsSection } from '../../shared/post-task-questions-secti
 import type { PostTaskData } from '../../shared/post-task-data-normalizer'
 import type { Participant, StudyFlowQuestionRow, StudyFlowResponseRow, SegmentConditionsV2 } from '@veritio/study-types'
 import type { FlowSection } from '@veritio/study-types/study-flow-types'
+import type { StudyType } from '@/lib/segment-conditions'
 
 type QuestionnaireSection = FlowSection | 'post_task'
 
@@ -35,6 +36,8 @@ interface QuestionnaireTabProps {
   onNavigateToSegments?: () => void
   /** Callback when the active section changes (for notes panel context) */
   onSectionChange?: (section: FlowSection) => void
+  /** Decides which conditions a segment can have (defaults to those of a card sort) */
+  studyType?: StudyType
 }
 
 const FLOW_SECTION_ORDER: FlowSection[] = ['screening', 'pre_study', 'post_study']
@@ -55,6 +58,7 @@ export function QuestionnaireTab({
   postTaskData,
   onNavigateToSegments,
   onSectionChange,
+  studyType,
 }: QuestionnaireTabProps) {
   const [segmentDropdownOpen, setSegmentDropdownOpen] = useState(false)
   const [showCreateSegmentModal, setShowCreateSegmentModal] = useState(false)
@@ -169,9 +173,9 @@ export function QuestionnaireTab({
           onSectionChange?.(section as FlowSection)
         }
       }}>
-        <div className="sticky top-0 z-10 bg-background pb-4 -mx-6 px-6 pt-1 border-b border-transparent [&:not(:first-child)]:border-border">
-          <div className="flex items-center justify-between">
-            <TabsList variant="underline">
+        <div className="sticky top-0 z-10 bg-background pb-4 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 border-b border-transparent [&:not(:first-child)]:border-border">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <TabsList variant="underline" className="max-w-full overflow-x-auto">
               {sectionsWithQuestions.map(section => (
                 <TabsTrigger key={section} variant="underline" value={section}>
                   {SECTION_LABELS[section]}
@@ -286,6 +290,7 @@ export function QuestionnaireTab({
         open={showCreateSegmentModal}
         onOpenChange={setShowCreateSegmentModal}
         onSave={handleCreateSegment}
+        studyType={studyType}
         questions={availableQuestions}
         urlTags={availableUrlTags}
         categoriesRange={categoriesRange}

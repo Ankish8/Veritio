@@ -59,6 +59,7 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
   onStatusFilterChange,
   statusFilterConfig,
   segmentConfig,
+  studyType,
   segmentListResponses,
   statusFilterExtraData,
   renderParticipantsList,
@@ -174,7 +175,7 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
 
           {/* Filter controls - only show on list tab */}
           {activeTab === 'list' && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {/* Segment dropdown — hidden in readOnly/public mode */}
               {!readOnly && <DropdownMenu open={segmentDropdownOpen} onOpenChange={setSegmentDropdownOpen}>
                 <DropdownMenuTrigger asChild>
@@ -279,6 +280,7 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
                 responses={segmentListResponses}
                 flowQuestions={flowQuestions}
                 flowResponses={flowResponses}
+                studyType={studyType}
               />
             )}
           </TabsContent>
@@ -290,6 +292,7 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
           open={showCreateSegmentModal}
           onOpenChange={setShowCreateSegmentModal}
           onSave={handleCreateSegment}
+          studyType={studyType}
           questions={availableQuestions}
           urlTags={availableUrlTags}
           categoriesRange={segmentConfig.categoriesRange}

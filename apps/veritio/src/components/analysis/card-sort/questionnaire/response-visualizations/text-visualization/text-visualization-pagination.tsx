@@ -37,14 +37,14 @@ export function TextVisualizationPagination({
   onPreviousPage,
 }: TextVisualizationPaginationProps) {
   return (
-    <div className="flex items-center justify-between border-t pt-4">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted-foreground">Show</span>
         <Select
           value={String(pageSize)}
           onValueChange={(value) => onPageSizeChange(Number(value))}
         >
-          <SelectTrigger className="w-[80px] h-8">
+          <SelectTrigger aria-label="Answers per page" className="w-[80px] h-8">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -66,6 +66,7 @@ export function TextVisualizationPagination({
           variant="outline"
           size="icon"
           className="h-8 w-8"
+          aria-label="Previous page"
           onClick={onPreviousPage}
           disabled={!hasPreviousPage}
         >
@@ -75,6 +76,7 @@ export function TextVisualizationPagination({
           variant="outline"
           size="icon"
           className="h-8 w-8"
+          aria-label="Next page"
           onClick={onNextPage}
           disabled={!hasNextPage}
         >

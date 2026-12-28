@@ -57,11 +57,14 @@ export function GridCell({
 }
 export function GridCheckboxCell({
   checked,
+  label,
   onCheckedChange,
   onClick,
   disabled,
 }: {
   checked: boolean
+  /** For screen readers, for example "Select Meera". */
+  label?: string
   onCheckedChange: (checked: boolean) => void
   onClick?: (e: React.MouseEvent) => void
   disabled?: boolean
@@ -75,6 +78,10 @@ export function GridCheckboxCell({
       }}
     >
       <Checkbox
+        aria-label={label}
+        className="focus-visible:border-primary"
+        // The border colour that Checkbox sets inline would win over the focus colour.
+        style={{ borderColor: undefined }}
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}

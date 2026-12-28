@@ -49,6 +49,8 @@ export function usePersistedResultsState(
     "recordings",
     "report",
   ],
+  /** False for results that are too big to load again with every click. */
+  reloadOnChange = true,
 ) {
   const router = useRouter();
   const pathname = usePathname();
@@ -138,11 +140,11 @@ export function usePersistedResultsState(
       persist(newState);
       const params = buildResultsSearchParams(searchParams, newState);
       const query = params.toString();
-      router.replace(query ? `${pathname}?${query}` : pathname, {
-        scroll: false,
-      });
+      const url = query ? `${pathname}?${query}` : pathname;
+      if (reloadOnChange) router.replace(url, { scroll: false });
+      else window.history.replaceState(null, "", url);
     },
-    [pathname, persist, router, searchParams],
+    [pathname, persist, reloadOnChange, router, searchParams],
   );
 
   /**

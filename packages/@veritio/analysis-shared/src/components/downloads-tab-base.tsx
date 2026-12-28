@@ -105,6 +105,7 @@ function ExportCard({
   // Show format selector for CSV/XLSX options (not for PDF)
   const dataFormats = formats.filter(f => f !== 'pdf')
   const showFormatSelector = dataFormats.length > 1 && !comingSoon
+  const label = comingSoon ? 'Coming Soon' : (actionLabel ?? (isPdfOnly ? 'Generate' : 'Download'))
 
   return (
     <div className="rounded-lg border p-3 sm:p-4">
@@ -138,11 +139,10 @@ function ExportCard({
               className="h-7 sm:h-8 text-xs sm:text-sm"
               disabled={disabled || comingSoon || isLoading}
               onClick={handleDownload}
+              aria-label={`${label}: ${title}`}
             >
               {isLoading && <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-1.5 animate-spin" />}
-              {comingSoon
-                ? 'Coming Soon'
-                : (actionLabel ?? (isPdfOnly ? 'Generate' : 'Download'))}
+              {label}
             </Button>
           </div>
         </div>

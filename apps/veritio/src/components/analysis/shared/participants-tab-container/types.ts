@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { StudyFlowQuestionRow, StudyFlowResponseRow, Participant } from '@veritio/study-types'
+import type { StudyType } from '@/lib/segment-conditions'
 
 /**
  * Configuration for a single status filter option
@@ -83,6 +84,9 @@ export interface ParticipantsTabContainerBaseProps<TStatusFilter extends string>
 
   /** Segment configuration (test-type specific) */
   segmentConfig: SegmentConfig
+
+  /** Decides which conditions a segment can have (defaults to those of a card sort) */
+  studyType?: StudyType
 
   /** Responses data for SegmentsList (format normalized per test type) */
   segmentListResponses: Array<{ participant_id: string; total_time_ms?: number | null }>

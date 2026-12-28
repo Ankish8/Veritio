@@ -11,6 +11,7 @@ import { getSurveyOverview } from '@/services/results/survey-overview'
 import { getPrototypeTestOverview } from '@/services/results/prototype-test-overview'
 import { getFirstClickOverview } from '@/services/results/first-click-overview'
 import { getFirstImpressionOverview } from '@/services/results/first-impression-overview'
+import { getInterviewOverview } from '@/services/results/ai-interview-overview'
 
 export interface ResultsServerData {
   results: ResultsData
@@ -92,6 +93,9 @@ async function fetchResultsByType(
     case 'first_impression':
       return getFirstImpressionOverview(serviceClient, studyId)
 
+    case 'ai_interview':
+      return getInterviewOverview(serviceClient, studyId)
+
     default:
       // Fallback to card sort for unknown types
       return getCardSortOverview(serviceClient, studyId)
@@ -100,6 +104,7 @@ async function fetchResultsByType(
 
 function calculateHasResponses(results: ResultsData): boolean {
   const r = results as any
+  if (r.study.study_type === 'ai_interview') return r.interviews.length > 0
   const count = r.metrics?.completedParticipants ?? r.stats?.completedParticipants ?? 0
   return count > 0
 }
