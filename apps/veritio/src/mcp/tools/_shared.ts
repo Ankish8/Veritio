@@ -27,7 +27,7 @@ export async function mapEntitlement<T>(fn: () => Promise<T>): Promise<T> {
   } catch (err) {
     if (err instanceof EntitlementError) throw planRequired('plan', err.message)
     if (err instanceof InterviewError && err.code === 'not_ready') {
-      throw new ToolError('conflict', err.message, 'Finish it in the builder in the Veritio dashboard, then launch again.')
+      throw new ToolError('conflict', err.message, 'Do that in the builder in the Veritio dashboard, then launch again.')
     }
     if (err instanceof InterviewError) throw new ToolError('permission_denied', `${err.message}.`, undefined, 403)
     throw err

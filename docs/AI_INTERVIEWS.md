@@ -173,7 +173,7 @@ taken.
 | Code | Status | Meaning |
 | --- | --- | --- |
 | `not_available` | 403 | The study takes nobody new right now, or its owner may not use AI interviews |
-| `not_ready` | 409 | The guide is not finished |
+| `not_ready` | 409 | The guide is not finished, or the study has reached its close date or number of participants |
 | `too_many` | 429 | A limit was reached |
 | `no_session` | 401 | The participant's session is not valid for this study |
 | `not_found` | 404 | There is no such interview |
