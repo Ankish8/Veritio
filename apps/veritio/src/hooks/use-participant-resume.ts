@@ -1,6 +1,7 @@
 'use client'
 
 import useSWRImmutable from 'swr/immutable'
+import type { ParticipantDemographicData } from '@veritio/study-types/study-flow-types'
 
 interface ResumeDataRaw {
   participantId: string
@@ -8,6 +9,7 @@ interface ResumeDataRaw {
   currentStep?: string
   currentQuestionIndex?: number
   savedResponses?: Array<{ questionId: string; value: unknown }>
+  demographicData?: ParticipantDemographicData | null
 }
 
 export interface ResumeData {
@@ -16,6 +18,8 @@ export interface ResumeData {
   currentStep: string
   currentQuestionIndex: number
   responses: Array<{ questionId: string; value: unknown }>
+  /** What they told about themselves. It is only sent when they finish. */
+  demographicData?: ParticipantDemographicData | null
 }
 
 interface UseParticipantResumeResult {
@@ -48,6 +52,7 @@ async function resumeFetcher(url: string): Promise<{ data: ResumeData | null }> 
       currentStep: raw.currentStep || 'welcome',
       currentQuestionIndex: raw.currentQuestionIndex || 0,
       responses: raw.savedResponses || [],
+      demographicData: raw.demographicData,
     },
   }
 }

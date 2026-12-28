@@ -315,6 +315,7 @@ export function StudyPlayerClient({
     isPreviewMode,
     welcomePrerendered: !!ssrWelcome,
     previewFrom,
+    restoredProgress: isPreviewMode ? null : restoredProgress,
   };
 
   // Inside the device-emulation iframe the banner is rendered by the outer
@@ -541,7 +542,6 @@ export function StudyPlayerClient({
               studyType="ai_interview"
               preStudyQuestions={study.pre_study_questions || []}
               postStudyQuestions={study.post_study_questions || []}
-              restoredProgress={isPreviewMode ? null : restoredProgress}
               interview={study.interview}
             >
               <AiInterviewActivity

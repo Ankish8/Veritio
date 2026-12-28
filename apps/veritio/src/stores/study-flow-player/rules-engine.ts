@@ -355,6 +355,19 @@ export function evaluateRulesAfterAnswer(
   }
 }
 
+/** What the answers so far have hidden. For people who come back: only their answers are saved. */
+export function hiddenByAnswers(context: RulesContext): Pick<RulesContext, 'hiddenSections' | 'hiddenCustomSections'> {
+  let hidden: Pick<RulesContext, 'hiddenSections' | 'hiddenCustomSections'> = {
+    hiddenSections: new Set(),
+    hiddenCustomSections: new Set(),
+  }
+  for (const questionId of context.responses.keys()) {
+    const { hiddenSections, hiddenCustomSections } = evaluateRulesAfterAnswer(questionId, { ...context, ...hidden })
+    hidden = { hiddenSections, hiddenCustomSections }
+  }
+  return hidden
+}
+
 /**
  * Module-level cache to deduplicate rules API calls.
  * Prevents duplicate requests from React.StrictMode, hydration, etc.

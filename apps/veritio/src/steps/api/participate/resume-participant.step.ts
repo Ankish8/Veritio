@@ -74,6 +74,7 @@ export const handler = async (req: ApiRequest) => {
     currentStep?: string
     currentQuestionIndex?: number
     responses?: Array<{ questionId: string; value: unknown }>
+    demographicData?: Record<string, unknown> | null
     saved_at?: string
     expires_at?: string
   } | undefined
@@ -112,6 +113,7 @@ export const handler = async (req: ApiRequest) => {
         currentStep: savedProgress?.currentStep || null,
         currentQuestionIndex: savedProgress?.currentQuestionIndex ?? 0,
         savedResponses,
+        demographicData: savedProgress?.demographicData ?? null,
         responseCount: savedResponses.length,
       },
     },

@@ -30,6 +30,7 @@ function getSavedProgress(studyCode: string): SavedProgress | null {
           currentStep: data.currentStep,
           currentQuestionIndex: data.currentQuestionIndex,
           responses: data.responses || [],
+          demographicData: data.demographicData,
           studyType: data.studyType,
         }
       }
@@ -171,7 +172,8 @@ export function useProgressRestoration({
       restoreFromSaved(
         restoredProgress.currentStep as 'welcome' | 'identifier' | 'screening' | 'pre_study' | 'activity' | 'survey' | 'post_study' | 'thank_you',
         restoredProgress.currentQuestionIndex,
-        restoredProgress.responses as Array<{ questionId: string; value: ResponseValue }>
+        restoredProgress.responses as Array<{ questionId: string; value: ResponseValue }>,
+        restoredProgress.demographicData
       )
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsRestorationComplete(true)

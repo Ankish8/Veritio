@@ -26,6 +26,7 @@ import {
 
 import {
   evaluateRulesAfterAnswer as evaluateRules,
+  hiddenByAnswers,
   loadRulesFromApi,
   buildRuleIndex,
 } from "./rules-engine";
@@ -184,7 +185,12 @@ export const useStudyFlowPlayerStore = create<StudyFlowPlayerState>()(
 
       reset: () => set(initialState),
 
-      restoreFromSaved: (currentStep, currentQuestionIndex, responses) => {
+      restoreFromSaved: (
+        currentStep,
+        currentQuestionIndex,
+        responses,
+        demographicData,
+      ) => {
         const responsesMap = new Map<string, QuestionResponse>();
         for (const r of responses) {
           responsesMap.set(r.questionId, {
@@ -193,7 +199,15 @@ export const useStudyFlowPlayerStore = create<StudyFlowPlayerState>()(
             timestamp: Date.now(),
           });
         }
-        set({ currentStep, currentQuestionIndex, responses: responsesMap });
+        set({
+          currentStep,
+          currentQuestionIndex,
+          responses: responsesMap,
+          ...(demographicData
+            ? { participantDemographicData: demographicData }
+            : {}),
+        });
+        set(hiddenByAnswers(get()));
       },
 
       // =========================================================================

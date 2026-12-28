@@ -122,6 +122,9 @@ export function StudyFlowPlayer({
   const responses = useResponses();
   const currentQuestionIndex = useCurrentQuestionIndex();
   const earlyEndConfig = useEarlyEndConfig();
+  const demographicData = useStudyFlowPlayerStore(
+    (s) => s.participantDemographicData,
+  );
 
   // Actions are stable references (don't cause re-renders)
   const { nextStep: _nextStep, getResponsesForSubmission } = usePlayerActions();
@@ -160,6 +163,7 @@ export function StudyFlowPlayer({
       currentStep,
       currentQuestionIndex,
       responses: responsesArray,
+      demographicData,
       lastSaved: Date.now(),
       expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
     };
@@ -177,6 +181,7 @@ export function StudyFlowPlayer({
     currentStep,
     currentQuestionIndex,
     responses,
+    demographicData,
   ]);
 
   // Get resume link via API (saves progress to server for cross-device resume)
@@ -203,6 +208,7 @@ export function StudyFlowPlayer({
       currentStep,
       currentQuestionIndex,
       responses: responsesArray,
+      demographicData,
     };
 
     const response = await fetch(`/api/participate/${studyCode}/resume-token`, {
@@ -225,6 +231,7 @@ export function StudyFlowPlayer({
     currentStep,
     currentQuestionIndex,
     responses,
+    demographicData,
   ]);
 
   // Track if we've initialized for this study
@@ -269,6 +276,7 @@ export function StudyFlowPlayer({
             questionId: string;
             value: ResponseValue;
           }>,
+          restoredProgress.demographicData,
         );
       }
     }
@@ -303,6 +311,7 @@ export function StudyFlowPlayer({
       currentStep,
       currentQuestionIndex,
       responses: responsesArray,
+      demographicData,
       lastSaved: Date.now(),
       expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
     };
@@ -321,6 +330,7 @@ export function StudyFlowPlayer({
     currentStep,
     currentQuestionIndex,
     responses,
+    demographicData,
   ]);
 
   // Submit responses when leaving question steps

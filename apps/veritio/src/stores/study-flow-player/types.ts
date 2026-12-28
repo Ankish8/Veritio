@@ -134,6 +134,7 @@ export interface StudyFlowPlayerState {
     currentStep: FlowStep,
     currentQuestionIndex: number,
     responses: Array<{ questionId: string; value: ResponseValue }>,
+    demographicData?: ParticipantDemographicData | null,
   ) => void;
   initialize: (config: InitializeConfig) => void;
   reset: () => void;
