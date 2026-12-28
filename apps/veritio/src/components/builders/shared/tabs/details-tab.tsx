@@ -178,12 +178,12 @@ function DetailsTabComponent({ isReadOnly }: DetailsTabProps) {
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between">
             <Label htmlFor="details:description">
               Description
               <span className="text-muted-foreground text-xs font-normal ml-2">(Optional)</span>
             </Label>
-            <div className="flex items-center gap-1">
+            <div className="ml-auto flex items-center gap-1">
               {!isReadOnly && (
                 <AiRefineButton
                   value={meta.description || ''}
