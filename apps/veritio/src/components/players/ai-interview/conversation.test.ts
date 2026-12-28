@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { InterviewTurn } from '@/lib/ai-interview/types'
-import { groupTurns, latestLinesFrom, lineLanguage, mergeTurns, putBack, wasHeard } from './conversation'
+import { groupTurns, latestLinesFrom, leavesQuietly, lineLanguage, mergeTurns, putBack, wasHeard } from './conversation'
 
 const turn = (position: number, role: InterviewTurn['role'], text = `turn ${position}`): InterviewTurn => ({
   position,
@@ -61,6 +61,26 @@ describe('groupTurns', () => {
   it('sets the goodbye apart when they stop in the middle', () => {
     expect(positions([line(0, 'welcome'), line(1, 'question'), line(2, 'goodbye')])).toEqual([[0, 1], [2]])
     expect(positions([line(0, 'check_in'), line(1, 'goodbye')])).toEqual([[0], [1]])
+  })
+})
+
+describe('leavesQuietly', () => {
+  const line = (position: number, kind: InterviewTurn['kind']) => ({ ...turn(position, 'interviewer'), kind })
+  const checkIn = [turn(0, 'participant'), line(1, 'check_in')]
+
+  it('is so for whoever stops at the check-in, with the button or in their own words', () => {
+    expect(leavesQuietly({ turns: [...checkIn, line(2, 'goodbye')], endReason: 'participant' })).toBe(true)
+    expect(leavesQuietly({ turns: [...checkIn, turn(2, 'participant', 'No more please'), line(3, 'goodbye')], endReason: 'participant' })).toBe(true)
+  })
+
+  it('is so after the help message', () => {
+    expect(leavesQuietly({ turns: [turn(0, 'participant'), line(1, 'help')], endReason: 'distress' })).toBe(true)
+  })
+
+  it('is not so for people who went on, or who simply end the interview', () => {
+    const wentOn = [...checkIn, line(2, 'bridge'), line(3, 'question'), line(4, 'goodbye')]
+    expect(leavesQuietly({ turns: wentOn, endReason: 'participant' })).toBe(false)
+    expect(leavesQuietly({ turns: [line(0, 'question'), line(1, 'goodbye')], endReason: 'participant' })).toBe(false)
   })
 })
 

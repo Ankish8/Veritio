@@ -243,6 +243,16 @@ describe('after a reload', () => {
     expect(stored()).toBeNull()
   })
 
+  it('forgets everything once the interview is over', async () => {
+    const open = { ...START, status: 'ended' as const, question: null, revision: 2, turns: [line(3, 'Thank you.', 'goodbye')] }
+    const { now, requests, stored } = setUp({ open, earlier: { draft: 'And', sent } })
+    await now().open()
+
+    expect(requests.step).not.toHaveBeenCalled()
+    expect(now()).toMatchObject({ wasReturned: false, sent: null })
+    expect(stored()).toBeNull()
+  })
+
   it('gives an answer back that never arrived', async () => {
     const open = { ...START, revision: 2, turns: [...START.turns, line(2, 'Welcome back.', 'bridge'), line(3, 'How do you pay your bills?')] }
     const { now, requests } = setUp({ open, earlier: { draft: '', sent } })

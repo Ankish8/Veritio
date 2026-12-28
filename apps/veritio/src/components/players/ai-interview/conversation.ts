@@ -1,7 +1,7 @@
 /** What the browser knows about the conversation. No React and no requests in here. */
 
 import type { Language, TurnKind } from '@veritio/interview-engine'
-import type { InterviewTurn, ParticipantEvent } from '@/lib/ai-interview/types'
+import type { InterviewTurn, InterviewView, ParticipantEvent } from '@/lib/ai-interview/types'
 
 /** A step on its way to the server. Sending the very same one again is safe. */
 export interface SentStep {
@@ -41,6 +41,13 @@ export function groupTurns(turns: readonly InterviewTurn[]): InterviewTurn[][] {
     else groups.push([turn])
   }
   return groups
+}
+
+/** After the help message there are no more questions, and none for whoever stops when asked if they can go on. */
+export function leavesQuietly({ turns, endReason }: Pick<InterviewView, 'turns' | 'endReason'>): boolean {
+  // The last line is the goodbye.
+  const before = turns.filter(({ role }) => role === 'interviewer').at(-2)
+  return endReason === 'distress' || before?.kind === 'check_in'
 }
 
 /** Puts a text back into the answer box, in front of what was typed in the meantime. */

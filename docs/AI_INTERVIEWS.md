@@ -43,7 +43,8 @@ One step waits 8 seconds for the model at most. If the model is slow, down or re
 answer, the interview goes on with the next question.
 
 People can take a break and come back within 7 days. After more than 10 minutes the interviewer
-welcomes them back and repeats the question.
+welcomes them back and repeats the question. Once the interview is over, opening it again shows only the
+goodbye or the help message, so the next person at a shared computer can't read what was said.
 
 **When someone may need help**, the interviewer says where to find it and asks if they want to go on,
 or ends the interview with the help message. The rules are in the

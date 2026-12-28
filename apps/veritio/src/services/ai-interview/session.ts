@@ -6,7 +6,7 @@ import { InterviewError } from './errors'
 import { getFinishedGuide, getGuide } from './guide'
 import { interviewModel } from './model'
 import { interviewRpc, interviewTable, type Supabase } from './tables'
-import { viewOf } from './view'
+import { viewOf, viewOnReturn } from './view'
 import type { InterviewView, ParticipantEvent, StepResult } from '../../lib/ai-interview/types'
 
 /** After a break this long, the interviewer welcomes them back and repeats the question. */
@@ -87,10 +87,11 @@ export async function resumeInterview(
 ): Promise<{ view: InterviewView; completed: Completed }> {
   const { state } = session
   if (state.status !== 'ended' && Date.now() - state.lastEventAt > AWAY_MS) {
-    return take(supabase, session, session.revision, { type: 'resume' }, 0, logger)
+    const { view, completed } = await take(supabase, session, session.revision, { type: 'resume' }, 0, logger)
+    return { view: viewOnReturn(view), completed }
   }
   const turns = await turnsOf(supabase, session.id)
-  return { view: viewOf(session, turns), completed: await completeIfEnded(supabase, session, turns, logger) }
+  return { view: viewOnReturn(viewOf(session, turns)), completed: await completeIfEnded(supabase, session, turns, logger) }
 }
 
 export async function takeStep(

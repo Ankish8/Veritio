@@ -97,7 +97,7 @@ export function AnswerBox({ boxRef, draft, onType, canSend, onSend, onSkip }: An
       />
       <div className="flex items-center gap-2 p-1.5">
         {onSkip && (
-          <Button type="button" variant="ghost" className="px-3" disabled={!canSend} onClick={skip}>
+          <Button type="button" variant="ghost" className="px-2.5 focus-visible:bg-(--style-text-primary)/10" disabled={!canSend} onClick={skip}>
             {t('skip')}
           </Button>
         )}

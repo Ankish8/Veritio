@@ -81,6 +81,12 @@ describe('one step of an interview', () => {
     db.save = 'down'
     await expect(answer(session)).rejects.toMatchObject({ code: 'not_saved' })
   })
+
+  it('says so when the participant was deleted in the meantime', async () => {
+    const session = begin()
+    Object.assign(db, { save: 'someone was first', session: null })
+    await expect(answer(session)).rejects.toMatchObject({ code: 'not_found' })
+  })
 })
 
 describe('the end of an interview', () => {

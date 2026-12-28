@@ -43,8 +43,10 @@ export function AskFirst({ isOpen, onOpenChange, title, message, confirm, cancel
           <AlertDialogDescription>{message}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel showKeyboardHint={false}>{cancel}</AlertDialogCancel>
-          <AlertDialogAction showKeyboardHint={false} onClick={onConfirm}>
+          <AlertDialogCancel showKeyboardHint={false} className="focus-visible:border-foreground">
+            {cancel}
+          </AlertDialogCancel>
+          <AlertDialogAction showKeyboardHint={false} onClick={onConfirm} className="focus-visible:bg-foreground/75">
             {confirm}
           </AlertDialogAction>
         </AlertDialogFooter>

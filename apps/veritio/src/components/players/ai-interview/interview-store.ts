@@ -99,7 +99,7 @@ export function createInterviewStore(requests: InterviewRequests, kept: KeptText
     /** The page was closed before the reply came. */
     const pickUp = async (sent: SentStep, view: InterviewView) => {
       // The server may still be busy with it, and sending it again is safe.
-      if (view.status !== 'ended' && sent.revision === view.revision) return deliver(sent)
+      if (sent.revision === view.revision) return deliver(sent)
       if (!wasHeard(sent, view.turns)) giveBack(sent)
       keep()
     }
@@ -124,6 +124,8 @@ export function createInterviewStore(requests: InterviewRequests, kept: KeptText
         }
         const earlier = kept.read(view.interviewId)
         show(view, { newFrom: latestLinesFrom(view.turns), draft: earlier?.draft ?? '' })
+        // Nothing more can be sent, and the next person at this computer must not find it.
+        if (view.status === 'ended') return keep()
         if (earlier?.sent) await pickUp(earlier.sent, view)
       },
 

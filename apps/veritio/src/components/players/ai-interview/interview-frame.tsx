@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { LOGO_SIZE_DEFAULT } from '@/components/builders/shared/types'
 import { Progress } from '@/components/ui/progress'
@@ -20,6 +20,11 @@ export function InterviewFrame({ title, progress, actions, children }: Interview
   const branding = useBranding()
   const height = useHeightAboveKeyboard()
 
+  // On a sideways phone the keyboard can leave the box they type in below the visible part.
+  useEffect(() => {
+    if (height !== null) document.activeElement?.scrollIntoView({ block: 'nearest' })
+  }, [height])
+
   return (
     <div className="relative min-h-0 flex-1">
       <div className="absolute inset-x-0 top-0 h-full [container-type:size]" style={height === null ? undefined : { height }}>
@@ -33,8 +38,9 @@ export function InterviewFrame({ title, progress, actions, children }: Interview
               style={{ height: branding.logoSize || LOGO_SIZE_DEFAULT }}
             />
           )}
+          {/* With too little height for everything, such as above the keyboard of a sideways phone, all of it scrolls. */}
           <section
-            className="flex min-h-0 flex-1 flex-col overflow-hidden sm:max-h-170"
+            className="flex min-h-0 flex-1 flex-col overflow-hidden sm:max-h-170 [@container_(max-height:340px)]:overflow-y-auto"
             style={{
               backgroundColor: 'var(--style-content-surface-bg-fallback, var(--style-card-bg))',
               background: 'var(--style-content-surface-bg, var(--style-card-bg))',

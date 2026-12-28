@@ -27,3 +27,14 @@ export function viewOf(
       .slice(from),
   }
 }
+
+/**
+ * For someone who opens an interview again. Once it is over, that is only the goodbye or where to find help:
+ * the next person at a shared computer opens the same link, and must not read what was said.
+ */
+export function viewOnReturn(view: InterviewView): InterviewView {
+  if (view.status !== 'ended') return view
+  const [before, last] = view.turns.filter(({ role }) => role === 'interviewer').slice(-2)
+  // The player asks no more questions of whoever stopped at a check-in, so it has to know.
+  return { ...view, turns: before.kind === 'check_in' ? [before, last] : [last] }
+}

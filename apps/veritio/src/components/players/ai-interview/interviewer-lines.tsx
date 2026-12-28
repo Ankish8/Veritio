@@ -90,7 +90,7 @@ export function InterviewerLines({ turns, showsName, language, shows, currentPos
 function WithLinks({ text }: { text: string }) {
   return text.split(/(https?:\/\/\S*[^\s.,;:!?)])/).map((part, index) =>
     index % 2 === 1 ? (
-      <a key={index} href={part} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+      <a key={index} href={part} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 focus-visible:bg-(--style-text-primary)/10">
         {part}
       </a>
     ) : (

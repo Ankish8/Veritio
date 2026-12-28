@@ -43,7 +43,7 @@ export function ConversationView({ view, sent, waiting, hasProblem, newFrom, sho
 
   return (
     // Both interview languages run from left to right, also on an Arabic page.
-    <div dir="ltr" className="relative flex min-h-0 flex-1 flex-col">
+    <div dir="ltr" className="relative flex min-h-0 flex-1 flex-col [@container_(max-height:340px)]:min-h-40 [@container_(max-height:340px)]:shrink-0">
       {asked && isAskedHidden && (
         <PinnedQuestion
           text={asked.text}
@@ -61,7 +61,7 @@ export function ConversationView({ view, sent, waiting, hasProblem, newFrom, sho
         aria-live="off"
         aria-label={t('conversation')}
         tabIndex={0}
-        className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-5 sm:px-6"
+        className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-5 focus-visible:inset-shadow-[0_0_0_1px_var(--style-text-secondary)] sm:px-6 [@container_(max-height:340px)]:overscroll-auto"
       >
         <div className="mt-auto flex flex-col gap-6">
           {groups.map((group, index) => {
@@ -104,7 +104,7 @@ function Answer({ text, isUnsent }: { text: string; isUnsent: boolean }) {
       <p
         dir="auto"
         lang={lineLanguage(text, 'en') === 'hi' ? 'hi' : undefined}
-        className="px-4 py-2.5 leading-relaxed break-words whitespace-pre-wrap"
+        className="border border-transparent px-4 py-2.5 leading-relaxed break-words whitespace-pre-wrap"
         style={{ backgroundColor: 'var(--style-bg-muted)', borderRadius: 'var(--style-radius)', color: 'var(--style-text-primary)' }}
       >
         {text}
@@ -146,10 +146,9 @@ function PinnedQuestion({ text, language, show, onOpen }: PinnedQuestionProps) {
     <button
       type="button"
       onClick={onOpen}
-      className="absolute inset-x-0 top-0 z-10 flex min-h-12 animate-in items-center gap-3 px-4 py-2 text-start text-sm font-medium fade-in-0 motion-reduce:animate-none sm:px-6"
+      className="absolute inset-x-0 top-0 z-10 flex min-h-12 animate-in items-center gap-3 border-b border-(--style-border-muted) px-4 py-2 text-start text-sm font-medium fade-in-0 focus-visible:border-(--style-text-primary) motion-reduce:animate-none sm:px-6 [@container_(max-height:340px)]:hidden"
       style={{
         backgroundColor: 'var(--style-content-surface-bg-fallback, var(--style-card-bg))',
-        borderBottom: '1px solid var(--style-border-muted)',
         color: 'var(--style-text-primary)',
       }}
     >

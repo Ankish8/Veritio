@@ -29,12 +29,8 @@ function Picture({ show, onFail }: { show: Show; onFail: () => void }) {
       <Dialog>
         <DialogTrigger
           aria-label={[t('interview.enlarge'), show.label].filter(Boolean).join(': ')}
-          className="flex h-[min(16rem,34cqh)] w-full cursor-zoom-in items-center justify-center overflow-hidden"
-          style={{
-            backgroundColor: 'var(--style-bg-muted)',
-            border: '1px solid var(--style-border-muted)',
-            borderRadius: 'var(--style-radius)',
-          }}
+          className="flex h-[min(16rem,34cqh)] w-full cursor-zoom-in items-center justify-center overflow-hidden border border-(--style-border-muted) focus-visible:border-(--style-text-primary)"
+          style={{ backgroundColor: 'var(--style-bg-muted)', borderRadius: 'var(--style-radius)' }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -59,7 +55,7 @@ function Picture({ show, onFail }: { show: Show; onFail: () => void }) {
             className="mx-auto max-h-[72dvh] max-w-full object-contain"
           />
           <DialogClose asChild>
-            <Button variant="outline" className="justify-self-end">
+            <Button variant="outline" className="justify-self-end focus-visible:border-foreground">
               {t('common.close')}
             </Button>
           </DialogClose>
@@ -89,8 +85,8 @@ function LinkCard({ show, failed }: { show: Show; failed: boolean }) {
         href={show.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-11 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-accent"
-        style={{ border: '1px solid var(--style-card-border)', borderRadius: 'var(--style-radius)' }}
+        className="flex min-h-11 items-center gap-3 border border-(--style-card-border) px-4 py-2.5 transition-colors hover:border-(--style-text-secondary) focus-visible:border-(--style-text-primary)"
+        style={{ borderRadius: 'var(--style-radius)' }}
       >
         <span className="min-w-0">
           <span dir="auto" className="block font-medium break-words" style={{ color: 'var(--style-text-primary)' }}>

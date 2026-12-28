@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { Language } from '@veritio/interview-engine'
@@ -11,7 +11,7 @@ import { usePlayerActions } from '@/stores/study-flow-player'
 import { AnswerBox } from './answer-box'
 import { AskFirst } from './ask-first'
 import { CheckIn } from './check-in'
-import { lineLanguage } from './conversation'
+import { leavesQuietly, lineLanguage } from './conversation'
 import { ConversationView } from './conversation-view'
 import { Ending } from './ending'
 import { InterviewFrame, InterviewLoading } from './interview-frame'
@@ -35,8 +35,20 @@ interface AiInterviewPlayerProps {
   onComplete: () => void
 }
 
+function startAgain(studyCode: string) {
+  clearSavedProgress(studyCode)
+  window.location.reload()
+}
+
 export function AiInterviewPlayer(props: AiInterviewPlayerProps) {
   const { studyCode, isPreview, sessionToken, sessionError, onStartSession } = props
+  const cannotRegister = !isPreview && !sessionToken && sessionError !== null
+
+  useEffect(() => {
+    if (!cannotRegister) return
+    window.addEventListener('online', onStartSession)
+    return () => window.removeEventListener('online', onStartSession)
+  }, [cannotRegister, onStartSession])
 
   if (!isPreview && !sessionToken) {
     if (sessionError === null) return <InterviewLoading />
@@ -46,7 +58,7 @@ export function AiInterviewPlayer(props: AiInterviewPlayerProps) {
         isPreview={false}
         studyCode={studyCode}
         onTryAgain={onStartSession}
-        onStartAgain={onStartSession}
+        onStartAgain={() => startAgain(studyCode)}
       />
     )
   }
@@ -60,25 +72,21 @@ function Interview({ studyId, studyCode, isPreview, sessionToken, participant, o
     isPreview ? keptNowhere : keptInBrowser
   )
   const { view, problem, newFrom } = interview
-
-  const startAgain = () => {
-    clearSavedProgress(studyCode)
-    window.location.reload()
-  }
+  const onStartAgain = () => startAgain(studyCode)
 
   return (
     <>
       {/* It has to be there before the first line, or nothing is read out. */}
       <NewLines turns={view?.turns ?? []} from={newFrom} language={view?.language ?? 'en'} />
       {view ? (
-        <OpenInterview interview={interview} view={view} isPreview={isPreview} onComplete={onComplete} onStartAgain={startAgain} />
+        <OpenInterview interview={interview} view={view} isPreview={isPreview} onComplete={onComplete} onStartAgain={onStartAgain} />
       ) : problem ? (
         <CannotStart
           problem={problem}
           isPreview={isPreview}
           studyCode={studyCode}
           onTryAgain={() => void interview.tryAgain()}
-          onStartAgain={startAgain}
+          onStartAgain={onStartAgain}
         />
       ) : (
         <InterviewLoading />
@@ -97,7 +105,7 @@ interface OpenInterviewProps {
 
 function OpenInterview({ interview, view, isPreview, onComplete, onStartAgain }: OpenInterviewProps) {
   const t = useTranslations('interview')
-  const { goToStep } = usePlayerActions()
+  const { goToStep, setActivityComplete } = usePlayerActions()
   const helpRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLTextAreaElement>(null)
   const endRef = useRef<HTMLButtonElement>(null)
@@ -108,10 +116,13 @@ function OpenInterview({ interview, view, isPreview, onComplete, onStartAgain }:
   const { question, totalQuestions, checkingIn, endReason } = view
   const hasEnded = view.status === 'ended'
   const isDistress = endReason === 'distress'
-  // Whoever stops when asked if they can go on gets no more questions either.
-  const leavesQuietly = isDistress || view.turns.at(-2)?.kind === 'check_in'
   const canSend = !waiting && sent === null
   const title = hasEnded ? t('ended') : question ? t('question', { number: question.number, total: totalQuestions }) : t('lastQuestion')
+
+  // Not only with the button below: many people leave as soon as it is over.
+  useEffect(() => {
+    if (hasEnded) setActivityComplete(true)
+  }, [hasEnded, setActivityComplete])
 
   return (
     <InterviewFrame
@@ -120,12 +131,26 @@ function OpenInterview({ interview, view, isPreview, onComplete, onStartAgain }:
       actions={
         <>
           {isPreview && (
-            <Button variant="ghost" size="icon-lg" aria-label="Start over" title="Start over" disabled={waiting} onClick={() => void interview.startOver()}>
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              aria-label="Start over"
+              title="Start over"
+              disabled={waiting}
+              onClick={() => void interview.startOver()}
+              className="focus-visible:bg-(--style-text-primary)/10"
+            >
               <RotateCcw />
             </Button>
           )}
           {!hasEnded && (
-            <Button ref={endRef} variant="ghost" className="px-3" disabled={waiting} onClick={() => setIsEnding(true)}>
+            <Button
+              ref={endRef}
+              variant="ghost"
+              className="px-3 focus-visible:bg-(--style-text-primary)/10"
+              disabled={waiting}
+              onClick={() => setIsEnding(true)}
+            >
               {t('end')}
             </Button>
           )}
@@ -160,7 +185,7 @@ function OpenInterview({ interview, view, isPreview, onComplete, onStartAgain }:
             isDistress={isDistress}
             helpRef={helpRef}
             unsent={draft.trim()}
-            onContinue={leavesQuietly ? () => goToStep('thank_you') : onComplete}
+            onContinue={leavesQuietly(view) ? () => goToStep('thank_you') : onComplete}
           />
         ) : (
           <>

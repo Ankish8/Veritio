@@ -59,6 +59,8 @@ const FOR_TESTS: Problems = {
 export function registrationProblem(status: number): Problem {
   if (status === 0 && navigator.onLine === false) return 'offline'
   if (status === 403) return 'closed'
+  // The password was changed in the meantime. Whoever starts again is asked for the new one.
+  if (status === 401) return 'gone'
   return status === 429 ? 'too_many' : 'unreachable'
 }
 

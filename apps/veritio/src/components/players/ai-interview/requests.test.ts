@@ -67,6 +67,6 @@ describe('interview requests', () => {
 
 describe('registering a participant', () => {
   it('only calls the study closed when the server says so', () => {
-    expect([403, 404, 429, 500, 0].map(registrationProblem)).toEqual(['closed', 'unreachable', 'too_many', 'unreachable', 'unreachable'])
+    expect([401, 403, 404, 429, 500, 0].map(registrationProblem)).toEqual(['gone', 'closed', 'unreachable', 'too_many', 'unreachable', 'unreachable'])
   })
 })
