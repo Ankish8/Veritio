@@ -38,7 +38,7 @@ interface RecruitContentProps {
 /**
  * Fetch study content counts from DB and compute time estimate server-side.
  */
-async function getTimeEstimateAndFlowSettings(studyId: string, studyType: string): Promise<{ timeEstimate: string; flowSettings: Record<string, any> }> {
+async function getTimeEstimateAndFlowSettings(studyId: string, studyType: string, wasLaunched: boolean): Promise<{ timeEstimate: string; flowSettings: Record<string, any> }> {
   const supabase = createServiceRoleClient()
 
   // Fetch study settings + questions (shared across all study types)
@@ -128,8 +128,8 @@ async function getTimeEstimateAndFlowSettings(studyId: string, studyType: string
       break
     }
     case 'ai_interview':
-      // Participants get the last version without gaps, which may be older than the one in the builder
-      interviewMinutes = ((await getFinishedGuide(supabase, studyId)) ?? (await getGuide(supabase, studyId))).minutes
+      // Participants of a live study can get an older version than the one in the builder
+      interviewMinutes = ((wasLaunched && (await getFinishedGuide(supabase, studyId))) || (await getGuide(supabase, studyId))).minutes
       break
   }
 
@@ -176,7 +176,7 @@ export async function RecruitContent({
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:4001'
 
   // Compute time estimate and get flow settings (single DB query for settings)
-  const { timeEstimate, flowSettings } = await getTimeEstimateAndFlowSettings(studyId, study.study_type || 'card_sort')
+  const { timeEstimate, flowSettings } = await getTimeEstimateAndFlowSettings(studyId, study.study_type || 'card_sort', Boolean(study.launched_at))
 
   // Check if email collection is enabled in participant identifier settings
   const identifier = flowSettings?.participantIdentifier

@@ -24,8 +24,8 @@ import { ensureLiveWebsiteSnippetId } from '../lib/live-website/snippet-id'
 import { getPostHogClient } from '../lib/posthog'
 import { GUIDE_LIMITS } from '../lib/ai-interview/guide-limits'
 import { canUseInterviews } from './ai-interview/access'
-import { keepClosingLimits } from './ai-interview/closing'
-import { requireLaunchableInterview, saveGuide } from './ai-interview/guide'
+import { keepClosingLimits, withStoredLimits } from './ai-interview/closing'
+import { publishGuide, requireLaunchableInterview, saveGuide } from './ai-interview/guide'
 import { InterviewError } from './ai-interview/errors'
 
 type SupabaseClientType = SupabaseClient<Database>
@@ -578,7 +578,7 @@ export async function updateStudy(
   if (input.language !== undefined) updates.language = input.language
   if (input.password !== undefined) updates.password = input.password || null
   if (input.session_recording_settings !== undefined) updates.session_recording_settings = toJson(input.session_recording_settings)
-  if (input.closing_rule !== undefined) updates.closing_rule = toJson(input.closing_rule)
+  if (input.closing_rule !== undefined) updates.closing_rule = toJson(await withStoredLimits(supabase, studyId, input.closing_rule))
   if (input.response_prevention_settings !== undefined) updates.response_prevention_settings = toJson(input.response_prevention_settings)
   if (input.email_notification_settings !== undefined) updates.email_notification_settings = toJson(input.email_notification_settings)
 
@@ -613,6 +613,7 @@ export async function updateStudy(
       if (existingRow?.status !== 'active' && existingRow?.study_type === 'ai_interview') {
         try {
           await requireLaunchableInterview(supabase, studyId)
+          await publishGuide(supabase, studyId)
         } catch (e) {
           return { data: null, error: e instanceof Error ? e : new Error('This interview is not ready yet') }
         }

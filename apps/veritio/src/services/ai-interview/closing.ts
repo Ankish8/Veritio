@@ -38,6 +38,19 @@ export async function keepClosingLimits(supabase: Supabase, study: Study): Promi
   }
 }
 
+/**
+ * The rule to store when someone saves a study. A builder that was open during the launch doesn't know the limits
+ * stored then, and sends a rule without them: they stay as they are.
+ */
+export async function withStoredLimits(supabase: Supabase, studyId: string, sent: ClosingRule): Promise<ClosingRule> {
+  if (sent.closeDate && sent.maxParticipants) return sent
+  const { data: study, error } = await supabase.from('studies').select('study_type, launched_at, closing_rule').eq('id', studyId).maybeSingle()
+  if (error) throw new Error(`Could not load the study: ${error.message}`)
+  if (study?.study_type !== 'ai_interview' || !study.launched_at) return sent
+  const stored = study.closing_rule as ClosingRule | null
+  return { ...sent, type: 'both', closeDate: sent.closeDate || stored?.closeDate, maxParticipants: sent.maxParticipants || stored?.maxParticipants }
+}
+
 /** Why a study would close again as soon as it is opened, or null. */
 export async function reachedLimit(supabase: Supabase, studyId: string): Promise<string | null> {
   const { data: study } = await supabase.from('studies').select('closing_rule').eq('id', studyId).maybeSingle()

@@ -20,21 +20,21 @@ describe('LiveStudyHint', () => {
     const container = document.createElement('div')
     root = createRoot(container)
     act(() => root.render(<LiveStudyHint />))
-    return container.textContent !== ''
+    return container.textContent
   }
 
   afterEach(() => act(() => root.unmount()))
 
-  it('is there when a live study has gaps', () => {
-    expect(shows('active', withGap)).toBe(true)
+  it('says that gaps hold back the changes to a live study', () => {
+    expect(shows('active', withGap)).toContain('until the gaps below are filled')
   })
 
-  it('leaves finished guides alone, also when there is advice', () => {
+  it('says when changes reach people once there are none, also when there is advice', () => {
     expect(guideProblems(withAdvice).map(({ level }) => level)).toEqual(['warning'])
-    expect(shows('active', withAdvice)).toBe(false)
+    for (const guide of [finished, withAdvice]) expect(shows('active', guide)).toContain('about a minute after the last edit')
   })
 
   it.each(['draft', 'paused', 'completed'] as const)('has nothing to say about a study that is %s', (status) => {
-    expect(shows(status, withGap)).toBe(false)
+    expect(shows(status, withGap)).toBe('')
   })
 })

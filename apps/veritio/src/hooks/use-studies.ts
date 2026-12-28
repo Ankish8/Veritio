@@ -170,7 +170,7 @@ export function useStudy(studyId: string, initialData?: StudyWithParticipantCoun
   const authFetch = getAuthFetchInstance()
 
   const updateStudy = async (updates: Partial<Study>) => {
-    await mutate(
+    return mutate(
       async () => {
         const response = await authFetch(`/api/studies/${studyId}`, {
           method: 'PATCH',

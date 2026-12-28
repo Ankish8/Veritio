@@ -9,7 +9,7 @@ import { useValidationHighlightStore } from "@/stores/validation-highlight-store
 import { useStudyValidation } from "@/components/validation";
 import type { ValidationResult, ValidationIssue } from "@/lib/validation";
 import type { Study } from "@veritio/study-types";
-import type { BuilderTabId } from "@/components/builders/shared";
+import type { BuilderTabId, ClosingRule } from "@/components/builders/shared";
 import {
   serializePreviewFrom,
   type PreviewFromTarget,
@@ -21,7 +21,7 @@ interface UseBuilderValidationProps {
   study: Study | null;
   projectId: string;
   performContentSave: () => Promise<SaveResult>;
-  launchStudy: () => Promise<void>;
+  launchStudy: () => Promise<{ closing_rule: unknown } | undefined>;
   setActiveTab: (tab: BuilderTabId) => void;
 }
 
@@ -175,7 +175,7 @@ export function useBuilderValidation({
   const handleConfirmLaunch = useCallback(async () => {
     setIsLaunching(true);
     try {
-      await launchStudy();
+      const launched = await launchStudy();
 
       // Update Zustand meta store so the navigation header immediately
       // reflects the launched state (Recruit/Results links become enabled)
@@ -184,6 +184,8 @@ export function useBuilderValidation({
           ...state.meta,
           status: "active" as const,
           launchedAt: new Date().toISOString(),
+          // The server decides when an interview closes, and Settings show it
+          closingRule: (launched?.closing_rule as ClosingRule | null | undefined) ?? state.meta.closingRule,
         },
       }));
 

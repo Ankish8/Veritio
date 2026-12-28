@@ -3,31 +3,62 @@ import { canUseInterviews, requireInterviewStudy } from './access'
 import { reachedLimit } from './closing'
 import { InterviewError } from './errors'
 import { unfinishedGuide } from '../assistant/interview-setup'
-import { interviewTable, type Supabase } from './tables'
+import { interviewTable, storable, type Supabase } from './tables'
 import type { InterviewSummary } from '../../lib/ai-interview/types'
+
+/** The builder saves every few seconds, also in the middle of a word. Whoever stops for this long is done with it. */
+const DONE_AFTER_MS = 60_000
+
+interface SavedGuide {
+  guide: GuideDraft
+  /** The last version people were interviewed with before this one was saved. */
+  finished_guide: unknown
+  updated_at: string
+}
+
+async function loadSaved(supabase: Supabase, studyId: string): Promise<SavedGuide | null> {
+  const { data, error } = await interviewTable(supabase, 'interview_guides').select('guide, finished_guide, updated_at').eq('study_id', studyId).maybeSingle()
+  if (error) throw new Error(`Could not load the interview guide: ${error.message}`)
+  return data && { ...data, guide: guideDraftSchema.parse(data.guide) }
+}
+
+/** Null while it has gaps, or while someone is still writing it. */
+function doneGuide({ guide, updated_at }: SavedGuide): InterviewGuide | null {
+  return Date.now() - Date.parse(updated_at) >= DONE_AFTER_MS ? readyGuide(guide) : null
+}
 
 /** The guide as the builder shows it. An empty one when none was saved yet. */
 export async function getGuide(supabase: Supabase, studyId: string): Promise<GuideDraft> {
-  const { data, error } = await interviewTable(supabase, 'interview_guides').select('guide').eq('study_id', studyId).maybeSingle()
-  if (error) throw new Error(`Could not load the interview guide: ${error.message}`)
-  return data ? guideDraftSchema.parse(data.guide) : emptyGuide()
+  return (await loadSaved(supabase, studyId))?.guide ?? emptyGuide()
 }
 
-/** What people are interviewed with: the last version without gaps, so editing a live study never shuts anyone out. */
+/**
+ * What people are interviewed with: the last version without gaps that was left alone for a minute. So editing
+ * a live study shuts nobody out, and nobody is asked half a question.
+ */
 export async function getFinishedGuide(supabase: Supabase, studyId: string): Promise<InterviewGuide | null> {
-  const { data, error } = await interviewTable(supabase, 'interview_guides').select('finished_guide').eq('study_id', studyId).maybeSingle()
-  if (error) throw new Error(`Could not load the interview guide: ${error.message}`)
-  return data?.finished_guide ? interviewGuideSchema.parse(data.finished_guide) : null
+  const saved = await loadSaved(supabase, studyId)
+  if (!saved) return null
+  return doneGuide(saved) ?? (saved.finished_guide ? interviewGuideSchema.parse(saved.finished_guide) : null)
 }
 
 export async function saveGuide(supabase: Supabase, studyId: string, guide: GuideDraft): Promise<void> {
-  const finished = readyGuide(guide)
+  const before = await loadSaved(supabase, studyId)
+  const finished = before && doneGuide(before)
   const { error } = await interviewTable(supabase, 'interview_guides').upsert({
     study_id: studyId,
-    guide,
+    guide: storable(guide),
     ...(finished && { finished_guide: finished }),
     updated_at: new Date().toISOString(),
   })
+  if (error) throw new Error(`Could not save the interview guide: ${error.message}`)
+}
+
+/** At a launch, people get the guide as it is now, without the minute of waiting. */
+export async function publishGuide(supabase: Supabase, studyId: string): Promise<void> {
+  const finished = readyGuide(await getGuide(supabase, studyId))
+  if (!finished) return
+  const { error } = await interviewTable(supabase, 'interview_guides').update({ finished_guide: finished }).eq('study_id', studyId)
   if (error) throw new Error(`Could not save the interview guide: ${error.message}`)
 }
 

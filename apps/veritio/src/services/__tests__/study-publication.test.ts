@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const capture = vi.hoisted(() => vi.fn())
 const requireLaunchableInterview = vi.hoisted(() => vi.fn())
+const publishGuide = vi.hoisted(() => vi.fn())
 const keepClosingLimits = vi.hoisted(() => vi.fn(async (_: unknown, study: object) => ({ ...study, closing_rule: 'kept' })))
 
 vi.mock('../permission-service', () => ({
@@ -19,8 +20,8 @@ vi.mock('../entitlements-service', () => ({
   assertCanActivateStudy: vi.fn(async () => undefined),
 }))
 
-vi.mock('../ai-interview/guide', () => ({ requireLaunchableInterview }))
-vi.mock('../ai-interview/closing', () => ({ keepClosingLimits }))
+vi.mock('../ai-interview/guide', () => ({ publishGuide, requireLaunchableInterview }))
+vi.mock('../ai-interview/closing', () => ({ keepClosingLimits, withStoredLimits: async () => 'as stored' }))
 
 vi.mock('../../lib/posthog', () => ({
   getPostHogClient: () => ({ capture }),
@@ -110,6 +111,7 @@ describe('study first publication', () => {
     const refused = await publishStudy(supabase as never, 'study-1', 'user-1', 'dashboard')
     expect(refused.error?.message).toBe('The interview guide is not finished.')
     expect(supabase.row.status).toBe('draft')
+    expect(publishGuide).not.toHaveBeenCalled()
 
     const launched = await publishStudy(supabase as never, 'study-1', 'user-1', 'dashboard')
     expect(launched.error).toBeNull()
@@ -119,6 +121,13 @@ describe('study first publication', () => {
     requireLaunchableInterview.mockClear()
     await publishStudy(supabase as never, 'study-1', 'user-1', 'dashboard')
     expect(requireLaunchableInterview).not.toHaveBeenCalled()
+    expect(publishGuide).toHaveBeenCalledTimes(1)
+  })
+
+  it('stores the closing rule that the limits of an interview allow', async () => {
+    const supabase = createSupabase()
+    await updateStudy(supabase as never, 'study-1', 'user-1', { closing_rule: { type: 'none' } })
+    expect(supabase.row.closing_rule).toBe('as stored')
   })
 
   it('routes each external launch transport through the publication operation', async () => {

@@ -3,16 +3,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const schedule = vi.hoisted(() => vi.fn())
 vi.mock('../scheduler-service', () => ({ scheduleEvent: schedule }))
 
-import { keepClosingLimits, reachedLimit } from './closing'
+import { keepClosingLimits, reachedLimit, withStoredLimits } from './closing'
 
 const DAY = 24 * 60 * 60_000
 const inDays = (days: number) => new Date(Date.now() + days * DAY).toISOString()
-const db = { rule: null as unknown, completed: 0, saved: null as any }
+const db = { rule: null as unknown, completed: 0, saved: null as any, study: {} }
 const supabase = {
   from: (table: string) => {
     const query: any = { eq: () => query, select: () => query, update: (values: unknown) => ((db.saved = values), query) }
     query.single = async () => ({ data: { ...live, ...db.saved }, error: null })
-    query.maybeSingle = async () => ({ data: { closing_rule: db.rule }, error: null })
+    query.maybeSingle = async () => ({ data: { ...live, ...db.study, closing_rule: db.rule }, error: null })
     query.then = (done: (reply: unknown) => void) => done({ count: table === 'participants' ? db.completed : null })
     return query
   },
@@ -21,7 +21,7 @@ const live = { id: 's1', study_type: 'ai_interview', launched_at: '2026-12-01T00
 const keep = (study: object = {}) => keepClosingLimits(supabase, { ...live, ...study } as never)
 
 beforeEach(() => {
-  Object.assign(db, { rule: null, completed: 0, saved: null })
+  Object.assign(db, { rule: null, completed: 0, saved: null, study: {} })
   schedule.mockReset().mockResolvedValue('job')
 })
 
@@ -53,6 +53,37 @@ describe('when a launched interview closes', () => {
     expect(db.saved).toBeNull()
     expect(problem).toHaveBeenCalled()
     problem.mockRestore()
+  })
+})
+
+describe('saving a study from a builder that does not know the stored limits', () => {
+  const stored = { type: 'both', closeDate: inDays(10), maxParticipants: 20 }
+  const save = (sent: object, study: object = {}, rule: unknown = stored) => {
+    Object.assign(db, { rule, study })
+    return withStoredLimits(supabase, 's1', sent)
+  }
+
+  it('keeps them, and takes what someone changed', async () => {
+    expect(await save({ type: 'none' })).toEqual(stored)
+    expect(await save({ type: 'both' })).toEqual(stored)
+    expect(await save({ type: 'both', maxParticipants: 50 })).toEqual({ ...stored, maxParticipants: 50 })
+    const both = { type: 'both', closeDate: inDays(3), maxParticipants: 50 }
+    expect(await save(both)).toEqual(both)
+  })
+
+  it('leaves drafts and other study types alone', async () => {
+    expect(await save({ type: 'none' }, { launched_at: null })).toEqual({ type: 'none' })
+    expect(await save({ type: 'none' }, { study_type: 'survey' })).toEqual({ type: 'none' })
+  })
+
+  it('fails when they cannot be loaded, because the study would lose them', async () => {
+    const query: any = { select: () => query, eq: () => query, maybeSingle: async () => ({ data: null, error: { message: 'down' } }) }
+    await expect(withStoredLimits({ from: () => query } as never, 's1', { type: 'none' })).rejects.toThrow('down')
+  })
+
+  it('leaves the rest to the defaults when nothing was stored', async () => {
+    const rule = await save({ type: 'none' }, {}, null)
+    expect((await keep({ closing_rule: rule })).closing_rule).toMatchObject({ type: 'both', maxParticipants: 100, closeDate: expect.any(String) })
   })
 })
 
