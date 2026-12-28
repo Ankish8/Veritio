@@ -19,6 +19,7 @@ import { useSession } from '@veritio/auth/client'
 import type { Study } from '@veritio/study-types'
 
 export function useResultsPanels(study: Study | null) {
+  const studyId = study?.id
   const { setStudyType, addPageAction, removePageAction } = useFloatingActionBar()
 
   // Get current user for comment notifications
@@ -33,23 +34,23 @@ export function useResultsPanels(study: Study | null) {
     connectionError,
     reconnect,
     isReconnecting,
-  } = useCommentNotifications(study?.id ?? null, {
+  } = useCommentNotifications(studyId ?? null, {
     currentUserId,
-    enabled: !!study?.id,
+    enabled: !!studyId,
   })
 
   // Comments panel content
   const commentsPanelContent = useMemo(() => (
-    study?.id ? (
+    studyId ? (
       <StudyCommentsPanel
-        studyId={study.id}
+        studyId={studyId}
         isConnected={isConnected}
         connectionError={connectionError}
         onReconnect={reconnect}
         isReconnecting={isReconnecting}
       />
     ) : null
-  ), [study?.id, isConnected, connectionError, reconnect, isReconnecting])
+  ), [studyId, isConnected, connectionError, reconnect, isReconnecting])
 
   // Comments action with unread badge (dot indicator)
   const commentsAction = useMemo((): ActionButton | null =>
