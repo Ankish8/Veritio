@@ -62,7 +62,8 @@
     "fieldRequired": "{field} zaroori hai",
     "completeAllFields": "Please saare location fields complete karein",
     "aiFollowupPreparing": "Ek follow-up sawaal taiyaar kiya ja raha hai...",
-    "aiFollowupSkip": "Yeh sawaal skip karein"
+    "aiFollowupSkip": "Yeh sawaal skip karein",
+    "keysToContinue": "Continue karne ke liye {keys} dabayein"
   },
   "thankYou": {
     "title": "Shukriya!",
@@ -223,5 +224,50 @@
     "space": "Space",
     "enter": "Enter",
     "escape": "Esc"
+  },
+  "defaults": {
+    "welcome": {
+      "title": "Swagat hai",
+      "message": "<p>Is study mein participate karne ke liye time nikaalne ka shukriya.</p><p>Aapke feedback se hume improve karne mein madad milegi.</p>",
+      "incentiveMessage": "Yeh study poori karein aur {incentive} paayein"
+    },
+    "participantAgreement": {
+      "title": "Participant agreement",
+      "message": "Shuru karne se pehle, please yeh agreement padhein aur accept karein:",
+      "agreementText": "<p>Is study mein participate karte hue mujhe pata hai ki:</p><ul><li>Mere jawab anonymous rahenge aur sirf research ke liye use honge.</li><li>Mujhe kabhi bhi study chhodne ki azaadi hai.</li><li>Mera data safe rakha jaayega aur data protection ke niyamon ke hisaab se use hoga.</li></ul>",
+      "rejectionTitle": "Shukriya",
+      "rejectionMessage": "Hum aapke faisle ki izzat karte hain. Aapke time ke liye shukriya."
+    },
+    "screening": {
+      "introTitle": "Kuch chhote sawaal",
+      "introMessage": "Please in sawaalon ke jawab dein, taaki hum dekh sakein ki yeh study aapke liye sahi hai ya nahi.",
+      "rejectionTitle": "Aapke interest ke liye shukriya",
+      "rejectionMessage": "Maaf kijiye, yeh study jin logon ke liye hai, aapke jawab unse match nahi karte. Participate karne ki ichchha ke liye shukriya."
+    },
+    "preStudyQuestions": {
+      "introTitle": "Shuru karne se pehle",
+      "introMessage": "Please kuch sawaalon ke jawab dein, taaki hum aapke baare mein thoda jaan sakein."
+    },
+    "activityInstructions": {
+      "title": "Is interview ke baare mein",
+      "part1": "<p>Ab aapke experiences ke baare mein ek chhoti si baatcheet hogi.</p>\n<p>Koi jawab sahi ya galat nahi hai. Apne shabdon mein jawab dein aur jitna chaahein utna bataayein.</p>"
+    },
+    "surveyQuestionnaire": {
+      "introTitle": "Survey",
+      "introMessage": "Please neeche diye gaye sawaalon ke jawab dein. Aapka feedback hamare liye bahut valuable hai."
+    },
+    "postStudyQuestions": {
+      "introTitle": "Lagbhag ho gaya",
+      "introMessage": "Please apne experience ke baare mein kuch aakhri sawaalon ke jawab dein."
+    },
+    "thankYou": {
+      "title": "Shukriya!",
+      "message": "<p>Aapke jawab save ho gaye hain.</p><p>Is study mein participate karne ke liye hum aapke bahut aabhaari hain.</p>",
+      "incentiveMessage": "{incentive} aapko jald hi bheja jaayega"
+    },
+    "closedStudy": {
+      "title": "Study band hai",
+      "message": "Is study mein ab jawab nahi liye ja rahe hain. Aapke interest ke liye shukriya."
+    }
   }
 }

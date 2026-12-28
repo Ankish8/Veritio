@@ -62,7 +62,8 @@
     "fieldRequired": "{field} is required",
     "completeAllFields": "Please complete all location fields",
     "aiFollowupPreparing": "Preparing a follow-up question...",
-    "aiFollowupSkip": "Skip this question"
+    "aiFollowupSkip": "Skip this question",
+    "keysToContinue": "Press {keys} to continue"
   },
   "thankYou": {
     "title": "Thank You!",
@@ -223,5 +224,50 @@
     "space": "Space",
     "enter": "Enter",
     "escape": "Esc"
+  },
+  "defaults": {
+    "welcome": {
+      "title": "Welcome",
+      "message": "<p>Thank you for taking the time to participate in this study.</p><p>Your feedback will help us improve.</p>",
+      "incentiveMessage": "Complete this study and receive {incentive}"
+    },
+    "participantAgreement": {
+      "title": "Participant Agreement",
+      "message": "Before you begin, please read and accept the following agreement:",
+      "agreementText": "<p>By participating in this study, I understand that:</p><ul><li>My responses will be anonymous and used for research purposes only.</li><li>I can exit the study at any time.</li><li>My data will be stored securely and handled in accordance with data protection regulations.</li></ul>",
+      "rejectionTitle": "Thank You",
+      "rejectionMessage": "We respect your decision. Thank you for your time."
+    },
+    "screening": {
+      "introTitle": "Quick Questions",
+      "introMessage": "Please answer these questions to help us determine your eligibility for this study.",
+      "rejectionTitle": "Thank You for Your Interest",
+      "rejectionMessage": "Unfortunately, you don't meet the criteria for this study. We appreciate your willingness to participate."
+    },
+    "preStudyQuestions": {
+      "introTitle": "Before We Begin",
+      "introMessage": "Please answer a few questions to help us understand your background."
+    },
+    "activityInstructions": {
+      "title": "About this interview",
+      "part1": "<p>You're about to have a short conversation about your experiences.</p>\n<p>There are no right or wrong answers. Answer in your own words, and share as much as you like.</p>"
+    },
+    "surveyQuestionnaire": {
+      "introTitle": "Survey",
+      "introMessage": "Please answer the following questions. Your feedback is valuable to us."
+    },
+    "postStudyQuestions": {
+      "introTitle": "Almost Done",
+      "introMessage": "Please answer a few final questions about your experience."
+    },
+    "thankYou": {
+      "title": "Thank You!",
+      "message": "<p>Your responses have been recorded.</p><p>We greatly appreciate your participation in this study.</p>",
+      "incentiveMessage": "Your {incentive} will be sent to you soon"
+    },
+    "closedStudy": {
+      "title": "Study Closed",
+      "message": "This study is no longer accepting responses. Thank you for your interest."
+    }
   }
 }

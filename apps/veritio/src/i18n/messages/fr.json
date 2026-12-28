@@ -2,12 +2,12 @@
   "common": {
     "continue": "Continuer",
     "getStarted": "Commencer",
-    "skip": "Sauter",
-    "skipTask": "Sauter cette tâche",
+    "skip": "Passer",
+    "skipTask": "Passer cette tâche",
     "next": "Suivant",
     "back": "Retour",
-    "finish": "Finition",
-    "submit": "Soumettre",
+    "finish": "Terminer",
+    "submit": "Envoyer",
     "close": "Fermer",
     "cancel": "Annuler",
     "confirm": "Confirmer",
@@ -16,7 +16,7 @@
     "loading": "Chargement...",
     "pressEnter": "Appuyer sur Entrée",
     "viewInstructions": "Voir les instructions",
-    "progress": "Progrès",
+    "progress": "Progression",
     "required": "(Obligatoire)"
   },
   "welcome": {
@@ -26,7 +26,7 @@
   "agreement": {
     "subtitle": "Pour participer à cette étude, veuillez lire et accepter ce qui suit :",
     "checkboxLabel": "J'ai lu et j'accepte les conditions ci-dessus",
-    "agreeButton": "Je suis d'accord, continuez",
+    "agreeButton": "J'accepte, continuer",
     "disagreeButton": "Je ne suis pas d'accord"
   },
   "identifier": {
@@ -52,7 +52,7 @@
     "typeAnswer": "Saisissez votre réponse...",
     "pleaseSpecify": "Veuillez préciser...",
     "other": "Autres",
-    "selectBetween": "Choisir entre les options {min} et {max}.",
+    "selectBetween": "Choisissez entre {min} et {max} options",
     "selectAtLeast": "Sélectionner au moins {min} option(s)",
     "selectUpTo": "Sélectionner jusqu'à {max} option(s)",
     "enterNumber": "Entrez un nombre...",
@@ -62,10 +62,11 @@
     "fieldRequired": "{field} est requis",
     "completeAllFields": "Veuillez remplir tous les champs de localisation",
     "aiFollowupPreparing": "Préparation d'une question complémentaire...",
-    "aiFollowupSkip": "Passer cette question"
+    "aiFollowupSkip": "Passer cette question",
+    "keysToContinue": "Appuyez sur {keys} pour continuer"
   },
   "thankYou": {
-    "title": "Merci de votre attention !",
+    "title": "Merci !",
     "defaultMessage": "Merci d'avoir participé à cette étude. Votre réponse a été enregistrée.",
     "redirecting": "Redirection dans {seconds} seconde(s)...",
     "continueNow": "Continuer maintenant"
@@ -78,7 +79,7 @@
     "studyTypeNotSupported": "Ce type d'étude n'est pas pris en charge."
   },
   "submitting": {
-    "title": "Soumettre...",
+    "title": "Envoi en cours...",
     "message": "Veuillez patienter pendant que nous enregistrons votre réponse."
   },
   "password": {
@@ -220,8 +221,53 @@
     "cancel": "Annuler"
   },
   "keyboard": {
-    "space": "L'espace",
-    "enter": "Entrer",
+    "space": "Espace",
+    "enter": "Entrée",
     "escape": "Esc"
+  },
+  "defaults": {
+    "welcome": {
+      "title": "Bienvenue",
+      "message": "<p>Merci de prendre le temps de participer à cette étude.</p><p>Vos retours nous aideront à nous améliorer.</p>",
+      "incentiveMessage": "Terminez cette étude et recevez {incentive}"
+    },
+    "participantAgreement": {
+      "title": "Accord de participation",
+      "message": "Avant de commencer, veuillez lire et accepter l'accord suivant :",
+      "agreementText": "<p>En participant à cette étude, je comprends que :</p><ul><li>Mes réponses seront anonymes et utilisées uniquement à des fins de recherche.</li><li>Je peux quitter l'étude à tout moment.</li><li>Mes données seront conservées en toute sécurité et traitées conformément à la réglementation sur la protection des données.</li></ul>",
+      "rejectionTitle": "Merci",
+      "rejectionMessage": "Nous respectons votre décision. Merci pour votre temps."
+    },
+    "screening": {
+      "introTitle": "Quelques questions rapides",
+      "introMessage": "Veuillez répondre à ces questions pour nous aider à déterminer si vous pouvez participer à cette étude.",
+      "rejectionTitle": "Merci de votre intérêt",
+      "rejectionMessage": "Malheureusement, vous ne correspondez pas aux critères de cette étude. Nous vous remercions d'avoir voulu participer."
+    },
+    "preStudyQuestions": {
+      "introTitle": "Avant de commencer",
+      "introMessage": "Veuillez répondre à quelques questions pour nous aider à mieux vous connaître."
+    },
+    "activityInstructions": {
+      "title": "À propos de cet entretien",
+      "part1": "<p>Vous allez avoir une courte conversation sur vos expériences.</p>\n<p>Il n'y a pas de bonnes ou de mauvaises réponses. Répondez avec vos propres mots et dites-en autant que vous le souhaitez.</p>"
+    },
+    "surveyQuestionnaire": {
+      "introTitle": "Questionnaire",
+      "introMessage": "Veuillez répondre aux questions suivantes. Votre avis nous est précieux."
+    },
+    "postStudyQuestions": {
+      "introTitle": "Presque terminé",
+      "introMessage": "Veuillez répondre à quelques dernières questions sur votre expérience."
+    },
+    "thankYou": {
+      "title": "Merci !",
+      "message": "<p>Vos réponses ont été enregistrées.</p><p>Nous vous remercions vivement de votre participation à cette étude.</p>",
+      "incentiveMessage": "Vous recevrez bientôt {incentive}"
+    },
+    "closedStudy": {
+      "title": "Étude fermée",
+      "message": "Cette étude n'accepte plus de réponses. Merci de votre intérêt."
+    }
   }
 }

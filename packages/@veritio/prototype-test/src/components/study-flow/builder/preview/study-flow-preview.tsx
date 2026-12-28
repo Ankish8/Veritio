@@ -2,7 +2,7 @@
 
 import { useStudyFlowBuilderStore } from '@veritio/prototype-test/stores'
 import { BrowserFrame } from '@veritio/ui/components/browser-frame'
-import { StudyPreviewTranslationsProvider } from '@/i18n/study-preview-translations-provider'
+import { StudyPreviewTranslationsProvider, usePreviewSettings } from '@/i18n/study-preview-translations-provider'
 import { PreviewBanner } from './preview-banner'
 import { WelcomePreview } from './sections/welcome-preview'
 import { AgreementPreview } from './sections/agreement-preview'
@@ -22,7 +22,7 @@ export function StudyFlowPreview({ studyType, studyId }: StudyFlowPreviewProps) 
   const activeFlowSection = useStudyFlowBuilderStore((state) => state.activeFlowSection)
   const selectedQuestionId = useStudyFlowBuilderStore((state) => state.selectedQuestionId)
   const selectedDemographicSectionId = useStudyFlowBuilderStore((state) => state.selectedDemographicSectionId)
-  const flowSettings = useStudyFlowBuilderStore((state) => state.flowSettings)
+  const flowSettings = usePreviewSettings(useStudyFlowBuilderStore((state) => state.flowSettings))
   const screeningQuestions = useStudyFlowBuilderStore((state) => state.screeningQuestions)
   const preStudyQuestions = useStudyFlowBuilderStore((state) => state.preStudyQuestions)
   const postStudyQuestions = useStudyFlowBuilderStore((state) => state.postStudyQuestions)

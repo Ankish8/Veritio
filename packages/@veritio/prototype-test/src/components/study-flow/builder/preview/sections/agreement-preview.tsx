@@ -1,6 +1,7 @@
 'use client'
 
 import DOMPurify from 'dompurify'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Checkbox } from '@veritio/ui/components/checkbox'
 import { Label } from '@veritio/ui/components/label'
@@ -12,6 +13,7 @@ interface AgreementPreviewProps {
 }
 
 export function AgreementPreview({ settings }: AgreementPreviewProps) {
+  const t = useTranslations('agreement')
   const { title, message, agreementText } = settings
   const [agreed, setAgreed] = useState(false)
 
@@ -20,7 +22,7 @@ export function AgreementPreview({ settings }: AgreementPreviewProps) {
       title={title || 'Participant Agreement'}
       actions={
         <div className="flex justify-end">
-          <PreviewButton>I agree, continue</PreviewButton>
+          <PreviewButton>{t('agreeButton')}</PreviewButton>
         </div>
       }
     >
@@ -62,7 +64,7 @@ export function AgreementPreview({ settings }: AgreementPreviewProps) {
           onCheckedChange={(checked) => setAgreed(checked === true)}
         />
         <Label htmlFor="preview-agreement" className="text-sm cursor-pointer">
-          I have read and agree to the above terms
+          {t('checkboxLabel')}
         </Label>
       </div>
     </PreviewLayout>

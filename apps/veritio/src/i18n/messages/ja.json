@@ -62,7 +62,8 @@
     "fieldRequired": "{field}は必須です",
     "completeAllFields": "すべての住所欄を入力してください",
     "aiFollowupPreparing": "フォローアップの質問を準備しています...",
-    "aiFollowupSkip": "この質問をスキップ"
+    "aiFollowupSkip": "この質問をスキップ",
+    "keysToContinue": "{keys}を押して続行"
   },
   "thankYou": {
     "title": "ありがとうございます！",
@@ -223,5 +224,50 @@
     "space": "スペース",
     "enter": "Enter",
     "escape": "Esc"
+  },
+  "defaults": {
+    "welcome": {
+      "title": "ようこそ",
+      "message": "<p>この研究にご参加いただきありがとうございます。</p><p>いただいたご意見は、今後の改善に役立てます。</p>",
+      "incentiveMessage": "この研究を完了すると{incentive}を受け取れます"
+    },
+    "participantAgreement": {
+      "title": "参加への同意",
+      "message": "始める前に、以下の内容をお読みいただき、同意してください。",
+      "agreementText": "<p>この研究に参加するにあたり、以下の内容を理解しています。</p><ul><li>回答は匿名で扱われ、研究の目的にのみ使用されます。</li><li>いつでも参加をやめることができます。</li><li>データは安全に保存され、データ保護に関する規則に従って取り扱われます。</li></ul>",
+      "rejectionTitle": "ありがとうございます",
+      "rejectionMessage": "ご判断を尊重します。お時間をいただきありがとうございました。"
+    },
+    "screening": {
+      "introTitle": "簡単な質問",
+      "introMessage": "この研究の対象となるかどうかを確認するため、以下の質問にお答えください。",
+      "rejectionTitle": "ご関心をお寄せいただきありがとうございます",
+      "rejectionMessage": "申し訳ありませんが、今回の研究の条件に該当しませんでした。ご参加のお気持ちに感謝いたします。"
+    },
+    "preStudyQuestions": {
+      "introTitle": "始める前に",
+      "introMessage": "あなたについて知るために、いくつかの質問にお答えください。"
+    },
+    "activityInstructions": {
+      "title": "このインタビューについて",
+      "part1": "<p>これから、あなたのご経験について短い会話をしていただきます。</p>\n<p>正しい答えも間違った答えもありません。ご自身の言葉で、好きなだけお答えください。</p>"
+    },
+    "surveyQuestionnaire": {
+      "introTitle": "アンケート",
+      "introMessage": "以下の質問にお答えください。皆さまのご意見は大変貴重です。"
+    },
+    "postStudyQuestions": {
+      "introTitle": "もうすぐ完了",
+      "introMessage": "最後に、ご体験についていくつかの質問にお答えください。"
+    },
+    "thankYou": {
+      "title": "ありがとうございます！",
+      "message": "<p>回答が記録されました。</p><p>この研究へのご協力に心より感謝いたします。</p>",
+      "incentiveMessage": "{incentive}をまもなくお送りします"
+    },
+    "closedStudy": {
+      "title": "この研究は終了しました",
+      "message": "この研究は現在、回答を受け付けていません。ご関心をお寄せいただきありがとうございます。"
+    }
   }
 }

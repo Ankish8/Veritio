@@ -6,11 +6,11 @@
     "skipTask": "Diese Aufgabe überspringen",
     "next": "Weiter",
     "back": "Zurück",
-    "finish": "Oberfläche",
-    "submit": "Einreichen",
+    "finish": "Fertig",
+    "submit": "Absenden",
     "close": "Schließen",
     "cancel": "Abbrechen",
-    "confirm": "Bestätigen Sie",
+    "confirm": "Bestätigen",
     "ok": "OK",
     "tryAgain": "Erneut versuchen",
     "loading": "Laden...",
@@ -26,7 +26,7 @@
   "agreement": {
     "subtitle": "Um an dieser Studie teilzunehmen, lesen Sie bitte die folgenden Informationen und stimmen Sie ihnen zu:",
     "checkboxLabel": "Ich habe die oben genannten Bedingungen gelesen und stimme ihnen zu",
-    "agreeButton": "Ich stimme zu, fahren Sie fort",
+    "agreeButton": "Ich stimme zu, weiter",
     "disagreeButton": "Ich stimme nicht zu"
   },
   "identifier": {
@@ -52,20 +52,21 @@
     "typeAnswer": "Geben Sie Ihre Antwort ein...",
     "pleaseSpecify": "Bitte angeben...",
     "other": "Andere",
-    "selectBetween": "Wählen Sie zwischen den Optionen {min} und {max}",
+    "selectBetween": "Wählen Sie zwischen {min} und {max} Optionen",
     "selectAtLeast": "Wählen Sie mindestens {min} Option(en)",
     "selectUpTo": "Wählen Sie bis zu {max} Option(en)",
-    "enterNumber": "Geben Sie eine Nummer ein...",
+    "enterNumber": "Geben Sie eine Zahl ein...",
     "selectDate": "Wählen Sie ein Datum",
     "enterEmail": "Geben Sie Ihre E-Mail ein...",
     "emailInvalid": "Bitte geben Sie eine gültige E-Mail Adresse ein",
     "fieldRequired": "{field} ist erforderlich",
     "completeAllFields": "Bitte füllen Sie alle Standortfelder aus",
     "aiFollowupPreparing": "Folgefrage wird vorbereitet...",
-    "aiFollowupSkip": "Diese Frage überspringen"
+    "aiFollowupSkip": "Diese Frage überspringen",
+    "keysToContinue": "Drücken Sie {keys}, um fortzufahren"
   },
   "thankYou": {
-    "title": "Ich danke Ihnen!",
+    "title": "Vielen Dank!",
     "defaultMessage": "Vielen Dank für Ihre Teilnahme an dieser Studie. Ihre Antwort wurde aufgezeichnet.",
     "redirecting": "Umleitung in {seconds} Sekunde(n)...",
     "continueNow": "Jetzt fortfahren"
@@ -78,7 +79,7 @@
     "studyTypeNotSupported": "Dieser Studientyp wird nicht unterstützt."
   },
   "submitting": {
-    "title": "Einreichen...",
+    "title": "Wird gesendet...",
     "message": "Bitte warten Sie, während wir Ihre Antwort speichern."
   },
   "password": {
@@ -90,7 +91,7 @@
   },
   "duplicate": {
     "title": "Antwort bereits abgeschickt",
-    "message": "Sie haben diese Studie bereits abgeschlossen. Mehrfachnennungen sind nicht zulässig."
+    "message": "Sie haben diese Studie bereits abgeschlossen. Eine mehrfache Teilnahme ist nicht möglich."
   },
   "recording": {
     "consentTitle": "Aufzeichnung der Zustimmung",
@@ -220,8 +221,53 @@
     "cancel": "Abbrechen"
   },
   "keyboard": {
-    "space": "Weltraum",
+    "space": "Leertaste",
     "enter": "Eingabe",
     "escape": "Esc"
+  },
+  "defaults": {
+    "welcome": {
+      "title": "Willkommen",
+      "message": "<p>Vielen Dank, dass Sie sich die Zeit nehmen, an dieser Studie teilzunehmen.</p><p>Ihr Feedback hilft uns, besser zu werden.</p>",
+      "incentiveMessage": "Schließen Sie diese Studie ab und erhalten Sie {incentive}"
+    },
+    "participantAgreement": {
+      "title": "Teilnahmevereinbarung",
+      "message": "Bitte lesen und akzeptieren Sie die folgende Vereinbarung, bevor Sie beginnen:",
+      "agreementText": "<p>Mit der Teilnahme an dieser Studie ist mir bewusst:</p><ul><li>Meine Antworten sind anonym und werden nur zu Forschungszwecken verwendet.</li><li>Ich kann die Studie jederzeit abbrechen.</li><li>Meine Daten werden sicher gespeichert und gemäß den Datenschutzbestimmungen behandelt.</li></ul>",
+      "rejectionTitle": "Vielen Dank",
+      "rejectionMessage": "Wir respektieren Ihre Entscheidung. Vielen Dank für Ihre Zeit."
+    },
+    "screening": {
+      "introTitle": "Kurze Fragen",
+      "introMessage": "Bitte beantworten Sie diese Fragen, damit wir feststellen können, ob diese Studie zu Ihnen passt.",
+      "rejectionTitle": "Vielen Dank für Ihr Interesse",
+      "rejectionMessage": "Leider erfüllen Sie die Kriterien für diese Studie nicht. Wir danken Ihnen für Ihre Bereitschaft zur Teilnahme."
+    },
+    "preStudyQuestions": {
+      "introTitle": "Bevor wir beginnen",
+      "introMessage": "Bitte beantworten Sie einige Fragen, damit wir mehr über Sie erfahren."
+    },
+    "activityInstructions": {
+      "title": "Über dieses Interview",
+      "part1": "<p>Gleich führen Sie ein kurzes Gespräch über Ihre Erfahrungen.</p>\n<p>Es gibt keine richtigen oder falschen Antworten. Antworten Sie in Ihren eigenen Worten und erzählen Sie so viel, wie Sie möchten.</p>"
+    },
+    "surveyQuestionnaire": {
+      "introTitle": "Umfrage",
+      "introMessage": "Bitte beantworten Sie die folgenden Fragen. Ihr Feedback ist uns wichtig."
+    },
+    "postStudyQuestions": {
+      "introTitle": "Fast fertig",
+      "introMessage": "Bitte beantworten Sie noch einige letzte Fragen zu Ihren Erfahrungen."
+    },
+    "thankYou": {
+      "title": "Vielen Dank!",
+      "message": "<p>Ihre Antworten wurden gespeichert.</p><p>Wir danken Ihnen herzlich für Ihre Teilnahme an dieser Studie.</p>",
+      "incentiveMessage": "Sie erhalten {incentive} in Kürze"
+    },
+    "closedStudy": {
+      "title": "Studie geschlossen",
+      "message": "Diese Studie nimmt keine Antworten mehr an. Vielen Dank für Ihr Interesse."
+    }
   }
 }

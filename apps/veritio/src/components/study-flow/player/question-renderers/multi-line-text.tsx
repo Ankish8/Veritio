@@ -49,9 +49,7 @@ export function MultiLineTextRenderer({
         className="resize-none"
       />
       {showKeyboardHints && (
-        <KeyboardHintText>
-          Press {modifierSymbol}+Enter to continue
-        </KeyboardHintText>
+        <KeyboardHintText>{t('keysToContinue', { keys: `${modifierSymbol}+Enter` })}</KeyboardHintText>
       )}
     </div>
   )

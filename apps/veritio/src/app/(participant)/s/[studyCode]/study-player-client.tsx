@@ -31,6 +31,7 @@ import {
   defaultActivityInstructionsSettings,
   OLD_CARD_SORT_DEFAULTS,
 } from "@/lib/study-flow/defaults";
+import { translateDefaults } from "@/lib/study-flow/translate-defaults";
 import type { PrototypeTestSettings } from "@veritio/study-types";
 import type { StudyFlowSettings } from "@veritio/study-types/study-flow-types";
 import type { BrandingSettings } from "@/components/builders/shared/types";
@@ -247,19 +248,14 @@ export function StudyPlayerClient({
       ? (study.settings as Record<string, unknown>)
       : {};
 
-  const flowSettings = migrateToStudyFlowSettings(
-    study.welcome_message,
-    study.thank_you_message,
-    rawSettings.studyFlow as Partial<StudyFlowSettings> | undefined,
-    study.study_type as
-      | "card_sort"
-      | "tree_test"
-      | "survey"
-      | "prototype_test"
-      | "first_click"
-      | "first_impression"
-      | "live_website_test"
-      | "ai_interview",
+  const flowSettings = translateDefaults(
+    migrateToStudyFlowSettings(
+      study.welcome_message,
+      study.thank_you_message,
+      rawSettings.studyFlow as Partial<StudyFlowSettings> | undefined,
+      study.study_type as Parameters<typeof migrateToStudyFlowSettings>[3],
+    ),
+    messages,
   );
 
   // Force instructions for activity-based study types (not survey)

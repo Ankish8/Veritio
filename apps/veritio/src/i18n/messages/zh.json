@@ -62,7 +62,8 @@
     "fieldRequired": "{field} 为必填项",
     "completeAllFields": "请填写所有位置字段",
     "aiFollowupPreparing": "正在准备追问...",
-    "aiFollowupSkip": "跳过此问题"
+    "aiFollowupSkip": "跳过此问题",
+    "keysToContinue": "按 {keys} 继续"
   },
   "thankYou": {
     "title": "谢谢您！",
@@ -223,5 +224,50 @@
     "space": "空格",
     "enter": "回车",
     "escape": "Esc"
+  },
+  "defaults": {
+    "welcome": {
+      "title": "欢迎",
+      "message": "<p>感谢您抽出时间参与本研究。</p><p>您的反馈将帮助我们改进。</p>",
+      "incentiveMessage": "完成本研究即可获得{incentive}"
+    },
+    "participantAgreement": {
+      "title": "参与协议",
+      "message": "开始之前，请阅读并接受以下协议：",
+      "agreementText": "<p>参与本研究即表示我了解：</p><ul><li>我的回答将匿名处理，仅用于研究目的。</li><li>我可以随时退出研究。</li><li>我的数据将安全存储，并按照数据保护法规处理。</li></ul>",
+      "rejectionTitle": "谢谢您",
+      "rejectionMessage": "我们尊重您的决定。感谢您抽出时间。"
+    },
+    "screening": {
+      "introTitle": "几个简单的问题",
+      "introMessage": "请回答以下问题，帮助我们确定您是否适合参与本研究。",
+      "rejectionTitle": "感谢您的关注",
+      "rejectionMessage": "很抱歉，您不符合本研究的条件。感谢您愿意参与。"
+    },
+    "preStudyQuestions": {
+      "introTitle": "开始之前",
+      "introMessage": "请回答几个问题，帮助我们了解您的背景。"
+    },
+    "activityInstructions": {
+      "title": "关于本次访谈",
+      "part1": "<p>接下来，我们会就您的经历进行一次简短的对话。</p>\n<p>答案没有对错之分。请用自己的话回答，想说多少就说多少。</p>"
+    },
+    "surveyQuestionnaire": {
+      "introTitle": "问卷调查",
+      "introMessage": "请回答以下问题。您的反馈对我们很重要。"
+    },
+    "postStudyQuestions": {
+      "introTitle": "即将完成",
+      "introMessage": "请回答关于您体验的最后几个问题。"
+    },
+    "thankYou": {
+      "title": "谢谢您！",
+      "message": "<p>您的回答已记录。</p><p>非常感谢您参与本研究。</p>",
+      "incentiveMessage": "您的{incentive}将很快发送给您"
+    },
+    "closedStudy": {
+      "title": "研究已关闭",
+      "message": "本研究已不再接受回答。感谢您的关注。"
+    }
   }
 }

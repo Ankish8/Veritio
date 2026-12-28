@@ -94,7 +94,7 @@ export function SingleLineTextRenderer({
         className={inputType === 'date' ? 'w-full' : undefined}
       />
       {showKeyboardHints && (
-        <KeyboardHintText>Press Enter to continue</KeyboardHintText>
+        <KeyboardHintText>{t('keysToContinue', { keys: 'Enter' })}</KeyboardHintText>
       )}
     </div>
   )
