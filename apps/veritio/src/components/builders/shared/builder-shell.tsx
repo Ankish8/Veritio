@@ -195,7 +195,8 @@ export function BuilderShell({
           ) : (
             <>
               <AutoSaveStatus
-                isDirty={isDirty}
+                // Before the stores are there, everything looks like a change
+                isDirty={isDirty && isStoreHydrated}
                 status={saveStatus}
                 lastSavedAt={lastSavedAt}
                 onSaveNow={isDirty && !isSaving ? handleManualSave : undefined}

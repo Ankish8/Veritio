@@ -245,7 +245,7 @@ export const RecruitClient = memo(function RecruitClient({
           {/* Auto-save status indicator - same as Setup page */}
           {!isDraft && (
             <AutoSaveStatus
-              isDirty={isDirty}
+              isDirty={isDirty && metaHydrated}
               status={saveStatus}
               lastSavedAt={lastSavedAt}
               onSaveNow={isDirty && !isSaving ? saveNow : undefined}
