@@ -151,6 +151,14 @@ export const RATE_LIMIT_CONFIG: Record<RateLimitTier, RateLimitConfig> = {
     blockDuration: 0,
   },
 
+  // Once that is used up, the AI model is only asked whether someone may need
+  // help. A short question, so this is enough for thousands of answers.
+  'interview-ai-safety': {
+    points: 5_000_000, // 5 million per day
+    duration: 24 * 60 * 60,
+    blockDuration: 0,
+  },
+
   // A researcher trying their own interview.
   'interview-test': {
     points: 50, // 50 per day

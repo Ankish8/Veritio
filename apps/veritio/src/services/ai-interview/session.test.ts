@@ -10,7 +10,7 @@ const db = vi.hoisted(() => ({
   completions: [] as unknown[],
   outcome: 'completed',
 }))
-const ai = vi.hoisted(() => ({ left: true, asked: 0, counted: [] as unknown[] }))
+const ai = vi.hoisted(() => ({ left: ['interview-ai-study', 'interview-ai-safety'], asked: [] as string[], counted: [] as unknown[] }))
 
 vi.mock('../participant/submissions/verification', () => ({
   markParticipantCompleted: async (_: unknown, participantId: string, metadata: unknown) => {
@@ -19,13 +19,13 @@ vi.mock('../participant/submissions/verification', () => ({
   },
 }))
 vi.mock('./limits', () => ({
-  mayAskModel: async () => ai.left,
-  countTokens: async (studyId: string, tokens: number) => void ai.counted.push([studyId, tokens]),
+  mayAskModel: async (budget: string) => ai.left.includes(budget),
+  countTokens: async (budget: string, studyId: string, tokens: number) => void ai.counted.push([budget, studyId, tokens]),
 }))
 vi.mock('./model', () => {
   const refuse = () => Promise.reject(new Error('no model'))
   return {
-    interviewModel: () => ({ name: 'm', usage: { inputTokens: 90, outputTokens: 10 }, complete: () => (ai.asked++, refuse()) }),
+    interviewModel: () => ({ name: 'm', usage: { inputTokens: 90, outputTokens: 10 }, complete: ([{ content }]: Array<{ content: string }>) => (ai.asked.push(content.includes('"needs_help"') ? 'safety' : 'other'), refuse()) }),
     noModel: () => ({ name: null, usage: { inputTokens: 0, outputTokens: 0 }, complete: refuse }),
   }
 })
@@ -98,20 +98,25 @@ describe('one step of an interview', () => {
   })
 
   it('counts what it used of the AI model, also when the step could not be saved', async () => {
-    Object.assign(ai, { left: true, asked: 0, counted: [] })
+    Object.assign(ai, { asked: [], counted: [] })
     const session = begin()
     db.save = 'down'
     await expect(answer(session)).rejects.toMatchObject({ code: 'not_saved' })
-    expect(ai.counted).toEqual([['s1', 100]])
+    expect(ai.counted).toEqual([['interview-ai-study', 's1', 100]])
   })
 
-  it('goes on without the AI model when the study has used up its share', async () => {
-    Object.assign(ai, { left: false, asked: 0, counted: [] })
+  it.each([
+    ['only asks the AI model about safety when the study has used up its share', ['interview-ai-safety'], ['safety']],
+    ['goes on without the AI model when that is used up too', [], []],
+  ])('%s', async (_, left, asked) => {
+    const before = ai.left
+    Object.assign(ai, { left, asked: [], counted: [] })
     const { view } = await answer(begin())
     expect(view.applied).toBe(true)
     expect(view.turns.some(({ role }) => role === 'interviewer')).toBe(true)
-    expect(ai).toMatchObject({ asked: 0, counted: [['s1', 0]] })
-    ai.left = true
+    expect(ai.asked).toEqual(asked)
+    expect(ai.counted).toEqual([['interview-ai-safety', 's1', expect.any(Number)]])
+    ai.left = before
   })
 })
 

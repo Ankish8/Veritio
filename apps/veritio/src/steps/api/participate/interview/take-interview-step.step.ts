@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { ApiHandlerContext, ApiRequest } from '../../../../lib/motia/types'
 import { errorHandlerMiddleware } from '../../../../middlewares/error-handler.middleware'
 import { getMotiaSupabaseClient } from '../../../../lib/supabase/motia-client'
+import { getClientIP } from '../../../../lib/utils/visitor-hash'
 import { InterviewError, reply } from '../../../../services/ai-interview/errors'
 import { limitSteps } from '../../../../services/ai-interview/limits'
 import { requireParticipant } from '../../../../services/ai-interview/participant'
@@ -37,6 +38,6 @@ export const handler = (req: ApiRequest, context: ApiHandlerContext) =>
     await limitSteps(session, step.revision)
 
     const { view, completed } = await takeStep(supabase, session, step, context.logger)
-    if (completed) reportCompletion(supabase, completed, shareCode, req, context)
+    if (completed) reportCompletion(supabase, completed, { shareCode, ipAddress: getClientIP(req.headers) }, context)
     return { status: 200, body: { data: view } }
   })

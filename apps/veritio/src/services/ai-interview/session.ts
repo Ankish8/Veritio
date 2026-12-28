@@ -1,12 +1,12 @@
 /** Runs written interviews: loads what was said, lets the interviewer decide, and saves the step. */
 
-import { advance, readyGuide, startInterview, type InterviewEvent, type InterviewGuide, type InterviewState, type Turn } from '@veritio/interview-engine'
+import { advance, readyGuide, startInterview, type InterviewEvent, type InterviewGuide, type InterviewState, type ModelCall, type Turn } from '@veritio/interview-engine'
 import { markParticipantCompleted, type SubmissionLogger } from '../participant/submissions/verification'
 import { InterviewError } from './errors'
 import { getFinishedGuide, getGuide } from './guide'
-import { countTokens, mayAskModel } from './limits'
+import { countTokens, mayAskModel, type AiBudget } from './limits'
 import { interviewModel, noModel, type InterviewModel } from './model'
-import { interviewRpc, interviewTable, type Supabase } from './tables'
+import { interviewRpc, interviewTable, loadAll, type Supabase } from './tables'
 import { viewOf, viewOnReturn } from './view'
 import type { InterviewView, ParticipantEvent, StepResult } from '../../lib/ai-interview/types'
 
@@ -37,7 +37,7 @@ export interface InterviewSession {
 /** The session, when this step was the one that completed the participant. */
 export type Completed = InterviewSession | null
 
-const SESSION_COLUMNS = 'id, study_id, participant_id, guide, state, revision, details'
+export const SESSION_COLUMNS = 'id, study_id, participant_id, guide, state, revision, details'
 
 /** A participant has one interview at most. Someone who tries it out can have many, so say which. */
 export async function findInterview(
@@ -120,16 +120,16 @@ async function take(
     }
   }
 
-  const model = await modelFor(session.study_id, logger)
-  const { state, turns } = await advance({ guide: session.guide, state: session.state, turns: earlier, event, now: Date.now(), complete: model.complete })
-  await countTokens(session.study_id, model.usage.inputTokens + model.usage.outputTokens)
+  const { complete, completeSafety, usage, budget } = await modelFor(session.study_id, logger)
+  const { state, turns } = await advance({ guide: session.guide, state: session.state, turns: earlier, event, now: Date.now(), complete, completeSafety })
+  await countTokens(budget, session.study_id, usage.inputTokens + usage.outputTokens)
   const { data: saved, error } = await interviewRpc(supabase, 'record_interview_step', {
     p_session_id: session.id,
     p_expected_revision: revision,
     p_state: state,
     p_turns: turns,
-    p_input_tokens: model.usage.inputTokens,
-    p_output_tokens: model.usage.outputTokens,
+    p_input_tokens: usage.inputTokens,
+    p_output_tokens: usage.outputTokens,
   })
   if (error) {
     logger?.error('Could not save an interview step', { interviewId: session.id, error: error.message })
@@ -146,17 +146,25 @@ async function take(
   return { view: { ...viewOf(next, all, seen), applied: true }, completed: await completeIfEnded(supabase, next, all, logger) }
 }
 
-async function modelFor(studyId: string, logger?: SubmissionLogger): Promise<InterviewModel> {
-  if (await mayAskModel(studyId)) return interviewModel()
+/** Once a study has used up its AI for the day, the model is only asked whether someone may need help. */
+async function modelFor(
+  studyId: string,
+  logger?: SubmissionLogger
+): Promise<Pick<InterviewModel, 'complete' | 'usage'> & { completeSafety: ModelCall; budget: AiBudget }> {
+  const { complete, usage } = interviewModel()
+  if (await mayAskModel('interview-ai-study', studyId)) return { complete, completeSafety: complete, usage, budget: 'interview-ai-study' }
+
   logger?.warn('A study has used up its AI for today, so its interviews go on without follow-ups', { studyId })
-  return noModel('The study has used up its AI for today')
+  const { complete: refuse } = noModel('The study has used up its AI for today')
+  const completeSafety = (await mayAskModel('interview-ai-safety', studyId)) ? complete : refuse
+  return { complete: refuse, completeSafety, usage, budget: 'interview-ai-safety' }
 }
 
 /**
  * Happens on the server at the last step, so closing the tab right after it
  * loses nothing. Safe to repeat: a participant completes only once.
  */
-async function completeIfEnded(supabase: Supabase, session: InterviewSession, turns: readonly Turn[], logger?: SubmissionLogger): Promise<Completed> {
+export async function completeIfEnded(supabase: Supabase, session: InterviewSession, turns: readonly Turn[], logger?: SubmissionLogger): Promise<Completed> {
   if (session.state.status !== 'ended' || !session.participant_id) return null
 
   // Someone who left without a single answer gave no response.
@@ -183,24 +191,14 @@ async function completeIfEnded(supabase: Supabase, session: InterviewSession, tu
 
 /** The same as in the browser, which keeps someone's place for this long. */
 const COME_BACK_WITHIN_MS = 7 * 24 * 60 * 60_000
-const PAGE_SIZE = 1000
 
 /** Participants who left their interview unfinished and can still come back to it. */
 export async function participantsWithOpenInterviews(supabase: Supabase): Promise<Set<string>> {
-  const participants = new Set<string>()
   const since = new Date(Date.now() - COME_BACK_WITHIN_MS).toISOString()
-  for (let from = 0; ; from += PAGE_SIZE) {
-    const { data, error } = await interviewTable(supabase, 'interview_sessions')
-      .select('participant_id')
-      .neq('status', 'ended')
-      .not('participant_id', 'is', null)
-      .gte('last_activity_at', since)
-      .order('id')
-      .range(from, from + PAGE_SIZE - 1)
-    if (error) throw new Error(`Could not load open interviews: ${error.message}`)
-    for (const { participant_id } of data ?? []) participants.add(participant_id)
-    if (!data || data.length < PAGE_SIZE) return participants
-  }
+  const open = await loadAll<{ id: string; participant_id: string }>(() =>
+    interviewTable(supabase, 'interview_sessions').select('id, participant_id').neq('status', 'ended').not('participant_id', 'is', null).gte('last_activity_at', since)
+  )
+  return new Set(open.map(({ participant_id }) => participant_id))
 }
 
 async function loadInterview(supabase: Supabase, sessionId: string): Promise<InterviewSession> {

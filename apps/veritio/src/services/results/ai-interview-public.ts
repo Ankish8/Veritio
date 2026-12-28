@@ -1,7 +1,7 @@
 /** What a public page may know about interviews: how many there were and how long they took. What people said is not even loaded. */
 
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { loadAll } from './ai-interview-overview'
+import { loadAll } from '../ai-interview/tables'
 import type { ServiceResult } from './types'
 
 export interface PublicInterviewNumbers {
@@ -12,14 +12,14 @@ export interface PublicInterviewNumbers {
 }
 
 export async function getPublicInterviewNumbers(supabase: SupabaseClient, studyId: string): Promise<ServiceResult<PublicInterviewNumbers>> {
-  const all = <T>(table: string, columns: string, only: Record<string, string> = {}) =>
-    loadAll<T>((from, to) => supabase.from(table).select(columns).match({ study_id: studyId, ...only }).order('id').range(from, to))
+  const all = <T extends { id: string }>(table: string, columns: string, only: Record<string, string> = {}) =>
+    loadAll<T>(() => supabase.from(table).select(columns).match({ study_id: studyId, ...only }))
 
   try {
     const [participants, sessions, flags] = await Promise.all([
       all<Participant>('participants', 'id, status'),
-      all<Session>('interview_sessions', 'participant_id, status, active_ms, interview_turns(count)', { 'interview_turns.role': 'participant' }),
-      all<Flag>('participant_analysis_flags', 'participant_id, is_excluded'),
+      all<Session>('interview_sessions', 'id, participant_id, status, active_ms, interview_turns(count)', { 'interview_turns.role': 'participant' }),
+      all<Flag>('participant_analysis_flags', 'id, participant_id, is_excluded'),
     ])
     return { data: publicNumbers(participants, sessions, flags), error: null }
   } catch (error) {
@@ -29,8 +29,8 @@ export async function getPublicInterviewNumbers(supabase: SupabaseClient, studyI
 
 type Participant = { id: string; status: string | null }
 /** Without a participant, someone from the team was trying it out. The turns are how often the participant said something. */
-type Session = { participant_id: string | null; status: string; active_ms: number; interview_turns: [{ count: number }] }
-type Flag = { participant_id: string; is_excluded: boolean | null }
+type Session = { id: string; participant_id: string | null; status: string; active_ms: number; interview_turns: [{ count: number }] }
+type Flag = { id: string; participant_id: string; is_excluded: boolean | null }
 
 /** The same people count as on the results page of the team, see `withOverLimit`. */
 export function publicNumbers(participants: readonly Participant[], sessions: readonly Session[], flags: readonly Flag[]): PublicInterviewNumbers {

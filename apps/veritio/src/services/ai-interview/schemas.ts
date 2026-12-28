@@ -1,11 +1,8 @@
 import { z } from 'zod'
+import { storableText } from '../../lib/ai-interview/storable-text'
 import { MAX_ANSWER_CHARS } from '../../lib/ai-interview/types'
 
-/** Pasted text can contain a zero character, and the database can't keep that. */
-const answerSchema = z
-  .string()
-  .transform((text) => text.replaceAll('\u0000', ''))
-  .pipe(z.string().trim().min(1).max(MAX_ANSWER_CHARS))
+const answerSchema = z.string().transform(storableText).pipe(z.string().trim().min(1).max(MAX_ANSWER_CHARS))
 
 export const interviewStepSchema = z.object({
   /** From the last reply. A step for an older revision is not taken. */

@@ -47,7 +47,7 @@ export const handler = (req: ApiRequest, context: ApiHandlerContext) =>
     const existing = await findInterview(supabase, studyId, { participantId })
     if (existing) {
       const { view, completed } = await resumeInterview(supabase, existing, context.logger)
-      if (completed) reportCompletion(supabase, completed, shareCode, req, context)
+      if (completed) reportCompletion(supabase, completed, { shareCode, ipAddress: getClientIP(req.headers) }, context)
       return { status: 200, body: { data: view } }
     }
 

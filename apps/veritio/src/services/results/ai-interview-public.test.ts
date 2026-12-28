@@ -36,7 +36,7 @@ function database(asked: Array<[table: string, columns: string]> = []): Supabase
       select: (columns: string) => (asked.push([table, columns]), query),
       match: () => query,
       order: () => query,
-      range: async () => (TABLES[table] ? { data: TABLES[table], error: null } : { data: null, error: { message: `no access to ${table}` } }),
+      limit: async () => (TABLES[table] ? { data: TABLES[table], error: null } : { data: null, error: { message: `no access to ${table}` } }),
     }
     return query
   }
@@ -54,8 +54,8 @@ describe('interviews on a public page', () => {
     await getPublicInterviewNumbers(database(asked), 'study')
     expect(asked).toEqual([
       ['participants', 'id, status'],
-      ['interview_sessions', 'participant_id, status, active_ms, interview_turns(count)'],
-      ['participant_analysis_flags', 'participant_id, is_excluded'],
+      ['interview_sessions', 'id, participant_id, status, active_ms, interview_turns(count)'],
+      ['participant_analysis_flags', 'id, participant_id, is_excluded'],
     ])
   })
 })

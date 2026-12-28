@@ -29,11 +29,11 @@ describe('limits of interviews', () => {
   })
 
   it('counts the tokens of a study, and stops asking the AI model once they are used up', async () => {
-    await countTokens('s1', 1234)
-    expect(consume).toHaveBeenCalledWith([{ tier: 'interview-ai-study', identifier: 'interview:ai:study:s1', points: 1234 }])
-    expect(await mayAskModel('s1')).toBe(true)
+    await countTokens('interview-ai-study', 's1', 1234)
+    expect(consume).toHaveBeenCalledWith([{ tier: 'interview-ai-study', identifier: 'interview-ai-study:s1', points: 1234 }])
+    expect(await mayAskModel('interview-ai-study', 's1')).toBe(true)
     consume.mockResolvedValue({ allowed: false })
-    expect(await mayAskModel('s1')).toBe(false)
+    expect(await mayAskModel('interview-ai-study', 's1')).toBe(false)
   })
 
   it('says so when it is too much', async () => {

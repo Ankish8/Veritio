@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { GuideDraft, Turn } from '@veritio/interview-engine'
 import { getFinishedGuide, getGuide } from '../ai-interview/guide'
-import { interviewTable, type Supabase } from '../ai-interview/tables'
+import { interviewTable, loadAll, type Supabase } from '../ai-interview/tables'
 import { interviewMetrics, toInterviewResult, withOverLimit, type InterviewMetrics, type InterviewResult, type InterviewSessionRow } from './ai-interview'
 import { createResultsService, type BaseStudyMetadata } from './base-results-service'
 import type { ServiceResult } from './types'
@@ -18,7 +18,6 @@ export interface InterviewOverviewData {
   flowResponses: any[]
 }
 
-const PAGE_SIZE = 1000
 const SESSION_COLUMNS = 'id, participant_id, status, end_reason, guide, state, active_ms, started_at, last_activity_at, ended_at'
 const TURN_COLUMNS = 'id, session_id, position, role, kind, question_id, text, at_ms'
 
@@ -54,11 +53,10 @@ export async function getInterviewOverview(supabase: SupabaseClient, studyId: st
 /** Newest first, without the ones where someone from the team was trying it out. */
 async function loadInterviews(supabase: Supabase, studyId: string): Promise<InterviewResult[]> {
   const [sessions, turns] = await Promise.all([
-    loadAll<InterviewSessionRow>((from, to) =>
-      interviewTable(supabase, 'interview_sessions').select(SESSION_COLUMNS).eq('study_id', studyId).not('participant_id', 'is', null).order('started_at', { ascending: false }).order('id').range(from, to)
-    ),
-    loadAll<TurnRow>((from, to) => interviewTable(supabase, 'interview_turns').select(TURN_COLUMNS).eq('study_id', studyId).order('id').range(from, to)),
+    loadAll<InterviewSessionRow>(() => interviewTable(supabase, 'interview_sessions').select(SESSION_COLUMNS).eq('study_id', studyId).not('participant_id', 'is', null)),
+    loadAll<TurnRow>(() => interviewTable(supabase, 'interview_turns').select(TURN_COLUMNS).eq('study_id', studyId)),
   ])
+  sessions.sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at))
 
   const bySession = new Map<string, TurnRow[]>()
   for (const turn of turns) bySession.set(turn.session_id, [...(bySession.get(turn.session_id) ?? []), turn])
@@ -70,15 +68,4 @@ async function loadInterviews(supabase: Supabase, studyId: string): Promise<Inte
         .map(({ role, kind, text, question_id, at_ms }) => ({ role, kind, text, questionId: question_id, atMs: at_ms }))
     )
   )
-}
-
-/** Fails when a page is missing: half a transcript is worse than an error. */
-export async function loadAll<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>): Promise<T[]> {
-  const rows: T[] = []
-  for (;;) {
-    const { data, error } = await page(rows.length, rows.length + PAGE_SIZE - 1)
-    if (error) throw new Error(`Could not load the interviews: ${error.message}`)
-    rows.push(...((data ?? []) as T[]))
-    if (!data || data.length < PAGE_SIZE) return rows
-  }
 }

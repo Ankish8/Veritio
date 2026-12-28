@@ -5,7 +5,7 @@ const answer = (text: string) => interviewStepSchema.safeParse({ revision: 0, ev
 
 describe('an answer', () => {
   it('loses only what the database can’t keep', () => {
-    expect(answer('  With my \u0000phone\u200D \u{1F44D} ').data?.event).toEqual({ type: 'answer', text: 'With my phone\u200D \u{1F44D}' })
+    expect(answer('  With my \u0000phone\u200D \u{1F44D} \uD83D').data?.event).toEqual({ type: 'answer', text: 'With my phone\u200D \u{1F44D}' })
   })
 
   it('needs some text, and not too much', () => {
