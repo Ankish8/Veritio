@@ -68,7 +68,7 @@ export function StudyFlowTabSkeleton() {
       </div>
 
       {/* Middle: Editor Panel */}
-      <main className="flex-1 p-6 space-y-4 min-w-0" id="flow-editor">
+      <div className="flex-1 p-6 space-y-4 min-w-0" id="flow-editor">
         <Skeleton className="h-6 w-40" />
         <Skeleton className="h-4 w-56" />
         <div className="space-y-4 mt-6">
@@ -77,7 +77,7 @@ export function StudyFlowTabSkeleton() {
           <Skeleton className="h-4 w-16 mt-6" />
           <Skeleton className="h-32 w-full" />
         </div>
-      </main>
+      </div>
 
       {/* Right: Preview Panel - hidden below 1200px, matches actual widths */}
       <aside className="hidden min-[1200px]:block min-[1200px]:w-[340px] min-[1440px]:w-[420px] 2xl:w-[480px] flex-shrink-0 border-l border-border">

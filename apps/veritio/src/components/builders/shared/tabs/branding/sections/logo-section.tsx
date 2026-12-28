@@ -78,6 +78,7 @@ export function LogoSection({ studyId, isReadOnly }: LogoSectionProps) {
         >
           <input
             type="file"
+            aria-label="Upload logo"
             accept={ALLOWED_IMAGE_TYPES.join(',')}
             onChange={handleLogoFileSelect}
             disabled={isReadOnly || logoUploading}

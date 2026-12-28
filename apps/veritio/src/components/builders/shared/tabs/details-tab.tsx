@@ -130,14 +130,14 @@ function DetailsTabComponent({ isReadOnly }: DetailsTabProps) {
     <div className="flex-1 min-h-0 overflow-y-auto p-6">
       {/* Skip link for accessibility */}
       <a
-        href="#study-title"
+        href="#details:title"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md"
       >
         Skip to main content
       </a>
 
       {/* Main Form - Full Width */}
-      <main className="space-y-6" role="main" aria-label="Study details form">
+      <section className="space-y-6" aria-label="Study details form">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="details:title" className="text-base font-semibold">
@@ -296,7 +296,7 @@ function DetailsTabComponent({ isReadOnly }: DetailsTabProps) {
             />
           )}
         </div>
-      </main>
+      </section>
     </div>
   )
 }

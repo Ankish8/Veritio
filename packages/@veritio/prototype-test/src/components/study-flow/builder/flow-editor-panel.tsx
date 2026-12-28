@@ -31,10 +31,9 @@ export function FlowEditorPanel({
   if (!activeSection) return null
 
   return (
-    <main
+    <section
       id="flow-editor"
       className="flex-1 min-w-0 overflow-hidden flex flex-col"
-      role="main"
       aria-label="Flow section editor"
     >
       {/* Section Header */}
@@ -91,7 +90,7 @@ export function FlowEditorPanel({
           )}
         </div>
       </ScrollArea>
-    </main>
+    </section>
   )
 }
 

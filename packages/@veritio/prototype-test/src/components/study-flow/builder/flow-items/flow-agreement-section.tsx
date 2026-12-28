@@ -76,7 +76,7 @@ export function FlowAgreementSection({
           isEnabled ? 'cursor-pointer' : 'cursor-default'
         )}
         aria-current={isActive && isEnabled ? 'step' : undefined}
-        aria-expanded={hasSubItems ? isExpanded && isEnabled : undefined}
+        aria-expanded={hasSubItems && isEnabled ? isExpanded : undefined}
       >
         <div className="flex items-center justify-between gap-4">
           <div className={cn('flex items-center gap-2 flex-1 min-w-0', !isEnabled && 'opacity-50')}>

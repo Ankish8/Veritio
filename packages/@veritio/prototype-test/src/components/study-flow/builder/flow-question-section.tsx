@@ -173,7 +173,7 @@ export const FlowQuestionSection = memo(function FlowQuestionSection({
           isEnabled ? 'cursor-pointer' : 'cursor-default'
         )}
         aria-current={isActive && isEnabled ? 'step' : undefined}
-        aria-expanded={isExpanded && isEnabled}
+        aria-expanded={isEnabled ? isExpanded : undefined}
       >
         <div className="flex items-center justify-between gap-4">
           <div className={cn('flex items-center gap-2 flex-1 min-w-0', !isEnabled && 'opacity-50')}>
