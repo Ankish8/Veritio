@@ -21,6 +21,7 @@ export {
   type Probing,
   type Show,
 } from './guide'
+export { standardLines } from './lines'
 export { createModelCall, modelSettingsFromEnv, type ModelSettings, type ModelUsage } from './model'
 export { estimateMinutes } from './time'
 export type {

@@ -108,3 +108,9 @@ export const LINES: Record<Language, Lines> = {
     },
   },
 }
+
+/** For the builder: what a guide's own welcome is added to, and what its own help message replaces. */
+export function standardLines(language: Language): { welcome: string; help: string } {
+  const { welcome, help } = LINES[language]
+  return { welcome, help }
+}
