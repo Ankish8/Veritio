@@ -986,6 +986,26 @@ import { rateLimitMiddleware } from '../middlewares/rate-limit'
 middleware: [rateLimitMiddleware({ maxRequests: 100, windowMs: 60000 })]
 ```
 
+### Request Size
+
+`src/lib/iii/register-step.ts` answers `413` to a request with more than 250,000 values, before any
+middleware or schema sees it. List items and object keys count as values, nested ones included, and
+every object counts as at least 10. The limits are in `src/lib/request-limits.ts`.
+
+An endpoint that needs more sets `maxBodyValues` on its trigger, as session recordings, page
+snapshots and participant imports do:
+
+```typescript
+triggers: [{ type: 'http', method: 'POST', path: '/api/...', maxBodyValues: 500_000 }]
+```
+
+Validation errors in a reply and in the log stop at the first 50. For a list from a public endpoint,
+check the size first: zod checks every item of a list even when the list is too long.
+
+```typescript
+z.array(z.unknown()).max(5_000).pipe(z.array(itemSchema))
+```
+
 ---
 
 ## Data Layer

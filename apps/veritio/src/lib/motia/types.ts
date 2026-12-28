@@ -155,6 +155,8 @@ export interface HttpTrigger {
   method: ApiRouteMethod
   /** Zod schema — documentation/typegen only, not enforced at runtime (parity with rc.26) */
   bodySchema?: unknown
+  /** Most values a request may hold. See MAX_BACKEND_BODY_VALUES for the default. */
+  maxBodyValues?: number
   responseSchema?: Record<number, unknown>
   queryParams?: readonly QueryParam[]
   middleware?: readonly ApiMiddleware<any, any, any>[]

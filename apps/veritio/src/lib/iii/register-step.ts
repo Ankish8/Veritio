@@ -21,6 +21,7 @@ import type {
   StepConfig,
   TriggerConfig,
 } from '../motia/types'
+import { isBackendBodyTooLarge } from '../request-limits'
 import { buildContext } from './context'
 import { composeMiddleware } from './middleware'
 
@@ -88,6 +89,12 @@ function registerHttpStep(client: IIIClient, stepId: string, mod: StepModule, tr
         method: req.method ?? trigger.method,
       }
       const ctx = buildContext(client, { stepId, metadata })
+      // Refused before any middleware or schema sees it: checking a huge list
+      // takes far more memory than receiving it.
+      if (isBackendBodyTooLarge(req.body, trigger.maxBodyValues)) {
+        ctx.logger.warn('Request refused: too many values', { path: motiaRequest.path })
+        return { status_code: 413, body: { error: 'Request too large' } }
+      }
       const middlewares = Array.isArray(trigger.middleware) ? trigger.middleware : []
       const handlerFn = async (): Promise<ApiResponse> => {
         return (await mod.handler(motiaRequest, ctx)) || { status: 200, body: null }
@@ -107,7 +114,8 @@ function registerHttpStep(client: IIIClient, stepId: string, mod: StepModule, tr
         const errorId = crypto.randomUUID()
         ctx.logger.error('Unhandled step error', {
           errorId,
-          error: error instanceof Error ? error.message : String(error),
+          // A ZodError's message lists every issue
+          error: (error instanceof Error ? error.message : String(error)).slice(0, 2_000),
         })
         return {
           status_code: 500,

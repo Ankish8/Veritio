@@ -25,6 +25,7 @@ export const config = {
     method: 'POST',
     path: '/api/snippet/:snippetId/snapshot',
     middleware: [rateLimitMiddleware({ tier: 'public-mutation' }), errorHandlerMiddleware],
+    maxBodyValues: 2_000_000, // Real snapshots count up to 85 per KB: 1.3 million for the 15 MB maximum
     // No bodySchema — companion may send without Content-Type in edge cases.
     // We parse and validate manually in the handler.
   }],
