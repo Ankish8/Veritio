@@ -23,6 +23,11 @@ import { consumeRateLimit } from "@/middlewares/rate-limit";
 import type { RateLimitTier } from "@/middlewares/rate-limit/types";
 import { RATE_LIMIT_CONFIG } from "@/middlewares/rate-limit/config";
 import { cache } from "@/lib/cache/memory-cache";
+import {
+  MAX_INPUT_ELEMENTS,
+  MAX_REQUEST_BODY_BYTES,
+  hasMoreElementsThan,
+} from "@/lib/request-limits";
 import { invokeRoute, type RouteCost, type RouteDefinition } from "../v1/define-route";
 import { API_ROUTES } from "../v1/registry";
 import { buildOpenApiDocument } from "../v1/openapi";
@@ -33,12 +38,10 @@ import {
   badRequest,
   payloadTooLarge,
   toApiError,
+  tooManyElements,
   unsupportedMediaType,
 } from "./errors";
 import { Router } from "./router";
-
-/** Bodies above this are refused before parsing. Bulk content writes fit well inside. */
-const MAX_BODY_BYTES = 2 * 1024 * 1024;
 
 /** How long a completed idempotent response is replayable. */
 const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
@@ -230,16 +233,15 @@ async function readBody(
   if (!def.inputs?.body) return {};
 
   const declared = Number(request.headers.get("content-length") ?? "0");
-  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
-    throw payloadTooLarge(MAX_BODY_BYTES);
+  if (Number.isFinite(declared) && declared > MAX_REQUEST_BODY_BYTES) {
+    throw payloadTooLarge(MAX_REQUEST_BODY_BYTES);
   }
 
-  const raw = await request.text();
+  const raw = await readText(request, MAX_REQUEST_BODY_BYTES);
   // An empty body is a legitimate way to send "no optional fields"; treat it as
   // `{}` rather than as malformed JSON, which would be a confusing 400 on a
   // request where every field happens to be optional.
   if (raw.trim().length === 0) return {};
-  if (raw.length > MAX_BODY_BYTES) throw payloadTooLarge(MAX_BODY_BYTES);
 
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
   if (!contentType.includes("application/json")) throw unsupportedMediaType();
@@ -249,10 +251,39 @@ async function readBody(
     if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
       throw badRequest("Request body must be a JSON object.");
     }
+    if (hasMoreElementsThan(parsed, MAX_INPUT_ELEMENTS)) {
+      throw tooManyElements(MAX_INPUT_ELEMENTS);
+    }
     return parsed;
   } catch (err) {
     if (err instanceof ApiError) throw err;
     throw badRequest("Request body is not valid JSON.");
+  }
+}
+
+/**
+ * The body as text, read no further than `maxBytes`.
+ *
+ * `Content-Length` is optional, so a request can be larger than it declares.
+ */
+async function readText(request: Request, maxBytes: number): Promise<string> {
+  if (!request.body) return "";
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  let received = 0;
+
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+
+    received += value.byteLength;
+    if (received > maxBytes) {
+      await reader.cancel();
+      throw payloadTooLarge(maxBytes);
+    }
+    text += decoder.decode(value, { stream: true });
   }
 }
 

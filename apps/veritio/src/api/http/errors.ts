@@ -194,3 +194,9 @@ export const payloadTooLarge = (limitBytes: number) =>
     "payload_too_large",
     `Request body exceeds the ${Math.round(limitBytes / 1024)} KB limit.`,
   );
+
+export const tooManyElements = (limit: number) =>
+  new ApiError(
+    "payload_too_large",
+    `Request body holds more than ${limit} list items and object keys. Split it into smaller requests.`,
+  );

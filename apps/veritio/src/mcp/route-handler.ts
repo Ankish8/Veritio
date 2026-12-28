@@ -15,6 +15,7 @@ import {
   createMcpHandler,
   originValidationResponse,
 } from "@modelcontextprotocol/server";
+import { MAX_REQUEST_BODY_BYTES } from "../lib/request-limits";
 import { getMotiaSupabaseClient } from "../lib/supabase/motia-client";
 import { buildServer } from "./server";
 import { resolveCaller, restrictToReadOnly } from "./auth";
@@ -121,16 +122,18 @@ export function createRouteHandler({ readOnly }: EndpointOptions) {
 
     // A fresh server per request: the protocol is stateless, and this is what
     // guarantees one caller's scopes can never bleed into another's listing.
-    const handler = createMcpHandler(() =>
-      buildServer({
-        caller,
-        supabase,
-        scopes: readOnly
-          ? caller.scopes.filter((s) => READONLY_SCOPES.includes(s))
-          : caller.scopes,
-        readOnly,
-        features,
-      }),
+    const handler = createMcpHandler(
+      () =>
+        buildServer({
+          caller,
+          supabase,
+          scopes: readOnly
+            ? caller.scopes.filter((s) => READONLY_SCOPES.includes(s))
+            : caller.scopes,
+          readOnly,
+          features,
+        }),
+      { maxRequestBodySize: MAX_REQUEST_BODY_BYTES },
     );
 
     return handler.fetch(request, {

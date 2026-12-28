@@ -153,7 +153,7 @@ vi.mock("@/services/comments-service", () => ({
 
 import { resolveCaller } from "@/mcp/auth";
 import { checkStudyPermission } from "@/services/permission-service";
-import { getStudy } from "@/services/study-service";
+import { getStudy, updateStudy } from "@/services/study-service";
 import { MCP_SCOPES, type McpScope } from "@/mcp/authz/scopes";
 import { handleApiRequest } from "./handler";
 
@@ -164,6 +164,7 @@ const STUDY_ID = "33333333-3333-4333-8333-333333333333";
 const mockResolve = vi.mocked(resolveCaller);
 const mockStudyPermission = vi.mocked(checkStudyPermission);
 const mockGetStudy = vi.mocked(getStudy);
+const mockUpdateStudy = vi.mocked(updateStudy);
 
 function authenticate(scopes: readonly McpScope[] = MCP_SCOPES) {
   mockResolve.mockResolvedValue({
@@ -334,6 +335,99 @@ describe("input validation", () => {
       }),
     );
     expect(response.status).toBe(415);
+  });
+});
+
+describe("request size", () => {
+  const contentPath = `/studies/${STUDY_ID}/content/cards`;
+
+  it("refuses a body with too many values before validating it", async () => {
+    authenticate();
+    const response = await handleApiRequest(
+      request(contentPath, {
+        method: "PUT",
+        body: JSON.stringify({ items: new Array(50_000).fill(0) }),
+      }),
+    );
+    expect(response.status).toBe(413);
+    const body = await json(response);
+    expect(body.code).toBe("payload_too_large");
+    // One entry per bad item here is what makes a long list expensive.
+    expect(body.errors).toBeUndefined();
+  });
+
+  it("counts values nested inside an item", async () => {
+    authenticate();
+    const response = await handleApiRequest(
+      request(contentPath, {
+        method: "PUT",
+        body: JSON.stringify({
+          items: [{ label: "A", extra: new Array(50_000).fill(0) }],
+        }),
+      }),
+    );
+    expect(response.status).toBe(413);
+  });
+
+  it("accepts the largest write the endpoint allows", async () => {
+    authenticate();
+    // 500 items of 98 values: 49,501 with the `items` key.
+    const item = Object.fromEntries(
+      Array.from({ length: 98 }, (_, i) => [`field_${i}`, i]),
+    );
+    const response = await handleApiRequest(
+      request(contentPath, {
+        method: "PUT",
+        body: JSON.stringify({ items: new Array(500).fill(item) }),
+      }),
+    );
+    // It got as far as looking up the study, which the stubbed database lacks.
+    expect((await json(response)).code).toBe("permission_denied");
+  });
+
+  it("stops reading an oversized body that does not declare its length", async () => {
+    authenticate();
+    const chunk = new TextEncoder().encode(" ".repeat(256 * 1024));
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent += chunk.byteLength;
+        // 64 MB if nobody stops it.
+        if (sent > 64 * 1024 * 1024) controller.close();
+        else controller.enqueue(chunk);
+      },
+    });
+
+    const response = await handleApiRequest(
+      request(contentPath, {
+        method: "PUT",
+        body,
+        duplex: "half",
+      } as Parameters<typeof request>[1]),
+    );
+    expect(response.status).toBe(413);
+    expect(sent).toBeLessThan(4 * 1024 * 1024);
+  });
+
+  it("reads text that is split in the middle of a character", async () => {
+    authenticate();
+    const bytes = new TextEncoder().encode(JSON.stringify({ title: "Café 日本" }));
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const byte of bytes) controller.enqueue(new Uint8Array([byte]));
+        controller.close();
+      },
+    });
+    mockUpdateStudy.mockResolvedValue({ data: null, error: null } as never);
+
+    await handleApiRequest(
+      request(`/studies/${STUDY_ID}`, {
+        method: "PATCH",
+        body,
+        duplex: "half",
+      } as Parameters<typeof request>[1]),
+    );
+    expect(JSON.stringify(mockUpdateStudy.mock.calls)).toContain("Café 日本");
   });
 });
 

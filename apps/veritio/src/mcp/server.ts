@@ -13,6 +13,7 @@ import { listTools, type ListOptions } from './registry'
 import { invokeTool, payloadIsError, type CallerIdentity } from './authz/define-tool'
 import { registerResources } from './resources'
 import { registerPrompts } from './prompts'
+import { MAX_INPUT_ELEMENTS } from '../lib/request-limits'
 
 /**
  * Server instructions.
@@ -50,7 +51,7 @@ export interface BuildOptions extends ListOptions {
 export function buildServer(opts: BuildOptions): McpServer {
   const server = new McpServer(
     { name: 'veritio', version: '0.1.0' },
-    { instructions: SERVER_INSTRUCTIONS },
+    { instructions: SERVER_INSTRUCTIONS, maxToolInputElements: MAX_INPUT_ELEMENTS },
   )
 
   // Reference material an agent should be able to read without spending a tool

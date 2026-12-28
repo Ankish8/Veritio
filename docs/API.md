@@ -193,6 +193,11 @@ office's shared address. Every response carries `RateLimit-Limit`, `RateLimit-Re
 | write | 120/min | Mutations |
 | heavy | 20/min | Results, exports, insight reports, duplication |
 
+**Request size** — a body can be up to 2 MB and hold up to 50,000 list items and object keys, nested
+ones included. Above either, the answer is `413 payload_too_large`. One write takes up to 500 content
+items, or 200 questions for a flow section, a live website task or a first-impression design. The
+limits are in `src/lib/request-limits.ts` and apply to the MCP server too.
+
 **Idempotency** — send an `Idempotency-Key` header on any creating `POST`. A retry with the same key
 replays the original response instead of creating a second resource; keys are remembered for 24
 hours and scoped to your account. Reusing a key with a different body is a `409

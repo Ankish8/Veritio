@@ -203,6 +203,13 @@ truncate tool results (Claude Code at 25k tokens).
 `?features=results,content` on the endpoint URL trims the advertised surface for callers who
 only need one area.
 
+### Request size
+
+The limits are the REST API's, from `src/lib/request-limits.ts`: 2 MB for the request, and 50,000
+list items and object keys for one tool call's arguments. A larger request gets a `413`, and a call
+with too many values gets an `isError` result. The SDK's own limit on arguments is off by default,
+so keep `maxToolInputElements` set where the server is built.
+
 ---
 
 ## Resources and prompts
