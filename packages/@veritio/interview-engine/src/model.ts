@@ -59,7 +59,7 @@ interface ChatReply {
 }
 
 function post({ baseUrl, apiKey, model }: ModelSettings, messages: ModelMessage[], signal: AbortSignal): Promise<Response> {
-  return fetch(`${baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+  return fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
