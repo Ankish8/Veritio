@@ -40,7 +40,8 @@ export function QuestionAnswers({ id, name, question, interviews, people, query,
 
   return (
     <section ref={section} id={id} aria-labelledby={`${id}-title`} className="scroll-mt-36 border-b border-border py-8 first:pt-0 last:border-b-0">
-      <div className="space-y-1">
+      {/* The browser holds the place of what it sees first. New answers come in below the heading, so that has to be an answer. */}
+      <div className="space-y-1 [overflow-anchor:none]">
         <h3 id={`${id}-title`} tabIndex={-1} className="space-y-1">
           <span className="block text-sm font-semibold">{name}</span>
           <span className="block text-lg font-medium wrap-anywhere" lang={langOf(question.ask)}>{question.ask}</span>

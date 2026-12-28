@@ -109,6 +109,7 @@ export function InterviewAnalysisTab({
 
   return (
     <Tabs value={active} onValueChange={changeTab} className="gap-4">
+      <h2 className="sr-only">Analysis</h2>
       <p className="text-sm text-muted-foreground">
         Analyzing <span className="font-medium text-foreground">{counted(guide.questions.length, 'question')}</span> from{' '}
         <span className="font-medium text-foreground">{counted(finished.length, 'completed interview')}</span>

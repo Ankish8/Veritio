@@ -47,7 +47,7 @@ export interface ParticipantRow {
 const COLUMNS = {
   columnWidths: ['5%', '37%', '22%', '18%', '18%'],
   columnMinWidths: [48, 100, 190, 112, 112],
-  columnVisibleFrom: [0, 0, 340, 700, 520],
+  columnVisibleFrom: [0, 0, 392, 700, 520],
 }
 
 export function InterviewParticipantsList({ studyId, guide, participants, interviews, people, flowQuestions, flowResponses, displaySettings, statusFilter, onGoTo }: InterviewParticipantsListProps) {
@@ -74,10 +74,13 @@ export function InterviewParticipantsList({ studyId, guide, participants, interv
       return !isExcluded && (statusFilter === 'included' || participant.status === statusFilter)
     })
 
+  // The row of now, because someone may still be talking while their panel is open
+  const openRow = rows.find(({ participant_id }) => participant_id === panelState?.row.participant_id)
   const isOpenExcluded = panelState ? excludedIds.has(panelState.row.participant_id) : false
   useEffect(() => {
     if (!panelState) return
-    const { row, handlers } = panelState
+    const { handlers } = panelState
+    const row = openRow ?? panelState.row
     setPanelContent(
       <ParticipantPanel
         row={{ ...row, isExcluded: isOpenExcluded }}
@@ -101,7 +104,7 @@ export function InterviewParticipantsList({ studyId, guide, participants, interv
       />
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the callbacks are new on every render
-  }, [panelState, isOpenExcluded, guide, flowQuestions, flowResponses, displaySettings, setPanelContent])
+  }, [panelState, openRow, isOpenExcluded, guide, flowQuestions, flowResponses, displaySettings, setPanelContent])
 
   return (
     <ParticipantsListBase

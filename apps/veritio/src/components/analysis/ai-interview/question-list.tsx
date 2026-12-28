@@ -18,8 +18,9 @@ export function QuestionList({ questions, sectionId, onGoTo }: QuestionListProps
 
   return (
     <>
-      <nav aria-label="Questions" className="hidden @5xl:block">
-        <ol ref={list} role="list" className="sticky top-36 -ml-3 max-h-[calc(100dvh-13rem)] space-y-0.5 overflow-y-auto">
+      {/* Stretched to the height of the answers, it would keep the browser from holding the place when new ones come in */}
+      <nav aria-label="Questions" className="hidden @5xl:sticky @5xl:top-36 @5xl:block @5xl:self-start">
+        <ol ref={list} role="list" className="-ml-3 max-h-[calc(100dvh-13rem)] space-y-0.5 overflow-y-auto">
           {questions.map(({ id, name, ask, answers }) => (
             <li key={id}>
               <button

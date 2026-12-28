@@ -8,7 +8,7 @@ export function CoveredPoints({ question: { covers, covered, outcome } }: { ques
   return (
     <details className="group text-xs text-muted-foreground open:w-full">
       <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded px-1 py-0.5 hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground [&::-webkit-details-marker]:hidden">
-        {covered.length} of {covers.length} points covered
+        {covered.length} of {covers.length} {covers.length === 1 ? 'point' : 'points'} covered
         <ChevronDown aria-hidden="true" className="size-3 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
       </summary>
       <ul role="list" className="mt-2 space-y-1 px-1">

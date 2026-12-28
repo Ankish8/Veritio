@@ -40,7 +40,8 @@ export function InterviewsView({ interviews, guide, people, query, onClearQuery,
   // Without a choice it is the newest one, and stays that one when newer interviews come in.
   const interview = interviews.find(({ id }) => id === openId) ?? found.find(({ id }) => id === shownId) ?? found[0]
   if (interview && interview.id !== shownId) setShownId(interview.id)
-  const isChosen = interview?.id === openId
+  // Where there is only room for one of the two, a search without a hit in the open interview shows the list
+  const isChosen = interview?.id === openId && found.includes(interview)
   const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -63,7 +64,11 @@ export function InterviewsView({ interviews, guide, people, query, onClearQuery,
 
   function backToList() {
     onOpen(null)
-    requestAnimationFrame(() => document.getElementById(listItemId(interview.id))?.focus())
+    requestAnimationFrame(() => {
+      const item = document.getElementById(listItemId(interview.id))
+      item?.scrollIntoView({ block: 'center' })
+      item?.focus({ preventScroll: true })
+    })
   }
 
   return (
