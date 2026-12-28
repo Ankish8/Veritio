@@ -172,11 +172,14 @@ export function StudyPlayerClient({
     initialPasswordRequired?.branding ||
     initialBranding) as BrandingSettings | null | undefined;
 
+  // It closed while they were on the first pages. An interview says so itself.
+  const hasClosed = startError === 403 && study?.study_type !== "ai_interview";
+
   // Error state - check BEFORE loading to ensure errors are shown immediately
-  if (error && !isPasswordError) {
+  if ((error && !isPasswordError) || hasClosed) {
     return (
       <ParticipantAppearance branding={availableBranding}>
-        <StudyErrorState message={error} />
+        <StudyErrorState message={error ?? undefined} />
       </ParticipantAppearance>
     );
   }

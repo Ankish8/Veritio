@@ -52,11 +52,22 @@ describe('loadPlayer', () => {
     await expect(player).resolves.toBe('player')
   })
 
-  it('gives up when the file stays away although they are online', async () => {
+  it('gives up within ten seconds when the file stays away although they are online', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
     const failed = expect(loadPlayer(load)).rejects.toThrow('Failed to load chunk')
-    await vi.advanceTimersByTimeAsync(60_000)
+    await vi.advanceTimersByTimeAsync(10_000)
     await failed
-    expect(load).toHaveBeenCalledTimes(10)
+    expect(load).toHaveBeenCalledTimes(4)
+  })
+
+  it('counts only the tries with a connection', async () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    const player = loadPlayer(load)
+    await vi.advanceTimersByTimeAsync(600_000)
+    onLine.mockReturnValue(true)
+    await vi.advanceTimersByTimeAsync(4_000)
+    load.mockResolvedValue('player')
+    await vi.advanceTimersByTimeAsync(4_000)
+    await expect(player).resolves.toBe('player')
   })
 })

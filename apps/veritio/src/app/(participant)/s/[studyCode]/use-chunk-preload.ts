@@ -48,11 +48,12 @@ export const playerChunkLoaders = {
 
 /** Waits for the connection. React remembers a failed import, so trying again on the error page never helps. */
 export function loadPlayer<T>(load: () => Promise<T>): Promise<T> {
+  // With a connection the file may be gone after a new release, and only a fresh page helps.
+  let failedOnline = 0
   return withRetry(load, {
     maxAttempts: Infinity,
     maxDelayMs: 3_000,
-    // After a new release the file may be gone.
-    shouldRetry: (_, attempt) => !navigator.onLine || attempt < 10,
+    shouldRetry: () => !navigator.onLine || ++failedOnline < 4,
   })
 }
 

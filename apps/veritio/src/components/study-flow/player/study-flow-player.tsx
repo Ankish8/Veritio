@@ -23,7 +23,10 @@ import type {
 } from "@veritio/study-types/study-flow-types";
 import type { BrandingSettings } from "@/components/builders/shared/types";
 import type { SurveyRule } from "@/lib/supabase/survey-rules-types";
-import type { SavedProgress } from "@/hooks/use-progress-restoration";
+import {
+  clearSavedProgress,
+  type SavedProgress,
+} from "@/hooks/use-progress-restoration";
 import type { InterviewSummary } from "@/lib/ai-interview/types";
 import { Button } from "@/components/ui/button";
 import { WelcomeStep } from "./steps/welcome-step";
@@ -39,6 +42,7 @@ import { ClosedStep } from "./steps/closed-step";
 import { EarlySurveyEndStep } from "./steps/early-survey-end-step";
 import { SaveProgressDialog } from "./save-progress-dialog";
 import type { PreviewFromTarget } from "@/lib/study-flow/preview-from";
+import { safeStorage } from "@/lib/utils/safe-storage";
 
 // LocalStorage key for saving progress
 const PROGRESS_KEY_PREFIX = "survey_progress_";
@@ -319,7 +323,7 @@ export function StudyFlowPlayer({
     };
 
     // Save to localStorage
-    localStorage.setItem(
+    safeStorage.setItem(
       `${PROGRESS_KEY_PREFIX}${studyCode}_${participantId}`,
       JSON.stringify(progressData),
     );
@@ -337,10 +341,11 @@ export function StudyFlowPlayer({
 
   // Submit responses when leaving question steps. False means it may still work later.
   const submitResponses = async (): Promise<boolean> => {
-    const responses = getResponsesForSubmission();
-    if (responses.length === 0 || isPreviewMode) return true;
-
+    if (isPreviewMode) return true;
     if (!sessionToken) return false;
+
+    const responses = getResponsesForSubmission();
+    if (responses.length === 0) return true;
 
     const body = JSON.stringify({ responses });
     try {
@@ -381,12 +386,18 @@ export function StudyFlowPlayer({
   // Handle flow completion. False when the answers could not be saved.
   const handleFlowComplete = async (): Promise<boolean> => {
     if (studyType === "survey") {
-      const completed = await onFlowComplete();
-      return completed !== false || submitWithRetries();
+      if ((await onFlowComplete()) === false) {
+        if (!(await submitWithRetries())) return false;
+        // The server may only have been away for a moment. A refusal stays one.
+        await onFlowComplete();
+      }
+    } else {
+      if (!(await submitWithRetries())) return false;
+      await onFlowComplete();
     }
 
-    if (!(await submitWithRetries())) return false;
-    await onFlowComplete();
+    // Also after a refusal, so the next person on this device starts fresh.
+    if (studyCode && !isPreviewMode) clearSavedProgress(studyCode);
     return true;
   };
 
@@ -433,7 +444,8 @@ export function StudyFlowPlayer({
       case "post_study":
         return <QuestionsStep key="post_study" section="post_study" />;
       case "thank_you":
-        return <ThankYouStep key="thank_you" onComplete={handleFlowComplete} />;
+        // The session can arrive late, after a bad connection at the start. Then it saves again.
+        return <ThankYouStep key={`thank_you ${sessionToken}`} onComplete={handleFlowComplete} />;
       case "rejected":
         return <RejectionStep key="rejected" />;
       case "closed":

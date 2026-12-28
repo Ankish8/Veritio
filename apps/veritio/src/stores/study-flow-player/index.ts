@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type { StudyFlowResponseInsert } from "@veritio/study-types/study-flow-types";
 
 // Import types and initial state
@@ -48,6 +48,7 @@ import {
   includeForcedPreviewQuestion,
   resolvePreviewSection,
 } from "@/lib/study-flow/preview-from";
+import { safeStorage } from "@/lib/utils/safe-storage";
 
 /** Navigate to a step, resetting question index and timer */
 function navigateToStep(
@@ -607,6 +608,7 @@ export const useStudyFlowPlayerStore = create<StudyFlowPlayerState>()(
     }),
     {
       name: "study-flow-player",
+      storage: createJSONStorage(() => safeStorage),
       partialize: (state) => ({
         studyId: state.studyId,
         participantId: state.participantId,
