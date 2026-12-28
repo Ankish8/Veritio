@@ -9,7 +9,7 @@ import { useValidationHighlightStore } from "@/stores/validation-highlight-store
 import { useStudyValidation } from "@/components/validation";
 import type { ValidationResult, ValidationIssue } from "@/lib/validation";
 import type { Study } from "@veritio/study-types";
-import type { BuilderTabId, ClosingRule } from "@/components/builders/shared";
+import type { BuilderTabId } from "@/components/builders/shared";
 import {
   serializePreviewFrom,
   type PreviewFromTarget,
@@ -21,7 +21,7 @@ interface UseBuilderValidationProps {
   study: Study | null;
   projectId: string;
   performContentSave: () => Promise<SaveResult>;
-  launchStudy: () => Promise<{ closing_rule: unknown } | undefined>;
+  launchStudy: () => Promise<void>;
   setActiveTab: (tab: BuilderTabId) => void;
 }
 
@@ -175,19 +175,11 @@ export function useBuilderValidation({
   const handleConfirmLaunch = useCallback(async () => {
     setIsLaunching(true);
     try {
-      const launched = await launchStudy();
+      await launchStudy();
 
-      // Update Zustand meta store so the navigation header immediately
-      // reflects the launched state (Recruit/Results links become enabled)
-      useStudyMetaStore.setState((state) => ({
-        meta: {
-          ...state.meta,
-          status: "active" as const,
-          launchedAt: new Date().toISOString(),
-          // The server decides when an interview closes, and Settings show it
-          closingRule: (launched?.closing_rule as ClosingRule | null | undefined) ?? state.meta.closingRule,
-        },
-      }));
+      // The navigation header enables Recruit and Results at once. The rest
+      // of what the launch changed comes with the next page.
+      useStudyMetaStore.getState().syncStatus(studyId, "active");
 
       toast.success("Study launched successfully", {
         description:

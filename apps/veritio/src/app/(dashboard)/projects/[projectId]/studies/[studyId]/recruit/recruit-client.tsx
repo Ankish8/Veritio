@@ -36,6 +36,7 @@ import type { LoadFromStudyInput } from '@/stores/study-meta-store'
 import { useAuthFetch } from '@/hooks'
 import { useAutoSave } from '@/hooks/use-auto-save'
 import { useUnsavedChangesWarning } from '@/hooks/use-unsaved-changes-warning'
+import { changedSettings } from '@/lib/study-builder/changed-settings'
 import { withRetry } from '@/lib/utils/retry'
 
 import { defaultInvitation } from './default-invitation'
@@ -130,10 +131,7 @@ export const RecruitClient = memo(function RecruitClient({
       const response = await withRetry(() => authFetch(`/api/studies/${studyId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          url_slug: freshMeta.urlSlug,
-          sharing_settings: freshMeta.sharingSettings,
-        }),
+        body: JSON.stringify(changedSettings(freshMeta, storeState._snapshot?.meta)),
       }))
 
       if (!response.ok) {
