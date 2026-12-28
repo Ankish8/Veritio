@@ -24,8 +24,10 @@ import type {
 export interface StudyCompletionSyncInput {
   /** Study that was completed */
   studyId: string
-  /** Owner of the study (for panel lookup) */
+  /** Owner of the study */
   studyOwnerId: string
+  /** Organization of the study, whose members share one panel */
+  organizationId: string
   /** Email of the participant who completed */
   participantEmail: string
   /** ID of the participant response record (participants table) */
@@ -93,6 +95,7 @@ export class StudyCompletionSyncService {
     const {
       studyId,
       studyOwnerId,
+      organizationId,
       participantEmail,
       participantResponseId,
       demographicData,
@@ -103,6 +106,7 @@ export class StudyCompletionSyncService {
       // 1. Find or create panel participant
       const { participant, created: participantCreated } = await this.findOrCreatePanelParticipant(
         studyOwnerId,
+        organizationId,
         participantEmail,
         demographicData
       )
@@ -160,6 +164,7 @@ export class StudyCompletionSyncService {
    */
   private async findOrCreatePanelParticipant(
     userId: string,
+    organizationId: string,
     email: string,
     demographicData?: ParticipantDemographicData | null
   ): Promise<{ participant: PanelParticipant | null; created: boolean }> {
@@ -167,7 +172,7 @@ export class StudyCompletionSyncService {
     const { data: existing } = await this.supabase
       .from('panel_participants')
       .select('*')
-      .eq('user_id', userId)
+      .eq('organization_id', organizationId)
       .eq('email', email.toLowerCase())
       .single()
 
@@ -182,6 +187,7 @@ export class StudyCompletionSyncService {
       .from('panel_participants')
       .insert({
         user_id: userId,
+        organization_id: organizationId,
         email: email.toLowerCase(),
         first_name: demographicData?.firstName || null,
         last_name: demographicData?.lastName || null,
@@ -190,7 +196,7 @@ export class StudyCompletionSyncService {
         source_details: { synced_from: 'study_completion' },
         demographics: initialDemographics,
         custom_attributes: {},
-        consent_given_at: new Date().toISOString(),
+        // consent_given_at stays empty: they agreed to the study, nobody asked them about the panel.
       })
       .select()
       .single()

@@ -61,7 +61,7 @@ export const handler = async (
 
     const { data: study, error: studyError } = await supabase
       .from('studies')
-      .select('user_id, sharing_settings')
+      .select('user_id, organization_id, sharing_settings')
       .eq('id', data.studyId)
       .single()
 
@@ -87,6 +87,7 @@ export const handler = async (
     const result = await syncService.syncStudyToPanel({
       studyId: data.studyId,
       studyOwnerId: study.user_id,
+      organizationId: study.organization_id,
       participantEmail: email,
       participantResponseId: data.participantId,
       demographicData: (demographicData as ParticipantDemographicData) || null,
@@ -94,12 +95,12 @@ export const handler = async (
     })
 
     if (!result.success) {
-      logger.error('Sync failed', { email, error: result.error })
+      logger.error('Sync failed', { participantId: data.participantId, error: result.error })
       return
     }
 
     logger.info('Successfully synced to panel', {
-      email,
+      participantId: data.participantId,
       participantCreated: result.participantCreated,
       participationCreated: result.participationCreated,
       demographicsUpdated: result.demographicsUpdated,
