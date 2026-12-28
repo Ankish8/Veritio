@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
 import { ButtonBounce } from '../css-animations'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { KeyboardShortcutHint, EscapeHint } from '@/components/ui/keyboard-shortcut-hint'
@@ -20,6 +21,7 @@ interface ScreeningStepProps {
 }
 
 export function ScreeningStep({ onComplete }: ScreeningStepProps) {
+  const t = useTranslations()
   // State subscriptions
   const flowSettings = useFlowSettings()
   const currentQuestionIndex = useCurrentQuestionIndex()
@@ -249,7 +251,7 @@ export function ScreeningStep({ onComplete }: ScreeningStepProps) {
             className="w-full sm:w-auto"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back
+            {t('common.back')}
             <EscapeHint variant="light" />
           </Button>
           {/* Typeform-style button animation */}
@@ -258,7 +260,7 @@ export function ScreeningStep({ onComplete }: ScreeningStepProps) {
               onClick={handleNext}
               disabled={!canProceed}
             >
-              {isLastQuestion ? 'Continue' : 'Next'}
+              {isLastQuestion ? t('common.continue') : t('common.next')}
               <ArrowRight className="ml-2 h-4 w-4" />
               <KeyboardShortcutHint shortcut="enter" variant="dark" />
             </BrandedButton>
@@ -269,7 +271,7 @@ export function ScreeningStep({ onComplete }: ScreeningStepProps) {
       {/* Subtle Progress Bar - only show when there are enough questions */}
       {visibleQuestions.length >= 3 && (
         <div className="mb-6">
-          <Progress value={progress} branded className="h-1" />
+          <Progress value={progress} aria-label={t('common.progress')} branded className="h-1" />
         </div>
       )}
 

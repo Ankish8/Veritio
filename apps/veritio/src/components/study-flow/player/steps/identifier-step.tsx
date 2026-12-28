@@ -6,6 +6,7 @@ import { useFlowSettings, usePlayerActions, useStudyId } from '@/stores/study-fl
 import { StepLayout, BrandedButton } from '../step-layout'
 import { defaultParticipantIdentifierSettings } from '@/lib/study-flow/defaults'
 import { ArrowRight, Sparkles } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { KeyboardShortcutHint } from '@/components/ui/keyboard-shortcut-hint'
 import { useGlobalKeyboardShortcuts } from '../use-global-keyboard-shortcuts'
 import { DemographicFieldRenderer } from './demographic-field-renderer'
@@ -36,6 +37,7 @@ export function IdentifierStep() {
 }
 
 function DemographicProfileForm() {
+  const t = useTranslations()
   const flowSettings = useFlowSettings()
   const studyId = useStudyId()
   const { setParticipantDemographicData, nextStep, previousStep } = usePlayerActions()
@@ -341,7 +343,7 @@ function DemographicProfileForm() {
         <div className="flex sm:justify-end">
           <ButtonBounce isActive={isTransitioning}>
             <BrandedButton onClick={handleNext}>
-              {isLastSection ? 'Continue' : 'Next'}
+              {isLastSection ? t('common.continue') : t('common.next')}
               <ArrowRight className="ml-2 h-4 w-4" />
               <KeyboardShortcutHint shortcut="enter" variant="dark" />
             </BrandedButton>

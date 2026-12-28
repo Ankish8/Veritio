@@ -50,6 +50,7 @@ export function NPSRenderer({
               key={point}
               type="button"
               onClick={() => handleSelect(point)}
+              aria-pressed={isSelected}
               className={cn(
                 'flex-1 min-w-0 py-3 rounded-lg border text-sm sm:text-base font-medium transition-colors',
                 isSelected

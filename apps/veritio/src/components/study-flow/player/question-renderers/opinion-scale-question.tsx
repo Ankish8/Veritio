@@ -73,6 +73,8 @@ export function OpinionScaleQuestion({
               key={scaleValue}
               type="button"
               onClick={() => handleSelect(scaleValue)}
+              aria-label={String(scaleValue)}
+              aria-pressed={isSelected}
               onMouseEnter={scaleType === 'stars' ? () => setHoveredStar(scaleValue) : undefined}
               className={cn(
                 'flex flex-col items-center justify-center rounded-xl transition-all',

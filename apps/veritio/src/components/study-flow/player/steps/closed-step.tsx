@@ -2,6 +2,7 @@
 
 import { useEffect, useCallback, useMemo } from 'react'
 import { Lock } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { normalizeParticipantRedirect } from '@veritio/core/participant-redirect'
 import { KeyboardShortcutHint } from '@/components/ui/keyboard-shortcut-hint'
 import { useFlowSettings } from '@/stores/study-flow-player'
@@ -9,6 +10,7 @@ import { useGlobalKeyboardShortcuts } from '../use-global-keyboard-shortcuts'
 import { StepLayout, BrandedButton } from '../step-layout'
 
 export function ClosedStep() {
+  const t = useTranslations()
   const flowSettings = useFlowSettings()
   const { title, message, redirectImmediately } = flowSettings.closedStudy
   // Null for unusable values, which also hides the dead Continue button.
@@ -42,7 +44,7 @@ export function ClosedStep() {
         redirectUrl ? (
           <div className="flex justify-center">
             <BrandedButton onClick={handleRedirect}>
-              Continue
+              {t('common.continue')}
               <KeyboardShortcutHint shortcut="enter" variant="dark" />
             </BrandedButton>
           </div>
