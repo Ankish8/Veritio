@@ -172,12 +172,8 @@ export async function RecruitContent({
   // This server component passes through study metadata
   // Analytics data is fetched by the client component via hooks
 
-  // Determine study code (prefer url_slug over share_code)
-  const studyCode = study.url_slug || study.share_code || ''
-
-  // Construct participant URL on server to avoid hydration mismatch
+  // Read on the server to avoid a hydration mismatch
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:4001'
-  const participantUrl = studyCode ? `${baseUrl}/s/${studyCode}` : ''
 
   // Compute time estimate and get flow settings (single DB query for settings)
   const { timeEstimate, flowSettings } = await getTimeEstimateAndFlowSettings(studyId, study.study_type || 'card_sort')
@@ -195,8 +191,6 @@ export async function RecruitContent({
       projectId={projectId}
       study={study}
       project={project}
-      studyCode={studyCode}
-      participantUrl={participantUrl}
       baseUrl={baseUrl}
       timeEstimate={timeEstimate}
       hasEmailEnabled={hasEmailEnabled}

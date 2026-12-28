@@ -39,6 +39,7 @@ import { useUnsavedChangesWarning } from '@/hooks/use-unsaved-changes-warning'
 import { withRetry } from '@/lib/utils/retry'
 
 import { defaultInvitation } from './default-invitation'
+import { savedCode } from './saved-code'
 
 // Panel hooks
 import { useRecruitPanels } from './hooks/use-recruit-panels'
@@ -55,8 +56,6 @@ interface RecruitClientProps {
   projectId: string
   study: Study
   project: Pick<Project, 'id' | 'name'>
-  studyCode: string
-  participantUrl: string
   baseUrl: string
   timeEstimate?: string
   hasEmailEnabled?: boolean
@@ -69,8 +68,6 @@ export const RecruitClient = memo(function RecruitClient({
   projectId,
   study,
   project,
-  studyCode,
-  participantUrl,
   baseUrl,
   timeEstimate,
   hasEmailEnabled,
@@ -94,6 +91,9 @@ export const RecruitClient = memo(function RecruitClient({
   } = useStudyMetaStore()
 
   const isDraft = study.status === 'draft'
+
+  const studyCode = useStudyMetaStore((state) => savedCode(state, study))
+  const participantUrl = `${baseUrl}/s/${studyCode}`
 
   // Seed the store from the server row, the way the builder does. The meta
   // store is a single global slot persisted to localStorage, so without this
@@ -160,6 +160,12 @@ export const RecruitClient = memo(function RecruitClient({
     delay: 500,
     enabled: !isDraft,
   })
+
+  // A failed save has its own message, and the last saved address still works
+  const saveAddress = useCallback(async () => {
+    await saveNow().catch(() => {})
+    return savedCode(useStudyMetaStore.getState(), study)
+  }, [saveNow, study])
 
   // Show browser warning when leaving with unsaved changes
   useUnsavedChangesWarning(isDirty)
@@ -284,10 +290,11 @@ export const RecruitClient = memo(function RecruitClient({
             {/* Left Column - Link & Widget */}
             <div className="space-y-6">
               <ParticipantLinkCard
-                participantUrl={participantUrl}
                 studyCode={studyCode}
+                shareCode={study.share_code ?? ''}
                 urlSlug={study.url_slug}
                 onUrlSlugChange={setUrlSlug}
+                onSave={saveAddress}
                 isDraft={isDraft}
               />
 
