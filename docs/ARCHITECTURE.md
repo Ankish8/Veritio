@@ -337,6 +337,7 @@ The project uses Turborepo for monorepo management. Packages are located in `pac
 | **@veritio/yjs** | Real-time collaboration | Yjs components, hooks, lib utilities |
 | **@veritio/prototype-test** | Prototype testing (largest package) | Builder, player, analysis, algorithms, stores, 25+ hooks, i18n, services, shared components, Figma integration, branding provider |
 | **@veritio/analysis-shared** | Analysis components & algorithms | Click maps, heatmaps, tagging, participant panels, floating action bar, visualization base, findability/lostness algorithms |
+| **@veritio/interview-engine** | AI interviewer (not used by the app yet) | Guide schema, `startInterview`, `advance`, model client |
 
 ### Package Usage
 

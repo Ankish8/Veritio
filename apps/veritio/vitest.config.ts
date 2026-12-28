@@ -54,6 +54,7 @@ export default defineConfig({
       // standing up a second vitest project.
       '../../packages/@veritio/prototype-test/src/**/*.test.ts',
       '../../packages/@veritio/prototype-test/src/**/*.test.tsx',
+      '../../packages/@veritio/interview-engine/src/**/*.test.ts',
     ],
     exclude: ['node_modules', 'dist', '.next'],
     ...(storybookProject ? { projects: [storybookProject] } : {})

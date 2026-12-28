@@ -1,0 +1,63 @@
+# @veritio/interview-engine
+
+The AI interviewer. Plain TypeScript without UI, database or framework, so text
+and voice interviews share the same behaviour.
+
+Code decides what happens next. The AI model only judges one answer and suggests
+one line, and `check-line.ts` checks that line before anyone hears it.
+
+```ts
+import { advance, createModelCall, startInterview } from '@veritio/interview-engine'
+
+let { state, turns } = startInterview(guide, 'text', Date.now())
+
+// Once per answer, skipped question, silence or return:
+const step = await advance({ guide, state, turns, event, now: Date.now(), complete })
+state = step.state
+turns = [...turns, ...step.turns]
+```
+
+`state` is plain JSON. Store it with the turns and with a copy of the guide, so
+later edits don't change an interview that has started. Refuse a step when
+`state.revision` is no longer the stored one.
+
+## When someone may need help
+
+- **Clear words** about suicide or violence at home end the interview at once
+  with the help message, without asking the model (`signals.ts`).
+- **Every other answer** also goes to the model with one separate question:
+  might this person need help? If so, the interviewer says where to find help
+  and asks if they want to go on. While it waits for that, `state.checkingIn` is
+  true, so an app can show two buttons: go on (send `skip`) and stop (send `end`).
+
+Only a clear wish to go on continues the interview, with the next question. If
+the reply is unclear, the interviewer asks once more and then ends with the help
+message. It also ends that way, without asking, when they already want to leave
+or the time is nearly up. The painful answer is marked `sensitive`, and the model
+never sees it again.
+
+## When the model fails
+
+`advance` waits 8 seconds at most. After that, or when the model's provider
+refuses to read an answer, the interview goes on with the next question. It
+asks no follow-ups then, because the answer may have been painful. If the
+answer has words that may be about suicide or violence, it checks in as above.
+
+## The AI model
+
+Any model with an OpenAI-compatible chat API works.
+
+| Variable | Example |
+|---|---|
+| `INTERVIEW_AI_BASE_URL` | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` |
+| `INTERVIEW_AI_API_KEY` | |
+| `INTERVIEW_AI_MODEL` | `qwen3.8-flash` |
+
+With those set, from this folder:
+
+- `bun run try` interviews you in the terminal. Add `--hi` for Hindi.
+- `bun run eval` measures a model: how well it reads answers in English, Hindi
+  and a mix of both, how fast it is, and how whole interviews go with simulated
+  participants. Run it before changing the model or `prompt.ts`.
+
+Unit tests run with the app's: `cd apps/veritio && bunx vitest run interview-engine`.

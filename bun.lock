@@ -306,6 +306,17 @@
         "react": "^19.0.0",
       },
     },
+    "packages/@veritio/interview-engine": {
+      "name": "@veritio/interview-engine",
+      "version": "0.0.1",
+      "dependencies": {
+        "zod": "^3.22.4",
+      },
+      "devDependencies": {
+        "@types/node": "^22.10.5",
+        "typescript": "^5.7.2",
+      },
+    },
     "packages/@veritio/prototype-test": {
       "name": "@veritio/prototype-test",
       "version": "0.1.0",
@@ -1893,6 +1904,8 @@
     "@veritio/core": ["@veritio/core@workspace:packages/@veritio/core"],
 
     "@veritio/dashboard-common": ["@veritio/dashboard-common@workspace:packages/@veritio/dashboard-common"],
+
+    "@veritio/interview-engine": ["@veritio/interview-engine@workspace:packages/@veritio/interview-engine"],
 
     "@veritio/prototype-test": ["@veritio/prototype-test@workspace:packages/@veritio/prototype-test"],
 

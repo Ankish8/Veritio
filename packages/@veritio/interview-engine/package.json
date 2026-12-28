@@ -1,0 +1,27 @@
+{
+  "name": "@veritio/interview-engine",
+  "license": "AGPL-3.0",
+  "version": "0.0.1",
+  "sideEffects": false,
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "type-check": "tsc --noEmit",
+    "try": "bun run scripts/try.ts",
+    "eval": "bun run scripts/eval.ts"
+  },
+  "dependencies": {
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.2"
+  }
+}
