@@ -6,6 +6,11 @@
  * across instances (API process, queue workers). Invalidations are broadcast
  * over pub/sub so every instance drops its L1 copy.
  *
+ * CACHE_REDIS_L2_DISABLED=true keeps this process's values out of Redis. It
+ * still sends and receives invalidations: the website saves things the backend
+ * has cached, such as the plan someone just paid for, and the backend would
+ * otherwise go on using the old one.
+ *
  * Fail-open by design: every Redis operation is fire-and-forget or guarded by
  * the connection state. If Redis is unreachable (or not configured, e.g. on
  * the Next.js/Vercel side), behavior degrades to the previous L1-only cache.
@@ -33,11 +38,18 @@ function redisConfigured(): boolean {
   return Boolean(process.env.REDIS_URL || process.env.REDIS_HOST)
 }
 
-function l2Enabled(): boolean {
+function redisUsable(): boolean {
   // Never in the browser: client bundles get an ioredis stub, and browser
   // code must stay L1-only regardless of bundling
   if (typeof window !== 'undefined') return false
-  return redisConfigured() && process.env.CACHE_REDIS_L2_DISABLED !== 'true'
+  // `next build` loads this module too, usually where Redis can't be reached
+  if (process.env.NEXT_PHASE === 'phase-production-build') return false
+  return redisConfigured()
+}
+
+/** Whether this process keeps its values in Redis. Invalidations are sent either way. */
+function valuesShared(): boolean {
+  return process.env.CACHE_REDIS_L2_DISABLED !== 'true'
 }
 
 /**
@@ -45,7 +57,7 @@ function l2Enabled(): boolean {
  * other instances and must only touch the local L1 (never re-publish).
  */
 export function initRedisL2(onInvalidate: (msg: InvalidateMessage) => void): void {
-  if (initAttempted || !l2Enabled()) return
+  if (initAttempted || !redisUsable()) return
   initAttempted = true
 
   try {
@@ -54,7 +66,9 @@ export function initRedisL2(onInvalidate: (msg: InvalidateMessage) => void): voi
       publisher.connect().catch(() => {})
     }
 
-    subscriber = publisher.duplicate()
+    // Wait for Redis for as long as it takes. With the client's usual retry
+    // limit, a process that starts while Redis is down never subscribes.
+    subscriber = publisher.duplicate({ maxRetriesPerRequest: null })
     subscriber.on('error', () => {}) // logged by the base client's handler pattern
     subscriber.subscribe(INVALIDATE_CHANNEL).catch(() => {})
     subscriber.on('message', (_channel, raw) => {
@@ -80,7 +94,7 @@ function readyPublisher(): Redis | null {
 /** Fire-and-forget write with TTL. */
 export function l2Set(key: string, value: unknown, ttlMs: number): void {
   const client = readyPublisher()
-  if (!client) return
+  if (!client || !valuesShared()) return
 
   try {
     // Wrapped so a cached `null`/primitive round-trips unambiguously
@@ -94,7 +108,7 @@ export function l2Set(key: string, value: unknown, ttlMs: number): void {
 /** Read with remaining TTL so L1 can be hydrated without extending lifetime. */
 export async function l2Get<T>(key: string): Promise<{ value: T; ttlMs: number } | null> {
   const client = readyPublisher()
-  if (!client) return null
+  if (!client || !valuesShared()) return null
 
   try {
     const [raw, pttl] = await Promise.all([

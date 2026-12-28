@@ -172,6 +172,80 @@ describe('tiered cache (L1 + Redis L2)', () => {
     expect(fakeRedis.store.has('veritio:cache:k5')).toBe(false)
   })
 
+  it('expires on time, however often it is read', async () => {
+    const cache = await loadCache()
+    cache.set('k7', 'v', 200)
+    for (let i = 0; i < 8; i++) {
+      await new Promise((r) => setTimeout(r, 40))
+      cache.get('k7')
+    }
+    expect(cache.get('k7')).toBeNull()
+  })
+
+  it('waits for Redis however long it takes to subscribe', async () => {
+    const duplicate = vi.spyOn(fakeRedis, 'duplicate')
+    await loadCache()
+    expect(duplicate).toHaveBeenCalledWith({ maxRetriesPerRequest: null })
+    duplicate.mockRestore()
+  })
+
+  it('does not connect during next build', async () => {
+    process.env.NEXT_PHASE = 'phase-production-build'
+    try {
+      const l2 = await import('../redis-l2')
+      const connect = vi.fn(() => fakeRedis)
+      l2.__setRedisClientFactoryForTests(connect)
+      await import('../memory-cache')
+      expect(connect).not.toHaveBeenCalled()
+    } finally {
+      delete process.env.NEXT_PHASE
+    }
+  })
+
+  describe('with CACHE_REDIS_L2_DISABLED', () => {
+    beforeEach(() => {
+      process.env.CACHE_REDIS_L2_DISABLED = 'true'
+    })
+
+    it('neither stores values in Redis nor reads them back', async () => {
+      const cache = await loadCache()
+      cache.set('k8', 'mine', 60_000)
+      await new Promise((r) => setImmediate(r))
+      expect(fakeRedis.store.has('veritio:cache:k8')).toBe(false)
+
+      await fakeRedis.set('veritio:cache:k9', JSON.stringify({ v: 'theirs' }), 'PX', 60_000)
+      expect(await cache.getTiered('k9')).toBeNull()
+    })
+
+    it('still tells other processes to drop a deleted entry', async () => {
+      const cache = await loadCache()
+      const announced: unknown[] = []
+      fakeRedis.subscribers.push((_channel: string, raw: string) => announced.push(JSON.parse(raw)))
+      // The copy another process keeps in Redis must go too, or it would be read back.
+      await fakeRedis.set('veritio:cache:org-plan:1', JSON.stringify({ v: 'free' }), 'PX', 60_000)
+
+      cache.delete('org-plan:1')
+      cache.deletePattern('flow-questions:1')
+      await new Promise((r) => setImmediate(r))
+
+      expect(announced).toEqual([
+        { type: 'key', value: 'org-plan:1' },
+        { type: 'prefix', value: 'flow-questions:1' },
+      ])
+      expect(fakeRedis.store.has('veritio:cache:org-plan:1')).toBe(false)
+    })
+
+    it('still drops an entry another process deleted', async () => {
+      const cache = await loadCache()
+      cache.set('org-plan:2', 'free', 60_000)
+      await fakeRedis.publish(
+        'veritio:cache:invalidate',
+        JSON.stringify({ type: 'key', value: 'org-plan:2' })
+      )
+      expect(cache.get('org-plan:2')).toBeNull()
+    })
+  })
+
   it('stays L1-only when Redis is not configured', async () => {
     delete process.env.REDIS_URL
     vi.resetModules()
