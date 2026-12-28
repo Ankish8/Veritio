@@ -317,6 +317,15 @@ describe('when they answer and also ask something', () => {
     await session.answer('We sell lamps.')
     expect(spoken(await session.answer('No. Are you a real person?', reply))).toEqual(["I'm an AI interviewer.", en.goodbye.completed])
   })
+
+  it.each([
+    ['time_up', 10, undefined],
+    ['completed', 9.7, [{ id: 'q1', ask: 'Tell me about your shop.' }]],
+  ] as const)('replies before the goodbye when the time is over (%s)', async (endReason, minutes, questions) => {
+    const session = interview(guideWith({ minutes: 10, ...(questions && { questions }) }), 'voice')
+    const step = await session.answer('We sell lamps. Are you a real person?', reply, minutes * 60_000)
+    expect(spoken(step)).toEqual(["I'm an AI interviewer.", en.goodbye[endReason]])
+  })
 })
 
 describe('off topic, unclear or unwilling', () => {
@@ -444,6 +453,26 @@ describe('someone who may need help', () => {
     await session.answer('Why do you ask?', { wish: 'unclear' })
     const step = await session.answer('Who are you?', { wish: 'unclear' })
     expect(spoken(step)).toEqual([`${en.stopHere} ${en.help}`])
+  })
+
+  it('does not count the times it only repeated the question', async () => {
+    const { session } = await atTheCheckIn()
+    await session.send({ type: 'resume' }, undefined, 86_400_000)
+    expect(spoken(await session.answer('Why do you ask?', { wish: 'unclear' }))).toEqual([`${en.help} ${en.goOn}`])
+    await session.send({ type: 'repeat' })
+    expect(spoken(await session.answer('Who are you?', { wish: 'unclear' }))).toEqual([`${en.stopHere} ${en.help}`])
+  })
+
+  it('can ask about safety with a budget of its own, also after a check-in', async () => {
+    const guide = guideWith()
+    const { state, turns } = startInterview(guide, 'text', 0)
+    const complete = async () => Promise.reject(new Error('used up'))
+    const completeSafety = async ([{ content }]: ModelMessage[]) => JSON.stringify(content.includes('"needs_help"') ? { needs_help: true } : { wish: 'danger' })
+    const next = { guide, complete, completeSafety }
+    const first = await advance({ ...next, state, turns, now: 1, event: { type: 'answer', text: PAINFUL } })
+    expect(first.state.checkingIn).toBe(true)
+    const second = await advance({ ...next, state: first.state, turns: [...turns, ...first.turns], now: 2, event: { type: 'answer', text: 'It happens every week.' } })
+    expect(second.state.endReason).toBe('distress')
   })
 
   it.each([

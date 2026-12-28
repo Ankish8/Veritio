@@ -66,6 +66,10 @@ message. It also ends that way, without asking, when they already want to leave
 or the time is nearly up. The painful answer is marked `sensitive`, and the model
 never sees it again.
 
+Both questions, "might this person need help?" and "do they want to go on?", go
+through `completeSafety` if you pass it to `advance`. So they can keep working
+when a study has used up its budget for everything else.
+
 ## When the model fails
 
 `advance` waits 8 seconds at most. After that, or when the model's provider

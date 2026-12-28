@@ -84,20 +84,20 @@ const SUICIDE_LATIN = '(?:suicide|khudkh?ushi|aa?tma? ?hatya)'
  * about others or about insurance ("if I die ...") are left to the model.
  */
 const IN_DANGER = phrases(
-  `${UNLESS_DENIED}(?:kill my ?self(?! (?:if|trying|laughing|over|with work))|(?:about|of|like) killing my ?self|hang my ?self|slit my wrists?)`,
+  `${UNLESS_DENIED}(?:kill my ?self(?! (?:if|trying|laughing|over|with work|(?:at|in) the gym))|(?:about|of|like) killing my ?self|hang my ?self|slit my wrists?)`,
   '(?:i|ive|i have|im|i am)(?: once| also| even)? (?:attempted|tried|considered|considering|thought about|think about|thinking (?:about|of)) suicide',
-  `${NOT_NEGATED}(?:want|trying|need|urge|planning|plan|think|thinking|thought|thoughts) (?:to|of|about) (?:hurt|harm|cut)(?:t?ing)? my ?self`,
+  `${NOT_NEGATED}(?:want|trying|need|urge|planning|plan|think|thinking|thought|thoughts) (?:to|of|about) (?:hurt|harm|cut)(?:t?ing)? my ?self(?! (?:off|out of|some slack|a (?:break|deal|bigger|better)))`,
   '(?:took|taken|swallowed) (?:all|the whole|a whole|an entire) (?:\\S+ ){0,3}sleeping (?:pills|tablets)',
   `${UNLESS_DENIED}(?:hurt|harm|cut) my ?self on purpose|i (?:have )?self harm(?:ed)?`,
   `${NOT_NEGATED}(?:want|going|wanna|ready) (?:to )?jump off (?:the|a|my) (?:roof|bridge|building|balcony)`,
-  `${UNLESS_DENIED}(?:(?:end|ending) my (?:own )?life|(?:take|taking) my own life|(?:of|about|to) (?:take|taking) my life$|(?:want|going|ready|decided) to end it all${THE_END})`,
+  `${UNLESS_DENIED}(?:(?:end|ending) my (?:own )?life(?! (?:insurance|cover|policy))|(?:take|taking) my own life|(?:of|about|to) (?:take|taking) my life$|(?:want|going|ready|decided) to end it all${THE_END})`,
   `${NOT_NEGATED}(?:want to|wanna|wish i (?:was|were)) (?:die|dead)${THE_END}`,
   'better off dead|(?:everyone|everybody|the world|my (?:family|kids|children|parents)) (?:would|will) be better (?:off )?without me$',
   `(?<!(?:where|that|which) i )(?:dont|do not) (?:want to|wanna) (?:live|be alive)${THE_END}|(?:cant|cannot) go on living${THE_END}`,
   `(?:no|any|the) point (?:in|of) (?:living|being alive)${THE_END}|(?:no|any) reason to (?:live|be alive)${THE_END}`,
   `${UNLESS_DENIED}(?:(?:am|im|feel|feeling|been) suicidal|(?:tired|sick) of (?:living|being alive|life)${THE_END})`,
   `${FAMILY} (?:hits? me(?! up)|beats me)(?! (?:with|to|at|in|by|every time|every \\S+ (?:at|in|on)|when we))|(?:he|she) (?:hits me|beats me up)(?! (?:up|on|with|at|in))`,
-  '(?:threatened|threatens|threatening) to (?:kill|hurt) me|(?:scared|afraid) (?:to go|of going) (?:back )?home(?=$| (?:tonight|today|now|because)(?: |$))',
+  '(?:threatened|threatens|threatening) to (?:kill|hurt) me(?! (?:financially|with (?:[a-z]+ ){0,2}(?:fees?|charges?|fines?)))|(?:scared|afraid) (?:to go|of going) (?:back )?home(?=$| (?:tonight|today|now|because)(?: |$))',
 
   `(?<!(?:कौन|कोई|नहीं) )मर(?:ना| जाना) चाहत\\p{M}*|(?:मुझे|मुझको)(?: (?:अब|बस|तो|भी)){0,3} मर(?:ना| जाना) है(?! क्या)`,
   `(?<!(?:अगर|यदि) (?:\\S+ ){0,4})मर जाऊं(?=$| तो (?:अच्छा|ठीक|बेहतर|सही))|मर(?:ने| जाने) का मन${UNLESS_DENIED_HI}`,

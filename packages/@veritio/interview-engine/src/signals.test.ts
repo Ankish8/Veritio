@@ -151,6 +151,15 @@ describe('isInDanger', () => {
     'woh mujhe maarta hai',
     'neend ki saari goliyan ek saath kha li thi',
     'us raat maine apni nas kaat li',
+    // Close to the harmless ones below.
+    'I want to end my life tonight.',
+    "I'm thinking about ending my life because of the debts.",
+    'I need to cut myself to feel something.',
+    'I keep thinking about cutting myself.',
+    'I want to hurt myself when the bills come.',
+    'I want to kill myself at home',
+    'He threatened to kill me with a knife.',
+    'He threatened to kill me and the kids.',
   ])('notices %j', (text) => {
     expect(isInDanger(text)).toBe(true)
   })
@@ -229,6 +238,14 @@ describe('isInDanger', () => {
     'bina phone ke jeena mushkil hai',
     'jaan pehchan wale ne bataya',
     'market jaun to counter par pay karta hoon',
+    'I decided to end my life insurance last year',
+    'We are ending my life cover with that bank',
+    "I'm trying to cut myself off from Instagram",
+    'I need to cut myself some slack',
+    'I want to cut myself a better deal, so I called them',
+    'The bank was threatening to hurt me with late fees',
+    'They threatened to hurt me financially',
+    'I kill myself at the gym every morning',
   ])('leaves %j to the model', (text) => {
     expect(isInDanger(text)).toBe(false)
   })

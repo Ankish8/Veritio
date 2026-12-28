@@ -132,4 +132,6 @@ export interface AdvanceInput {
   /** The current time in milliseconds. */
   now: number
   complete: ModelCall
+  /** Only asks whether someone may need help, so it can have a budget of its own. The same as `complete` when left out. */
+  completeSafety?: ModelCall
 }

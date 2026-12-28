@@ -41,8 +41,8 @@ const MAX_CLARIFICATIONS = 2
 const MAX_PAUSES = 4
 /** Times per question we lead them back or ask them to say it again. */
 const MAX_RETRIES = 1
-/** Times we ask if they want to go on after telling them where to find help. */
-const MAX_CHECK_INS = 2
+/** Times they can reply when we ask if they want to go on, before an unclear reply ends the interview. */
+const MAX_CHECK_IN_REPLIES = 2
 /** Times per interview we fall back on the same fixed follow-up. */
 const MAX_SAME_FOLLOW_UP = 2
 /** Up to this length a follow-up leans on what was just said, so "What happened next?" may come back later. */
@@ -58,6 +58,7 @@ interface Draft {
   turns: Turn[]
   trace: Trace | null
   complete: ModelCall
+  completeSafety: ModelCall
 }
 
 /** The welcome and the first question. */
@@ -82,6 +83,7 @@ export function startInterview(guide: InterviewGuide, channel: Channel, now: num
     turns: [],
     trace: null,
     complete: async () => '',
+    completeSafety: async () => '',
   }
   say(draft, 'welcome', [LINES[guide.language].welcome, guide.welcome].filter(Boolean).join(' '))
   ask(draft, guide.questions[0])
@@ -89,7 +91,7 @@ export function startInterview(guide: InterviewGuide, channel: Channel, now: num
 }
 
 /** What the interviewer says after one thing the participant did. */
-export async function advance({ guide, state, turns, event, now, complete }: AdvanceInput): Promise<Step> {
+export async function advance({ guide, state, turns, event, now, complete, completeSafety = complete }: AdvanceInput): Promise<Step> {
   if (state.status === 'ended' || (state.status === 'paused' && event.type === 'silence')) {
     return { state, turns: [], show: null, trace: null }
   }
@@ -102,6 +104,7 @@ export async function advance({ guide, state, turns, event, now, complete }: Adv
     turns: [],
     trace: null,
     complete: withinLimit(complete),
+    completeSafety: withinLimit(completeSafety),
   }
   passTime(draft.state, event, now)
   if (event.type !== 'silence') draft.state.silences = 0
@@ -191,7 +194,7 @@ const ABOUT_THE_ANSWER: readonly string[] = ['complete', 'partial', 'declined', 
 async function askAboutSafety(draft: Draft, question: GuideQuestion, answer: string): Promise<boolean | null> {
   if (countWords(answer) === 0 || onlySaysYes(answer)) return false
   try {
-    return readNeedsHelp(await draft.complete(safetyMessages(question, answer)))
+    return readNeedsHelp(await draft.completeSafety(safetyMessages(question, answer)))
   } catch {
     return null
   }
@@ -214,22 +217,22 @@ function offerHelp({ language, helpMessage }: InterviewGuide): string {
 
 async function afterCheckIn(draft: Draft, text: string): Promise<void> {
   const { guide, state } = draft
-  const wish = await readTheirWish(draft, text)
+  const here = said(draft).filter(({ questionId }) => questionId === state.currentId)
+  // Without what they said before we asked, because the model never sees that again.
+  const sinceWeAsked = here.slice(here.findIndex(({ kind }) => kind === 'check_in'))
+  const wish = await readTheirWish(draft, text, sinceWeAsked)
   if (wish === 'go_on') return moveOn(draft, 'sensitive')
   if (wish === 'stop') return end(draft, 'participant')
-  const asked = said(draft).filter(({ kind, questionId }) => kind === 'check_in' && questionId === state.currentId).length
-  if (wish === 'unclear' && asked < MAX_CHECK_INS) return say(draft, 'check_in', offerHelp(guide))
+  const replies = sinceWeAsked.filter(({ role }) => role === 'participant').length
+  if (wish === 'unclear' && replies < MAX_CHECK_IN_REPLIES) return say(draft, 'check_in', offerHelp(guide))
   end(draft, 'distress')
 }
 
-async function readTheirWish(draft: Draft, text: string): Promise<Wish> {
+async function readTheirWish(draft: Draft, text: string, sinceWeAsked: Turn[]): Promise<Wish> {
   if (saysGoOn(text)) return 'go_on'
   if (saysNo(text)) return 'stop'
   try {
-    const here = said(draft).filter(({ questionId }) => questionId === draft.state.currentId)
-    // Without what they said before we asked, because the model never sees that again.
-    const sinceWeAsked = here.slice(here.findIndex(({ kind }) => kind === 'check_in'))
-    const wish = readWish(await draft.complete(checkInMessages(sinceWeAsked)))
+    const wish = readWish(await draft.completeSafety(checkInMessages(sinceWeAsked)))
     if (wish) return wish
   } catch {
     // The word lists decide instead.
@@ -420,7 +423,7 @@ async function moveOn(draft: Draft, reason: Outcome, reply?: string): Promise<vo
     return end(draft, 'completed')
   }
   const next = chooseNext(draft)
-  if (!next) return wrapUp(draft, bridge)
+  if (!next) return wrapUp(draft, bridge, reply)
   say(draft, 'bridge', bridge)
   ask(draft, next)
 }
@@ -459,11 +462,14 @@ function ask(draft: Draft, question: GuideQuestion): void {
 }
 
 /** Says back what we heard, so they can correct it. */
-async function wrapUp(draft: Draft, bridge: string): Promise<void> {
+async function wrapUp(draft: Draft, bridge: string, reply?: string): Promise<void> {
   const { guide, state } = draft
   const missedRequired = guide.questions.some(({ id, required }) => required && state.progress[id].outcome === 'no_time')
-  if (missedRequired) return end(draft, 'time_up')
-  if (!hasTimeToWrapUp(guide, state)) return end(draft, 'completed')
+  if (missedRequired || !hasTimeToWrapUp(guide, state)) {
+    // There is no time for our questions, but theirs still gets its reply.
+    if (reply) say(draft, 'bridge', reply)
+    return end(draft, missedRequired ? 'time_up' : 'completed')
+  }
 
   state.currentId = CLOSING_ID
   state.progress[CLOSING_ID] = { ...newProgress(), askedAtMs: state.activeMs }
