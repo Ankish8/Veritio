@@ -9,6 +9,13 @@
 
 import { registerWorker, type IIIClient } from 'iii-sdk'
 
+// The SDK copies every request and reply into its traces, whatever their size.
+// That nearly doubles the memory a large request needs, and the copies contain
+// participants' answers. Set III_DISABLE_TRACE_PAYLOADS=0 to keep them.
+if (process.env.NODE_ENV === 'production') {
+  process.env.III_DISABLE_TRACE_PAYLOADS ??= '1'
+}
+
 let client: IIIClient | null = null
 
 /** Lazy singleton IIIClient. Connection is established on first access. */
