@@ -52,6 +52,7 @@ const DEFAULT_RULES: ErrorRule[] = [
   { pattern: 'Trial has ended', status: 403 },
 
   // 409 - Conflict
+  { pattern: 'interview guide is not finished', status: 409 },
   { pattern: 'already exists', status: 409, message: 'Resource already exists' },
   { pattern: 'already a member', status: 409, message: 'Already a member' },
   { pattern: 'already taken', status: 409, message: 'Already taken' },

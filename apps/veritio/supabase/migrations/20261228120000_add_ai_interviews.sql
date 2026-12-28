@@ -26,6 +26,9 @@ COMMENT ON COLUMN public.studies.study_type IS
 CREATE TABLE IF NOT EXISTS public.interview_guides (
   study_id uuid PRIMARY KEY REFERENCES public.studies(id) ON DELETE CASCADE,
   guide jsonb NOT NULL,
+  -- The last version without gaps. People are interviewed with this one, so
+  -- editing a live study never shuts anyone out.
+  finished_guide jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
@@ -212,6 +215,9 @@ CREATE TABLE IF NOT EXISTS public.feature_flags (
 );
 ALTER TABLE public.feature_flags ENABLE ROW LEVEL SECURITY;
 GRANT ALL ON public.feature_flags TO service_role;
+-- A switch can name people by email address, so only the backend may read them.
+DROP POLICY IF EXISTS "Authenticated users can read feature flags" ON public.feature_flags;
+REVOKE ALL ON public.feature_flags FROM anon, authenticated;
 INSERT INTO public.feature_flags (key, name, description, enabled, scope)
 VALUES ('ai_interview', 'AI Interview', 'AI-moderated research interviews study type', false, 'global')
 ON CONFLICT (key) DO NOTHING;

@@ -3,7 +3,7 @@
 import { advance, readyGuide, startInterview, type InterviewEvent, type InterviewGuide, type InterviewState, type Turn } from '@veritio/interview-engine'
 import { markParticipantCompleted, type SubmissionLogger } from '../participant/submissions/verification'
 import { InterviewError } from './errors'
-import { getGuide } from './guide'
+import { getFinishedGuide, getGuide } from './guide'
 import { interviewModel } from './model'
 import { interviewRpc, interviewTable, type Supabase } from './tables'
 import { viewOf } from './view'
@@ -58,7 +58,7 @@ export async function newInterview(
   consentVersion: string | null,
   details: SubmissionDetails
 ): Promise<InterviewView> {
-  const guide = readyGuide(await getGuide(supabase, studyId))
+  const guide = 'testedBy' in who ? readyGuide(await getGuide(supabase, studyId)) : await getFinishedGuide(supabase, studyId)
   if (!guide) throw new InterviewError('not_ready')
 
   const { state, turns } = startInterview(guide, 'text', Date.now())

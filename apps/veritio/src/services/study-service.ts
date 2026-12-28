@@ -22,6 +22,7 @@ import {
 import { ensureLiveWebsiteSnippetId } from '../lib/live-website/snippet-id'
 import { getPostHogClient } from '../lib/posthog'
 import { canUseInterviews } from './ai-interview/access'
+import { requireLaunchableInterview } from './ai-interview/guide'
 import { InterviewError } from './ai-interview/errors'
 
 type SupabaseClientType = SupabaseClient<Database>
@@ -586,17 +587,24 @@ export async function updateStudy(
     if (input.status === 'active') {
       const { data: existing } = await supabase
         .from('studies')
-        .select('launched_at, status, organization_id')
+        .select('launched_at, status, organization_id, study_type')
         .eq('id', studyId)
         .single()
 
       // Plan gate: enforce the active-studies cap on a real (re)activation.
-      const existingRow = existing as { launched_at?: string; status?: string; organization_id?: string } | null
+      const existingRow = existing as { launched_at?: string; status?: string; organization_id?: string; study_type?: string } | null
       if (existingRow?.status !== 'active' && existingRow?.organization_id) {
         try {
           await assertCanActivateStudy(supabase, existingRow.organization_id)
         } catch (e) {
           return { data: null, error: e instanceof Error ? e : new Error('Upgrade required') }
+        }
+      }
+      if (existingRow?.status !== 'active' && existingRow?.study_type === 'ai_interview') {
+        try {
+          await requireLaunchableInterview(supabase, studyId)
+        } catch (e) {
+          return { data: null, error: e instanceof Error ? e : new Error('This interview is not ready yet') }
         }
       }
 

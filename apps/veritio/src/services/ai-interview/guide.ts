@@ -1,19 +1,30 @@
-import { emptyGuide, guideDraftSchema, readyGuide, type GuideDraft } from '@veritio/interview-engine'
-import { canUseInterviews } from './access'
+import { emptyGuide, guideDraftSchema, interviewGuideSchema, readyGuide, type GuideDraft, type InterviewGuide } from '@veritio/interview-engine'
+import { canUseInterviews, requireInterviewStudy } from './access'
+import { InterviewError } from './errors'
+import { unfinishedGuide } from '../assistant/interview-setup'
 import { interviewTable, type Supabase } from './tables'
 import type { InterviewSummary } from '../../lib/ai-interview/types'
 
-/** An empty guide when none was saved yet. */
+/** The guide as the builder shows it. An empty one when none was saved yet. */
 export async function getGuide(supabase: Supabase, studyId: string): Promise<GuideDraft> {
   const { data, error } = await interviewTable(supabase, 'interview_guides').select('guide').eq('study_id', studyId).maybeSingle()
   if (error) throw new Error(`Could not load the interview guide: ${error.message}`)
   return data ? guideDraftSchema.parse(data.guide) : emptyGuide()
 }
 
+/** What people are interviewed with: the last version without gaps, so editing a live study never shuts anyone out. */
+export async function getFinishedGuide(supabase: Supabase, studyId: string): Promise<InterviewGuide | null> {
+  const { data, error } = await interviewTable(supabase, 'interview_guides').select('finished_guide').eq('study_id', studyId).maybeSingle()
+  if (error) throw new Error(`Could not load the interview guide: ${error.message}`)
+  return data?.finished_guide ? interviewGuideSchema.parse(data.finished_guide) : null
+}
+
 export async function saveGuide(supabase: Supabase, studyId: string, guide: GuideDraft): Promise<void> {
+  const finished = readyGuide(guide)
   const { error } = await interviewTable(supabase, 'interview_guides').upsert({
     study_id: studyId,
     guide,
+    ...(finished && { finished_guide: finished }),
     updated_at: new Date().toISOString(),
   })
   if (error) throw new Error(`Could not save the interview guide: ${error.message}`)
@@ -26,6 +37,13 @@ export async function copyGuide(supabase: Supabase, fromStudyId: string, toStudy
   return guide.questions.length
 }
 
+/** Stops a launch when nobody could take part: the owner was not let in, or the guide has gaps. */
+export async function requireLaunchableInterview(supabase: Supabase, studyId: string): Promise<void> {
+  await requireInterviewStudy(supabase, studyId)
+  const unfinished = unfinishedGuide(await getGuide(supabase, studyId))
+  if (unfinished) throw new InterviewError('not_ready', unfinished)
+}
+
 /**
  * The little that participants' browsers need before the interview starts.
  * Null when nobody can be interviewed. A preview also works with an unfinished guide.
@@ -35,7 +53,10 @@ export async function getInterviewSummary(
   study: { id: string; ownerId: string | null },
   preview = false
 ): Promise<InterviewSummary | null> {
-  const [guide, allowed] = await Promise.all([getGuide(supabase, study.id), canUseInterviews(study.ownerId)])
-  const ready = readyGuide(guide) !== null
-  return allowed && (ready || preview) ? { minutes: guide.minutes, language: guide.language, ready } : null
+  const [guide, allowed] = await Promise.all([
+    preview ? getGuide(supabase, study.id) : getFinishedGuide(supabase, study.id),
+    canUseInterviews(study.ownerId),
+  ])
+  if (!guide || !allowed) return null
+  return { minutes: guide.minutes, language: guide.language, ready: !preview || readyGuide(guide) !== null }
 }

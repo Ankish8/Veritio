@@ -11,8 +11,11 @@ const ERRORS: Record<InterviewErrorCode, { status: number; message: string }> = 
 }
 
 export class InterviewError extends Error {
-  constructor(readonly code: InterviewErrorCode) {
-    super(ERRORS[code].message)
+  constructor(
+    readonly code: InterviewErrorCode,
+    message = ERRORS[code].message
+  ) {
+    super(message)
     this.name = 'InterviewError'
   }
 }
