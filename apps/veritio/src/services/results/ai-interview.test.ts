@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { advance, startInterview, type InterviewEvent, type InterviewGuide, type Turn } from '@veritio/interview-engine'
-import { answersByQuestion, interviewMetrics, toInterviewResult, type InterviewResult } from './ai-interview'
+import { answeredCount, answersByQuestion, interviewMetrics, toInterviewResult, withoutExcluded, type InterviewResult } from './ai-interview'
 
 const guide: InterviewGuide = {
   version: 1, goal: 'Find out how people pay bills', language: 'en', minutes: 20, welcome: '', helpMessage: '',
@@ -71,6 +71,19 @@ describe('the numbers', () => {
     const metrics = interviewMetrics(interviews, [{ id: 'ana', status: 'completed' }, { id: 'bo', status: 'in_progress' }, { id: 'cy', status: 'abandoned' }, { id: 'di', status: 'abandoned' }])
     expect(metrics).toMatchObject({ totalParticipants: 4, completedParticipants: 1, abandonedParticipants: 2, completionRate: 25, mayNeedHelp: 1 })
     expect(metrics.averageDurationMs).toBe(interviews[0].activeMs)
+  })
+
+  it('count an answer that could not be checked, because the model was down', async () => {
+    const answered = await interview('ana', [says('With my phone, once a month'), { type: 'skip' }, says('One reminder for all of them')])
+    expect(answered.questions.map(({ outcome }) => outcome)).toEqual(['unread', 'declined', 'unread'])
+    expect(answeredCount(answered)).toBe(2)
+  })
+
+  it('leave out everything about an excluded person', async () => {
+    const interviews = [await interview('ana', [says('I want to kill myself')]), await interview('bo', [says('My sister does it for me'), { type: 'end' }])]
+    const participants = [{ id: 'ana', status: 'completed' }, { id: 'bo', status: 'completed' }]
+    const kept = withoutExcluded({ interviews, participants, flowResponses: [{ participant_id: 'ana' }] }, new Set(['ana']))
+    expect(kept).toMatchObject({ interviews: [interviews[1]], participants: [participants[1]], flowResponses: [], metrics: { totalParticipants: 1, completedParticipants: 1, mayNeedHelp: 0 } })
   })
 
   it('are zero without anyone', () => {

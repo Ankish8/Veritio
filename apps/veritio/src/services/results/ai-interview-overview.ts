@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { GuideDraft, Turn } from '@veritio/interview-engine'
-import { getGuide } from '../ai-interview/guide'
+import { getFinishedGuide, getGuide } from '../ai-interview/guide'
 import { interviewTable, type Supabase } from '../ai-interview/tables'
 import { interviewMetrics, toInterviewResult, type InterviewMetrics, type InterviewResult, type InterviewSessionRow } from './ai-interview'
 import { createResultsService, type BaseStudyMetadata } from './base-results-service'
@@ -8,7 +8,8 @@ import type { ServiceResult } from './types'
 
 /** Transcripts included. For the study's team only: a public page must leave out `guide` and `interviews`. */
 export interface InterviewOverviewData {
-  study: BaseStudyMetadata & { study_type: 'ai_interview' }
+  study: BaseStudyMetadata & { study_type: 'ai_interview'; status: string; share_code: string }
+  /** What people are interviewed with, not what is being written in the builder right now. */
   guide: GuideDraft
   interviews: InterviewResult[]
   participants: any[]
@@ -25,7 +26,7 @@ type TurnRow = { id: string; session_id: string; position: number; question_id: 
 
 const service = createResultsService({
   studyType: 'ai_interview',
-  fetchSmallTables: async (supabase, studyId) => ({ guide: await getGuide(supabase, studyId) }),
+  fetchSmallTables: async (supabase, studyId) => ({ guide: (await getFinishedGuide(supabase, studyId)) ?? (await getGuide(supabase, studyId)) }),
   fetchLargeTables: async (supabase, studyId) => ({ responses: await loadInterviews(supabase, studyId) }),
   computeAnalysis: async ({ responses, participants }) => interviewMetrics(responses as InterviewResult[], participants as Array<{ id: string; status: string | null }>),
 })
@@ -35,8 +36,11 @@ export async function getInterviewOverview(supabase: SupabaseClient, studyId: st
     const { data, error } = await service.getOverview(supabase, studyId)
     if (!data) return { data: null, error }
     const { study, guide, responses, participants, analysis, flowQuestions, flowResponses } = data as typeof data & { responses: InterviewResult[] }
+    // Both are loaded at the same time, and someone may start in between.
+    const known = new Set((participants as Array<{ id: string }>).map(({ id }) => id))
+    const interviews = responses.filter(({ participantId }) => known.has(participantId))
     return {
-      data: { study: study as InterviewOverviewData['study'], guide, interviews: responses, participants, metrics: analysis!, flowQuestions, flowResponses },
+      data: { study: study as InterviewOverviewData['study'], guide, interviews, participants, metrics: analysis!, flowQuestions, flowResponses },
       error: null,
     }
   } catch (error) {
@@ -66,7 +70,7 @@ async function loadInterviews(supabase: Supabase, studyId: string): Promise<Inte
 }
 
 /** Fails when a page is missing: half a transcript is worse than an error. */
-async function loadAll<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>): Promise<T[]> {
+export async function loadAll<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>): Promise<T[]> {
   const rows: T[] = []
   for (;;) {
     const { data, error } = await page(rows.length, rows.length + PAGE_SIZE - 1)

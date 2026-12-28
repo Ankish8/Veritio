@@ -14,6 +14,7 @@ import type {
 } from '../types'
 import type { InitializeResult, FinalizeResult } from './base-adapter'
 import { executeAction } from '../../composio/index'
+import { neutralizeCsvFormula } from '../../../lib/export/csv/formula-safety'
 
 /**
  * Google Sheets adapter implementation
@@ -108,7 +109,8 @@ export class GoogleSheetsAdapter extends BaseExportAdapter {
         allRows.push(headers)
       }
 
-      allRows.push(...rows)
+      // Values are entered as if someone typed them, so a formula in an answer would run
+      allRows.push(...rows.map((row) => row.map((cell) => (typeof cell === 'string' ? neutralizeCsvFormula(cell) : cell))))
 
       if (allRows.length === 0) {
         return {

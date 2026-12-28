@@ -72,6 +72,21 @@ export function toInterviewResult(row: InterviewSessionRow, turns: Turn[]): Inte
   }
 }
 
+/** Questions that got an answer, also when something was missing or the AI interviewer could not check it. */
+export function answeredCount({ questions }: Pick<InterviewResult, 'questions'>): number {
+  return questions.filter(({ outcome }) => outcome === 'answered' || outcome === 'partly' || outcome === 'unread').length
+}
+
+/** What a segment can filter by, next to what is known about the participant. */
+export function segmentResponses(interviews: readonly InterviewResult[]) {
+  return interviews.map((interview) => ({
+    participant_id: interview.participantId,
+    total_time_ms: interview.activeMs,
+    questionsAnsweredCount: answeredCount(interview),
+    totalQuestions: interview.questions.length,
+  }))
+}
+
 export interface QuestionAnswer {
   interviewId: string
   participantId: string
@@ -132,6 +147,19 @@ function answerTo(interview: InterviewResult, questionId: string, outcome: Outco
   return { interviewId: interview.id, participantId: interview.participantId, outcome, text: said.map(({ text }) => text).join('\n\n'), turns }
 }
 
+/** Leaves out the people the team excluded, and counts again. */
+export function withoutExcluded<P extends { id: string; status: string | null }, R extends { participant_id: string }>(
+  { interviews, participants, flowResponses }: { interviews: readonly InterviewResult[]; participants: readonly P[]; flowResponses: readonly R[] },
+  excludedIds: ReadonlySet<string>
+) {
+  const kept = {
+    interviews: interviews.filter(({ participantId }) => !excludedIds.has(participantId)),
+    participants: participants.filter(({ id }) => !excludedIds.has(id)),
+    flowResponses: flowResponses.filter(({ participant_id }) => !excludedIds.has(participant_id)),
+  }
+  return { ...kept, metrics: interviewMetrics(kept.interviews, kept.participants) }
+}
+
 export interface InterviewMetrics {
   totalParticipants: number
   completedParticipants: number
@@ -162,7 +190,7 @@ export function interviewMetrics(
     abandonedParticipants: participants.filter(({ status }) => status === 'abandoned').length,
     completionRate: participants.length === 0 ? 0 : (completed.size / participants.length) * 100,
     averageDurationMs: average(({ activeMs }) => activeMs),
-    averageAnswers: average(({ questions }) => questions.filter(({ outcome }) => outcome === 'answered' || outcome === 'partly').length),
+    averageAnswers: average(answeredCount),
     mayNeedHelp: interviews.filter(({ mayNeedHelp }) => mayNeedHelp).length,
   }
 }

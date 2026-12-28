@@ -16,6 +16,7 @@ import { createExportAdapter } from "./adapter-factory";
 import { processBatchedExport, fetchBatchResponses } from "./batch-processor";
 import { formatExportBatch } from "./data-formatter";
 import type { ExportStatus } from "./types";
+import { getInterviewOverview } from "../results/ai-interview-overview";
 import {
   executeTranscriptZipExport,
   type TranscriptZipOptions,
@@ -526,6 +527,14 @@ async function fetchStudyMetadata(
         .eq("study_id", studyId);
       metadata.tasks = ptTasks || [];
       break;
+
+    case "ai_interview": {
+      const { data, error } = await getInterviewOverview(supabase, studyId);
+      if (!data) throw error ?? new Error("Could not load the interviews");
+      metadata.guide = data.guide;
+      metadata.interviews = data.interviews;
+      break;
+    }
   }
 
   return metadata;

@@ -218,7 +218,7 @@ export const CONDITION_DEFINITIONS: ConditionDefinition[] = [
     description: 'Number of questions the participant answered',
     tier: 'quality',
     valueType: 'number',
-    studyTypes: ['survey'],
+    studyTypes: ['survey', 'ai_interview'],
     defaultRange: { min: 0, max: 100 },
   },
 
