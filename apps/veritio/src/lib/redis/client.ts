@@ -31,7 +31,14 @@ export function getRedisClient(): Redis {
       enableReadyCheck: true,
       lazyConnect: true,
       retryStrategy(times) {
-        if (times > MAX_RETRY_ATTEMPTS) {
+        // In Next.js this process is the whole website, so a Redis outage must
+        // never end it: keep retrying. The iii backend relies on exiting, so
+        // that its container is restarted.
+        //
+        // NEXT_RUNTIME is only defined in Next.js. Keep it written out as
+        // `process.env.NEXT_RUNTIME`: the build replaces that exact text, and
+        // the standalone server (`node server.js`) has no such variable at runtime.
+        if (times > MAX_RETRY_ATTEMPTS && !process.env.NEXT_RUNTIME) {
           console.error(`[Redis] Max retry attempts (${MAX_RETRY_ATTEMPTS}) exhausted. Exiting process for restart.`)
           process.exit(1)
         }

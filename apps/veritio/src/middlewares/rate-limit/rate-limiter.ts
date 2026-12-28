@@ -50,6 +50,9 @@ export function getRateLimiter(tier: RateLimitTier): RateLimiterRedis | RateLimi
       duration: config.duration,
       blockDuration: config.blockDuration || 0,
       inMemoryBlockOnConsumed: config.points, // Block in memory if Redis fails
+      // Use the insurance limiter straight away while Redis is down. Without
+      // this, each request first waits for several reconnect attempts to fail.
+      rejectIfRedisNotReady: true,
       insuranceLimiter: new RateLimiterMemory({
         points: config.points,
         duration: config.duration,
