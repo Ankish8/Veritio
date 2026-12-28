@@ -32,7 +32,7 @@ export function FlagAccessFields({ access, onChange, workspaceNames }: FlagAcces
   }
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <RadioGroup
         aria-label="Who can use it"
         value={access.scope}
@@ -115,7 +115,7 @@ function PeopleField({ access, onChange }: Pick<FlagAccessFieldsProps, 'access' 
         <Input
           id={id}
           value={access.draft}
-          placeholder="Email address or user id"
+          placeholder="Email address or user ID"
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
@@ -135,7 +135,7 @@ function PeopleField({ access, onChange }: Pick<FlagAccessFieldsProps, 'access' 
         <Button type="button" variant="outline" onClick={add}>Add</Button>
       </div>
       <p id={`${id}-hint`} role={unclear ? 'alert' : undefined} className={unclear ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}>
-        {unclear ? 'This is not an email address or a user id.' : 'You can paste several at once. Someone without an account gets access when they sign up.'}
+        {unclear ? 'This is not an email address or a user ID.' : 'You can paste several at once. Someone without an account gets access when they sign up.'}
       </p>
     </div>
   )

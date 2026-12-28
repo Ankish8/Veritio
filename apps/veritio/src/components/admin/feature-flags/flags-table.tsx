@@ -30,7 +30,7 @@ export function FlagsTable({ flags, workspaceNames, isLoading, onToggle, onEditA
               <TableHead className="text-center">Enabled</TableHead>
               <TableHead>Who can use it</TableHead>
               <TableHead>Updated</TableHead>
-              <TableHead className="w-10" />
+              <TableHead className="w-10"><span className="sr-only">Delete</span></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

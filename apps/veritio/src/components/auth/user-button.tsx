@@ -131,7 +131,7 @@ export function UserButton({
               <p className="text-sm font-medium text-sidebar-foreground truncate">
                 {displayName}
               </p>
-              <p className="text-xs text-sidebar-foreground/60 truncate">
+              <p className="text-xs text-sidebar-foreground/70 truncate">
                 {user.email}
               </p>
             </div>

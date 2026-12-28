@@ -310,19 +310,21 @@ export const toast = {
 
 /**
  * Toaster component - renders toast notifications
- * Positioned at bottom-right with proper spacing
+ * Positioned at bottom-right with proper spacing.
+ * The live region has to exist before the first toast, or screen readers don't announce it.
  */
 export function Toaster() {
   return (
-    <HotToaster
-      position="bottom-right"
-      reverseOrder={false}
-      gutter={10}
-      containerClassName="!z-[9999]"
-      toastOptions={{
-        // Base duration - custom toasts override this
-        duration: 4000,
-      }}
-    />
+    <div aria-live="polite" className="fixed z-[9999]">
+      <HotToaster
+        position="bottom-right"
+        reverseOrder={false}
+        gutter={10}
+        toastOptions={{
+          // Base duration - custom toasts override this
+          duration: 4000,
+        }}
+      />
+    </div>
   )
 }

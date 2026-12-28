@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import useSWR from 'swr'
 import { Plus } from 'lucide-react'
 import { SearchInput } from '@/components/ui/search-input'
@@ -19,15 +19,23 @@ interface WorkspaceSearchProps {
 
 export function WorkspaceSearch({ chosen, onChoose }: WorkspaceSearchProps) {
   const [text, setText] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
   const search = useDebounce(text.trim(), 250)
   const { data, error, isLoading } = useSWR<{ organizations: Workspace[] }>(
     search ? `/api/admin/organizations?limit=6&search=${encodeURIComponent(search)}` : null
   )
   const found = data?.organizations.filter(({ id }) => !chosen.includes(id)) ?? []
 
+  /** The button that was pressed leaves the list, and the focus would go with it. */
+  const choose = (workspace: Workspace) => {
+    onChoose(workspace)
+    inputRef.current?.focus()
+  }
+
   return (
     <div className="space-y-2">
       <SearchInput
+        ref={inputRef}
         placeholder="Find a workspace by name"
         aria-label="Find a workspace by name"
         value={text}
@@ -46,7 +54,7 @@ export function WorkspaceSearch({ chosen, onChoose }: WorkspaceSearchProps) {
             <li key={workspace.id}>
               <button
                 type="button"
-                onClick={() => onChoose(workspace)}
+                onClick={() => choose(workspace)}
                 className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
               >
                 <span className="min-w-0 flex-1">

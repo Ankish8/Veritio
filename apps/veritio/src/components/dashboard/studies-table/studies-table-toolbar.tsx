@@ -69,7 +69,7 @@ export function StudiesTableToolbar({
           value={statusFilter}
           onValueChange={(value) => onStatusFilterChange(value as StudyStatus | 'all')}
         >
-          <SelectTrigger className="w-full sm:w-[130px]">
+          <SelectTrigger aria-label="Status" className="w-full sm:w-[130px]">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
@@ -86,7 +86,7 @@ export function StudiesTableToolbar({
           value={typeFilter}
           onValueChange={(value) => onTypeFilterChange(value as StudyType | 'all')}
         >
-          <SelectTrigger className="w-full sm:w-[150px]">
+          <SelectTrigger aria-label="Type" className="w-full sm:w-[150px]">
             <SelectValue placeholder="Type" />
           </SelectTrigger>
           <SelectContent>

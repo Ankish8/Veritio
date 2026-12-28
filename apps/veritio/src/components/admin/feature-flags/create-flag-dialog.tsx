@@ -38,7 +38,7 @@ export function CreateFlagDialog({ takenKeys, saving, onSave, onClose }: CreateF
         <DialogHeader>
           <DialogTitle>Add Feature Flag</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 py-2">
+        <div className="min-w-0 space-y-4 py-2">
           <div className="space-y-2">
             <Label htmlFor="flag-key">Key</Label>
             <Input id="flag-key" placeholder="e.g. enable_new_dashboard" value={key} onChange={(e) => setKey(e.target.value)} aria-invalid={isTaken} aria-describedby={isTaken ? 'flag-key-taken' : undefined} />
