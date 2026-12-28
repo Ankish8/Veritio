@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { unstable_cache } from 'next/cache'
+import { withoutPrivateNotes } from '@/lib/ai-interview/private-notes'
 import { createServiceRoleClient } from '@/lib/supabase/server'
 
 interface StudyBranding {
@@ -23,7 +24,7 @@ async function readStudyMetadata(studyCode: string) {
   // Match either share_code or url_slug in a single query.
   const { data, error } = await supabase
     .from('studies')
-    .select('title, description, branding')
+    .select('title, description, branding, study_type, settings')
     .or(`share_code.eq.${studyCode},url_slug.eq.${studyCode}`)
     .limit(1)
     .maybeSingle()
@@ -35,7 +36,7 @@ async function readStudyMetadata(studyCode: string) {
     })
   }
 
-  return data
+  return data && withoutPrivateNotes(data)
 }
 
 const getCachedStudyMetadata = unstable_cache(readStudyMetadata, ['participant-study-metadata'], {

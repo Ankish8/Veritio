@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { nanoid } from 'nanoid'
+import { emptyGuide } from '@veritio/interview-engine'
 import type { Database } from '@veritio/study-types'
 import { toJson } from '../lib/supabase/json-utils'
 import type { Study, StudyInsert, StudyUpdate } from './types'
@@ -21,8 +22,9 @@ import {
 } from '../lib/analysis/participant-analysis-counts'
 import { ensureLiveWebsiteSnippetId } from '../lib/live-website/snippet-id'
 import { getPostHogClient } from '../lib/posthog'
+import { GUIDE_LIMITS } from '../lib/ai-interview/guide-limits'
 import { canUseInterviews } from './ai-interview/access'
-import { requireLaunchableInterview } from './ai-interview/guide'
+import { requireLaunchableInterview, saveGuide } from './ai-interview/guide'
 import { InterviewError } from './ai-interview/errors'
 
 type SupabaseClientType = SupabaseClient<Database>
@@ -450,6 +452,13 @@ export async function createStudy(
       return { data: null, error: new Error('Project not found') }
     }
     return { data: null, error: new Error(error.message) }
+  }
+
+  // Whoever creates it is asked what they want to learn, which is the goal of an interview.
+  // This only saves them typing, so the study is fine without it.
+  if (study.study_type === 'ai_interview' && study.description) {
+    const goal = study.description.slice(0, GUIDE_LIMITS.goal.max)
+    await saveGuide(supabase, study.id, { ...emptyGuide(), goal }).catch(() => {})
   }
 
   return { data: study, error: null }

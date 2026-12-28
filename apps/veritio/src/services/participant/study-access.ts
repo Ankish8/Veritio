@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@veritio/study-types'
+import { withoutPrivateNotes } from '../../lib/ai-interview/private-notes'
 import { getMotiaSupabaseClient } from '../../lib/supabase/motia-client'
 import { assignVariant, getABTestsForStudy } from '../ab-test-service'
 import { sanitizeLiveWebsiteTasks } from '../snippet/sanitize-task-instructions'
@@ -288,7 +289,7 @@ export async function getStudyByShareCode(
   // SECURITY: drop `password` and the owner — everything below is serialized to the client.
   const { password: _studyPassword, user_id: _ownerId, ...studyColumns } = studyBasic
   const study = {
-    ...studyColumns,
+    ...withoutPrivateNotes({ ...studyColumns, study_type: studyType }),
     ...(interview && { interview }),
     cards: cardsResult.data || [],
     categories: categoriesResult.data || [],

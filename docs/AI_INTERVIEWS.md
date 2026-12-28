@@ -11,7 +11,7 @@ provider. See [Set it up](#set-it-up).
 
 | Step | What happens |
 | --- | --- |
-| Create | "AI Interview" is in the create menu for everyone who was let in. |
+| Create | "AI Interview" is in the create menu for everyone who was let in. The description they type there becomes the first version of the goal. |
 | Write the guide | The builder has an Interview tab: the goal, the language (English or Hindi), the length (10 to 45 minutes) and up to 30 questions. AI can suggest questions for the goal. The guide is saved while it is being written, so it can be unfinished. |
 | Try it | The preview holds a real interview. It never counts as a result. |
 | Launch | Needs a finished guide, also when a paused study is resumed. `guideProblems` says what is missing, and only its errors stop a launch. |
@@ -55,6 +55,9 @@ is marked "May need help", even if the person left before the end.
 - The goal, what a good answer covers, and questions that were not asked yet never reach a
   participant's browser. The guide has its own table because a study's `settings` do reach it, and
   `services/ai-interview/view.ts` builds what participants get field by field.
+- A study's description, purpose and requirements often say what the team hopes to learn. For an
+  interview they only leave the server when the welcome page shows them, and the link preview
+  follows the same rule (`lib/ai-interview/private-notes.ts`).
 - The interviewer never explains the study. When someone asks what it is about, why it asks, or what
   happens with their answers, it says that it can't answer that here and that the research team will
   see the question. It also makes no promises about their data.

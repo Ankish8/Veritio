@@ -158,6 +158,31 @@ describe('an AI interview that nobody can take', () => {
   })
 })
 
+describe('what the researcher noted about an AI interview', () => {
+  const notes = { description: 'Find out why people cancel', purpose: '<p>Cut cancellations</p>', participant_requirements: 'Cancelled last month' }
+  const payload = async (study: Record<string, unknown>) => {
+    vi.mocked(getInterviewSummary).mockResolvedValue({ minutes: 20, language: 'en', ready: true })
+    const { client } = fullStudyClient({ id: 'study-5', title: 'Subscriptions', status: 'active', password: null, ...notes, ...study })
+    const { data } = await getStudyByShareCode(client as never, 'interview')
+    return data
+  }
+
+  it('stays on the server', async () => {
+    const data = await payload({ study_type: 'ai_interview', settings: {} })
+    expect(data).toMatchObject({ title: 'Subscriptions', description: null, purpose: null, participant_requirements: null })
+    expect(JSON.stringify(data)).not.toMatch(/cancel/i)
+  })
+
+  it('reaches people when it is on the welcome page', async () => {
+    const welcome = { includeDescription: true, includeParticipantRequirements: true }
+    expect(await payload({ study_type: 'ai_interview', settings: { studyFlow: { welcome } } })).toMatchObject({ ...notes, purpose: null })
+  })
+
+  it('is sent as before for the other types', async () => {
+    expect(await payload({ study_type: 'survey', settings: {} })).toMatchObject(notes)
+  })
+})
+
 describe('participant study payload', () => {
   const activeStudy = {
     id: 'study-3',
