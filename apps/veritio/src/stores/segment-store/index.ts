@@ -26,6 +26,7 @@
 
 export {
   useSegmentStore,
+  parseConditions,
   // Selectors
   selectFilteredCount,
   useFilteredCount,

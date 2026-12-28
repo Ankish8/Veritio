@@ -143,7 +143,7 @@ export function matchesCondition(
       const question = flowQuestions.find(q => q.id === condition.questionId)
 
       // Handle different response types based on question type
-      if (question?.question_type === 'checkbox' || question?.question_type === 'multiple_choice') {
+      if (question?.question_type === 'checkbox' || question?.question_type === 'multiple_choice' || question?.question_type === 'image_choice') {
         // Checkbox/multi-select responses can be arrays or objects with optionIds
         let selectedOptions: string[] = []
 
@@ -158,6 +158,13 @@ export function matchesCondition(
           }
         }
 
+        // An answer holds the ids of the options, a condition the label someone picked.
+        const options = (question.config as { options?: Array<{ id: string; label?: string }> } | null)?.options ?? []
+        selectedOptions = [
+          ...selectedOptions,
+          ...options.flatMap(({ id, label }) => (label && selectedOptions.includes(id) ? [label] : [])),
+        ]
+
         if (condition.operator === 'contains' && typeof condition.value === 'string') {
           return selectedOptions.includes(condition.value)
         }
@@ -166,6 +173,9 @@ export function matchesCondition(
         }
         if (condition.operator === 'equals' && typeof condition.value === 'string') {
           return selectedOptions.includes(condition.value)
+        }
+        if (condition.operator === 'not_equals' && typeof condition.value === 'string') {
+          return !selectedOptions.includes(condition.value)
         }
         return false
       }
@@ -187,14 +197,20 @@ export function matchesCondition(
 
         if (numValue === null || isNaN(numValue)) return false
 
+        // Someone types the value, so it can be a text.
+        const wanted = typeof condition.value === 'string' ? parseFloat(condition.value) : condition.value
+
         if (condition.operator === 'equals') {
-          return numValue === condition.value
+          return numValue === wanted
         }
-        if (condition.operator === 'greater_than' && typeof condition.value === 'number') {
-          return numValue > condition.value
+        if (condition.operator === 'not_equals') {
+          return numValue !== wanted
         }
-        if (condition.operator === 'less_than' && typeof condition.value === 'number') {
-          return numValue < condition.value
+        if (condition.operator === 'greater_than' && typeof wanted === 'number') {
+          return numValue > wanted
+        }
+        if (condition.operator === 'less_than' && typeof wanted === 'number') {
+          return numValue < wanted
         }
         if (condition.operator === 'between' && Array.isArray(condition.value)) {
           const [min, max] = condition.value as [number, number]
@@ -221,11 +237,13 @@ export function matchesCondition(
         strValue = String(responseValue)
       }
 
+      const isSame = strValue.toLowerCase() === String(condition.value).toLowerCase()
+
       if (condition.operator === 'equals') {
-        return strValue === condition.value
+        return isSame
       }
       if (condition.operator === 'not_equals') {
-        return strValue !== condition.value
+        return !isSame
       }
       if (condition.operator === 'contains' && typeof condition.value === 'string') {
         return strValue.toLowerCase().includes(condition.value.toLowerCase())

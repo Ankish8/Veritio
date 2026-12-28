@@ -106,7 +106,7 @@ export function useSegmentMetadata(
         text: q.question_text,
         type: q.question_type,
         section: q.section,
-        options: config?.options?.map((o) => o.label || o.value),
+        options: q.question_type === 'yes_no' ? ['Yes', 'No'] : config?.options?.map((o) => o.label || o.value),
       }
     })
   }, [flowQuestions])

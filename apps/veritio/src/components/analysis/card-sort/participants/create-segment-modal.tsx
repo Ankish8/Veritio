@@ -88,18 +88,15 @@ export function CreateSegmentModal({
     }
   }, [editingSegment])
 
-  const handleOpenChange = useCallback(
-    (newOpen: boolean) => {
-      if (newOpen && !editingSegment) {
-          setName('')
-        setDescription('')
-        setConditionsV2({ version: 2, groups: [] })
-        setError(null)
-      }
-      onOpenChange(newOpen)
-    },
-    [editingSegment, onOpenChange]
-  )
+  // The dialog is opened from outside, so it never hears about it itself.
+  useEffect(() => {
+    if (open && !editingSegment) {
+      setName('')
+      setDescription('')
+      setConditionsV2({ version: 2, groups: [] })
+      setError(null)
+    }
+  }, [open, editingSegment])
 
   const handleConditionsChange = useCallback((groups: SegmentConditionGroup[]) => {
     setConditionsV2((prev) => ({ ...prev, groups }))
@@ -144,13 +141,13 @@ export function CreateSegmentModal({
 
     try {
       await onSave(name.trim(), description.trim() || null, conditionsV2)
-      handleOpenChange(false)
+      onOpenChange(false)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save segment')
     } finally {
       setIsSaving(false)
     }
-  }, [name, description, conditionsV2, onSave, handleOpenChange])
+  }, [name, description, conditionsV2, onSave, onOpenChange])
 
   useEffect(() => {
     if (!open) return
@@ -174,7 +171,7 @@ export function CreateSegmentModal({
   const hasConditions = conditionsV2.groups.some((g) => g.conditions.length > 0)
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col overflow-hidden p-0">
         {/* Fixed Header */}
         <DialogHeader className="flex-shrink-0 px-6 pt-6 pb-4 border-b">
@@ -256,7 +253,7 @@ export function CreateSegmentModal({
 
         {/* Fixed Footer */}
         <DialogFooter className="flex-shrink-0 px-6 pt-4 pb-6 border-t bg-background">
-          <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={isSaving}>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSaving}>
             Cancel
             <EscapeHint variant="light" />
           </Button>
