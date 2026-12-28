@@ -29,7 +29,7 @@ export function InterviewFacts({ minutes, language }: Pick<InterviewSummary, 'mi
       <ul role="list" className="space-y-2.5">
         {facts.map(({ icon: Icon, text }) => (
           <li key={text} className="flex gap-3 leading-relaxed" style={{ color: 'var(--style-text-secondary, var(--muted-foreground))' }}>
-            <Icon aria-hidden className="mt-1 size-4.5 shrink-0" />
+            <Icon aria-hidden className="h-lh w-4.5 shrink-0" />
             {text}
           </li>
         ))}

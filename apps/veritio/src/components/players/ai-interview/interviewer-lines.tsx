@@ -42,7 +42,7 @@ export function InterviewerLines({ turns, showsName, language, shows, currentPos
               <div key={position} className="pt-1.5 first:pt-0">
                 <p
                   {...written}
-                  className="w-fit max-w-[60ch] text-lg leading-snug font-semibold break-words whitespace-pre-wrap"
+                  className="w-fit max-w-[60ch] text-lg leading-snug font-semibold wrap-anywhere whitespace-pre-wrap"
                   style={{ color: 'var(--style-text-primary)' }}
                 >
                   {text}
@@ -74,7 +74,7 @@ export function InterviewerLines({ turns, showsName, language, shows, currentPos
             <p
               key={position}
               {...written}
-              className="w-fit max-w-[60ch] leading-relaxed break-words whitespace-pre-wrap"
+              className="w-fit max-w-[60ch] leading-relaxed wrap-anywhere whitespace-pre-wrap"
               style={{ color: kind === 'welcome' ? 'var(--style-text-secondary)' : 'var(--style-text-primary)' }}
             >
               {text}
@@ -90,7 +90,7 @@ export function InterviewerLines({ turns, showsName, language, shows, currentPos
 function WithLinks({ text }: { text: string }) {
   return text.split(/(https?:\/\/\S*[^\s.,;:!?)])/).map((part, index) =>
     index % 2 === 1 ? (
-      <a key={index} href={part} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 focus-visible:bg-(--style-text-primary)/10">
+      <a key={index} href={part} target="_blank" rel="noopener noreferrer" className="py-1 underline underline-offset-2 focus-visible:bg-(--style-text-primary)/10">
         {part}
       </a>
     ) : (

@@ -62,7 +62,7 @@ function Picture({ show, onFail }: { show: Show; onFail: () => void }) {
         </DialogContent>
       </Dialog>
       {show.label && (
-        <figcaption dir="auto" className="mt-1.5 text-sm" style={{ color: 'var(--style-text-secondary)' }}>
+        <figcaption dir="auto" className="mt-1.5 text-sm break-words" style={{ color: 'var(--style-text-secondary)' }}>
           {show.label}
         </figcaption>
       )}

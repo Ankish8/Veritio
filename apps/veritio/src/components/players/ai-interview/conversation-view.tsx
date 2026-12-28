@@ -157,7 +157,7 @@ function PinnedQuestion({ text, language, show, onOpen }: PinnedQuestionProps) {
         <img {...getOptimizedImgProps(show.url, { width: 96, sizes: '36px' })} alt="" className="size-9 shrink-0 rounded object-cover" />
       )}
       <span className="sr-only">{t('goToQuestion')}: </span>
-      <span dir="auto" lang={language} className="line-clamp-2">
+      <span dir="auto" lang={language} className="line-clamp-2 wrap-anywhere">
         {text}
       </span>
     </button>
