@@ -2,13 +2,13 @@
 
 import { Label } from '@veritio/ui/components/label'
 import { useStudyFlowBuilderStore } from '@veritio/prototype-test/stores'
-import { cardSortInstructions, treeTestInstructions, prototypeTestInstructions, firstClickInstructions, firstImpressionInstructions, liveWebsiteTestInstructions } from '@veritio/prototype-test/lib/study-flow/defaults'
+import { cardSortInstructions, treeTestInstructions, prototypeTestInstructions, firstClickInstructions, firstImpressionInstructions, liveWebsiteTestInstructions, aiInterviewInstructions } from '@veritio/prototype-test/lib/study-flow/defaults'
 import { Button } from '@veritio/ui/components/button'
 import { RotateCcw, ExternalLink } from 'lucide-react'
 import { CollaborativeField, CollaborativeRichText } from './collaborative-field'
 
 interface InstructionsSectionProps {
-  studyType: 'card_sort' | 'tree_test' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
   studyId: string
   onNavigateToContent?: () => void
 }
@@ -20,6 +20,7 @@ const STUDY_TYPE_LABELS = {
   first_click: { name: 'First-Click Testing', editLabel: 'Tasks' },
   first_impression: { name: 'First Impression Testing', editLabel: 'Designs' },
   live_website_test: { name: 'Live Website Testing', editLabel: 'Tasks' },
+  ai_interview: { name: 'AI Interview', editLabel: 'Interview' },
 } as const
 
 export function InstructionsSection({ studyType, studyId, onNavigateToContent }: InstructionsSectionProps) {
@@ -68,6 +69,13 @@ export function InstructionsSection({ studyType, studyId, onNavigateToContent }:
         title: 'Instructions',
         part1: liveWebsiteTestInstructions.part1,
         part2: liveWebsiteTestInstructions.part2,
+      })
+    } else if (studyType === 'ai_interview') {
+      updateInstructionsSettings({
+        enabled: true,
+        title: 'Instructions',
+        part1: aiInterviewInstructions.part1,
+        part2: aiInterviewInstructions.part2,
       })
     }
   }

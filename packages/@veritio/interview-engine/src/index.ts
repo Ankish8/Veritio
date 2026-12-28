@@ -1,3 +1,12 @@
+export {
+  emptyGuide,
+  guideDraftSchema,
+  guideProblems,
+  readyGuide,
+  type DraftQuestion,
+  type GuideDraft,
+  type GuideProblem,
+} from './draft'
 export { advance, startInterview } from './engine'
 export {
   CLOSING_ID,
@@ -29,3 +38,4 @@ export type {
   Turn,
   TurnKind,
 } from './types'
+export { newQuestionId, questionMessages, readQuestions, type QuestionBrief } from './write-questions'

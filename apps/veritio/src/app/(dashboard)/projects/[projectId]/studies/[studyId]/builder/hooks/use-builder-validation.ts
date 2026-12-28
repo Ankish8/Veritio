@@ -61,7 +61,8 @@ export function useBuilderValidation({
     | "prototype_test"
     | "first_click"
     | "first_impression"
-    | "live_website_test";
+    | "live_website_test"
+    | "ai_interview";
   const { validate } = useStudyValidation({ studyId, studyType });
 
   const openPreview = useCallback(

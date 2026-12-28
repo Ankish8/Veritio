@@ -18,7 +18,7 @@ const bodySchema = z.object({
   tag_ids: z.array(z.string().uuid()).optional(),
   project_ids: z.array(z.string().uuid()).optional(),
   study_types: z.array(z.enum([
-    'card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test'
+    'card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test', 'ai_interview'
   ])).optional(),
   statuses: z.array(z.enum(['draft', 'active', 'paused', 'completed'])).optional(),
   date_range: z.object({

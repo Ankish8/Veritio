@@ -1,6 +1,6 @@
 'use client'
 
-export type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression'
+export type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview'
 
 export interface TabInfo {
   id: string
@@ -47,6 +47,13 @@ export const STUDY_TYPE_TABS: Record<StudyType, TabInfo[]> = {
   first_impression: [
     { id: 'details', label: 'Details' },
     { id: 'first-impression-designs', label: 'Designs' },
+    { id: 'study-flow', label: 'Study Flow' },
+    { id: 'settings', label: 'Settings' },
+    { id: 'branding', label: 'Branding' },
+  ],
+  ai_interview: [
+    { id: 'details', label: 'Details' },
+    { id: 'interview-guide', label: 'Interview' },
     { id: 'study-flow', label: 'Study Flow' },
     { id: 'settings', label: 'Settings' },
     { id: 'branding', label: 'Branding' },

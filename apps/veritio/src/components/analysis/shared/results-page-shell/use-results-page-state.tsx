@@ -37,7 +37,8 @@ export interface UseResultsPageStateOptions {
     | "prototype_test"
     | "first_click"
     | "first_impression"
-    | "live_website_test";
+    | "live_website_test"
+    | "ai_interview";
   studyStatus: string;
   /** Overrides the type label in the info panel when study_type alone is ambiguous. */
   studyTypeLabel?: string;

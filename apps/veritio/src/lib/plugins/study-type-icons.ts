@@ -15,9 +15,12 @@ import {
   Globe,
   AppWindow,
   HelpCircle,
+  MessagesSquare,
   type LucideIcon,
 } from 'lucide-react'
+import { useCallback, useMemo } from 'react'
 import type { StudyType } from '@veritio/core'
+import { useFeatureFlag } from '@/hooks/use-feature-flag'
 
 /**
  * Map of study types to their icon components
@@ -30,6 +33,7 @@ export const STUDY_TYPE_ICONS: Record<StudyType, LucideIcon> = {
   prototype_test: Frame,
   first_impression: Eye,
   live_website_test: Globe,
+  ai_interview: MessagesSquare,
 }
 
 /**
@@ -54,6 +58,7 @@ export const STUDY_TYPE_NAMES: Record<StudyType, string> = {
   // getLiveWebsiteStudyLabel from lib/live-website/study-label when settings
   // are in hand; this neutral name is the fallback.
   live_website_test: 'Website Test',
+  ai_interview: 'AI Interview',
 }
 
 /**
@@ -74,6 +79,7 @@ export const STUDY_TYPE_SUBTITLES: Record<StudyType, string> = {
   prototype_test: 'Test clickable Figma prototypes',
   first_impression: 'Capture reactions to brief exposure',
   live_website_test: 'Heatmaps, recordings, JS tracking',
+  ai_interview: 'AI asks and follows up',
 }
 
 /**
@@ -94,6 +100,7 @@ export const STUDY_TYPE_DESCRIPTIONS: Record<StudyType, string> = {
   prototype_test: 'Test interactive Figma prototypes with real users to validate designs',
   first_impression: 'Capture immediate reactions by showing designs for a brief moment',
   live_website_test: 'Test any live website to capture authentic user interactions and feedback',
+  ai_interview: 'An AI interviewer asks your questions, follows up on the answers and gives you full transcripts',
 }
 
 /**
@@ -114,6 +121,7 @@ export const ALL_STUDY_TYPES: StudyType[] = [
   'prototype_test',
   'first_impression',
   'live_website_test',
+  'ai_interview',
 ]
 
 /**
@@ -216,18 +224,40 @@ export const USE_CASES: UseCaseDefinition[] = [
     icon: ClipboardList,
     category: 'feedback',
   },
+  {
+    id: 'ai_interview',
+    studyType: 'ai_interview',
+    name: 'AI Interview',
+    subtitle: 'AI asks and follows up',
+    description: 'An AI interviewer asks your questions, follows up on the answers and gives you full transcripts',
+    icon: MessagesSquare,
+    category: 'feedback',
+  },
 ]
+
+/** Only shown to accounts that are allowed to use them, see /admin/feature-flags. */
+const FLAGGED_STUDY_TYPES: Partial<Record<StudyType, string>> = { ai_interview: 'ai_interview' }
+
+function useIsVisible(): (studyType: StudyType) => boolean {
+  const { enabled: interviewsEnabled } = useFeatureFlag('ai_interview')
+  return useCallback(
+    (studyType) => FLAGGED_STUDY_TYPES[studyType] === undefined || interviewsEnabled,
+    [interviewsEnabled]
+  )
+}
 
 /**
  * Returns all visible study types.
  */
 export function useVisibleStudyTypes(): StudyType[] {
-  return ALL_STUDY_TYPES
+  const isVisible = useIsVisible()
+  return useMemo(() => ALL_STUDY_TYPES.filter(isVisible), [isVisible])
 }
 
 /**
  * Returns all visible use cases.
  */
 export function useVisibleUseCases(): UseCaseDefinition[] {
-  return USE_CASES
+  const isVisible = useIsVisible()
+  return useMemo(() => USE_CASES.filter(({ studyType }) => isVisible(studyType)), [isVisible])
 }

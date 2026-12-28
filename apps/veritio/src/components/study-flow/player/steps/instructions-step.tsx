@@ -9,7 +9,7 @@ import { StepLayout, BrandedButton } from '../step-layout'
 import { RichContent } from '../rich-content'
 
 interface InstructionsStepProps {
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
   hasPracticeRound?: boolean
 }
 

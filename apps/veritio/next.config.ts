@@ -249,6 +249,7 @@ const nextConfig: NextConfig = {
       "@veritio/study-flow",
       "@veritio/card-sort",
       "@veritio/prototype-test",
+      "@veritio/interview-engine",
       "@veritio/analysis-shared",
       "@veritio/dashboard-common",
       "@veritio/swr-config",

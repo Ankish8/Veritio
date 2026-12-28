@@ -14,6 +14,7 @@ export const VALID_STUDY_TYPES = [
   'first_click',
   'first_impression',
   'live_website_test',
+  'ai_interview',
 ] as const
 
 /** Question type enum values used across tool definitions */

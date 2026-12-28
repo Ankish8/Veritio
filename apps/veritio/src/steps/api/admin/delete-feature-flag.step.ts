@@ -4,6 +4,7 @@ import { authMiddleware } from '../../../middlewares/auth.middleware'
 import { requireSuperadmin } from '../../../middlewares/superadmin.middleware'
 import { errorHandlerMiddleware } from '../../../middlewares/error-handler.middleware'
 import { getMotiaSupabaseClient } from '../../../lib/supabase/motia-client'
+import { forgetCachedFlags } from '../../../services/feature-flag-service'
 
 export const config = {
   name: 'AdminDeleteFeatureFlag',
@@ -46,6 +47,7 @@ export const handler = async (req: ApiRequest, { logger, enqueue }: ApiHandlerCo
     }
   }
 
+  forgetCachedFlags()
   enqueue({
     topic: 'admin-audit-log',
     data: { userId, action: 'feature_flag_deleted', resourceType: 'feature_flag', resourceId: flagId },

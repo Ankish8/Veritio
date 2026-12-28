@@ -20,7 +20,7 @@ import type { RefineSlots } from './sections/rich-text-refine-context'
 interface StudyFlowBuilderProps {
   studyId: string
   projectId?: string
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
   onNavigateToContent?: () => void
   onNavigateToTasks?: () => void
 }

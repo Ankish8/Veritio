@@ -61,7 +61,7 @@ export function readRecap(content: string): string {
 }
 
 /** Some models wrap their JSON in a code block or a sentence. */
-function readJson(content: string): Record<string, unknown> | null {
+export function readJson(content: string): Record<string, unknown> | null {
   const json = content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1)
   try {
     const value: unknown = JSON.parse(json)
@@ -71,6 +71,6 @@ function readJson(content: string): Record<string, unknown> | null {
   }
 }
 
-function asList(value: unknown): unknown[] {
+export function asList(value: unknown): unknown[] {
   return Array.isArray(value) ? value : []
 }

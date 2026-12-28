@@ -126,6 +126,11 @@ export function checkLine(line: string, context: LineContext): CheckedLine {
   return { ok: true, text }
 }
 
+/** For the researcher's own questions. */
+export function asksTwoThings(question: string): boolean {
+  return splitSentences(question).filter(endsWithQuestion).length > 1 || withoutSecondQuestion(question) !== question
+}
+
 /** Also when the other one had "You said ..." in front. */
 function isRepeat(question: string, others: readonly string[]): boolean {
   return others

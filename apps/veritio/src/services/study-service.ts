@@ -21,6 +21,8 @@ import {
 } from '../lib/analysis/participant-analysis-counts'
 import { ensureLiveWebsiteSnippetId } from '../lib/live-website/snippet-id'
 import { getPostHogClient } from '../lib/posthog'
+import { canUseInterviews } from './ai-interview/access'
+import { InterviewError } from './ai-interview/errors'
 
 type SupabaseClientType = SupabaseClient<Database>
 
@@ -267,7 +269,7 @@ export async function createStudy(
   supabase: SupabaseClientType,
   projectId: string,
   userId: string,
-  input: { title: string; study_type: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'; description?: string | null },
+  input: { title: string; study_type: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'; description?: string | null },
   userDefaults?: StudyDefaults,
   initialSettings?: Record<string, unknown>
 ): Promise<{ data: Study | null; error: Error | null }> {
@@ -284,6 +286,10 @@ export async function createStudy(
 
   if (!allowed) {
     return { data: null, error: permissionDeniedError('creating a study', 'editor', userRole) }
+  }
+
+  if (input.study_type === 'ai_interview' && !(await canUseInterviews(userId))) {
+    return { data: null, error: new InterviewError('not_available') }
   }
 
   let defaultSettings: Record<string, boolean | string | number | null>
@@ -366,6 +372,11 @@ export async function createStudy(
         mode: 'url_only',
       }
       welcomeMessage = 'Welcome! In this study, you will complete tasks on a live website.'
+      break
+    case 'ai_interview':
+      // Everything an interview needs is in its guide. Settings are sent to participants' browsers.
+      defaultSettings = {}
+      welcomeMessage = 'Welcome! In this study, an AI interviewer will ask you a few questions about your experiences.'
       break
   }
 

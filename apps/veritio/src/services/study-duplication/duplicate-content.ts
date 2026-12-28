@@ -16,6 +16,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { planBrandingAssetDuplication } from './branding-assets'
 import type { BrandingSettings } from '../../components/builders/shared/types'
+import { canUseInterviews } from '../ai-interview/access'
+import { InterviewError } from '../ai-interview/errors'
+import { copyGuide } from '../ai-interview/guide'
 
 export interface DuplicationCounts {
   cards: number
@@ -24,6 +27,7 @@ export interface DuplicationCounts {
   tasks: number
   flow_questions: number
   branding_assets: number
+  interview_questions: number
 }
 
 export interface DuplicationLogger {
@@ -54,7 +58,7 @@ export async function duplicateStudyContent(
       (db as any).from('tree_nodes').select('*').eq('study_id', originalStudyId).order('position'),
       (db as any).from('tasks').select('*').eq('study_id', originalStudyId).order('position'),
       (db as any).from('study_flow_questions').select('*').eq('study_id', originalStudyId).order('position'),
-      (db as any).from('studies').select('branding').eq('id', originalStudyId).single(),
+      (db as any).from('studies').select('branding, study_type').eq('id', originalStudyId).single(),
     ])
 
   const originalCards = cardsResult.data || []
@@ -195,6 +199,12 @@ export async function duplicateStudyContent(
     logger.info(`Duplicated ${newQuestions.length} flow questions`)
   }
 
+  let interviewQuestions = 0
+  if (studyResult.data?.study_type === 'ai_interview') {
+    interviewQuestions = await copyGuide(supabase as any, originalStudyId, newStudyId)
+    logger.info(`Duplicated an interview guide with ${interviewQuestions} questions`)
+  }
+
   return {
     cards: originalCards.length,
     categories: originalCategories.length,
@@ -202,6 +212,7 @@ export async function duplicateStudyContent(
     tasks: originalTasks.length,
     flow_questions: originalFlowQuestions.length,
     branding_assets: brandingPlan.copies.length,
+    interview_questions: interviewQuestions,
   }
 }
 
@@ -216,7 +227,7 @@ export async function createStudyDuplicateShell(
   supabase: SupabaseClient,
   originalStudyId: string,
   title?: string,
-): Promise<{ id: string; title: string; project_id: string; study_type: string }> {
+): Promise<{ id: string; title: string; project_id: string; user_id: string | null; study_type: string }> {
   const { data: original, error: readError } = await (supabase as any)
     .from('studies')
     .select('*')
@@ -224,6 +235,9 @@ export async function createStudyDuplicateShell(
     .single()
 
   if (readError || !original) throw new Error('Study not found')
+  if (original.study_type === 'ai_interview' && !(await canUseInterviews(original.user_id))) {
+    throw new InterviewError('not_available')
+  }
 
   const { data: created, error: createError } = await (supabase as any)
     .from('studies')

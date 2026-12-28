@@ -113,6 +113,41 @@ export const RATE_LIMIT_CONFIG: Record<RateLimitTier, RateLimitConfig> = {
     blockDuration: 15 * 60,
   },
 
+  // AI interviews: new interviews from one address. High, because a whole
+  // classroom or office can share one.
+  'interview-start-ip': {
+    points: 200, // 200 per hour
+    duration: 60 * 60,
+    blockDuration: 0,
+  },
+
+  'interview-start-study': {
+    points: 500, // 500 per day
+    duration: 24 * 60 * 60,
+    blockDuration: 0,
+  },
+
+  // Answers and button presses in one interview.
+  'interview-step': {
+    points: 40, // 40 per minute
+    duration: 60,
+    blockDuration: 0,
+  },
+
+  // A researcher trying their own interview.
+  'interview-test': {
+    points: 50, // 50 per day
+    duration: 24 * 60 * 60,
+    blockDuration: 0,
+  },
+
+  // Interview guides written by the AI.
+  'interview-draft': {
+    points: 30, // 30 per hour
+    duration: 60 * 60,
+    blockDuration: 0,
+  },
+
   // Global limit - overall cap per IP regardless of auth status
   'global': {
     points: 600, // 600 requests per minute per IP

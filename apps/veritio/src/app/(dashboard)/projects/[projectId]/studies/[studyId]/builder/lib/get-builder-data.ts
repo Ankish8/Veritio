@@ -177,6 +177,7 @@ export async function getBuilderDataForStudy(
     | 'prototype_test'
     | 'first_click'
     | 'first_impression'
+    | 'ai_interview'
     | 'survey'
   const content = await fetchContentByType(supabase, studyId, studyType, study)
 

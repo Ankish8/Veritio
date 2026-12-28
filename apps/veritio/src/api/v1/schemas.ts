@@ -86,6 +86,7 @@ export const STUDY_TYPES = [
   "first_click",
   "first_impression",
   "live_website_test",
+  "ai_interview",
 ] as const;
 
 export const STUDY_STATUSES = ["draft", "active", "paused", "completed"] as const;

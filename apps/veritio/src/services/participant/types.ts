@@ -1,5 +1,6 @@
 import type { Json, PrototypeTestPrototype, PrototypeTestFrame, PrototypeTestTask, FirstClickTask, FirstClickImage, FirstClickAOI } from '@veritio/study-types'
 import type { SurveyRule } from '../../lib/supabase/survey-rules-types'
+import type { InterviewSummary } from '../../lib/ai-interview/types'
 
 /**
  * First-click task with nested image and AOIs for participant view
@@ -52,6 +53,8 @@ export interface StudyForParticipation {
   }>
   // First-click test data (only for first_click type)
   first_click_tasks?: FirstClickTaskForParticipation[]
+  // Only for ai_interview. The interview guide itself is never sent.
+  interview?: InterviewSummary
 }
 
 /**

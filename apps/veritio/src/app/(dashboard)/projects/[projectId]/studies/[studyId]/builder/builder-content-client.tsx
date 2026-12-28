@@ -37,7 +37,8 @@ type StudyType =
   | "prototype_test"
   | "first_click"
   | "first_impression"
-  | "live_website_test";
+  | "live_website_test"
+  | "ai_interview";
 
 interface BuilderContentClientProps {
   projectId: string;

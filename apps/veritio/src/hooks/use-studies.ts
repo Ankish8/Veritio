@@ -41,7 +41,7 @@ export interface StudyWithCount {
   folder_id: string | null
 }
 
-type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
 
 const studiesConfig = createScopedArrayCRUDConfig<StudyWithCount>({
   name: 'study',

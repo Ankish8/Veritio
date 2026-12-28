@@ -89,7 +89,8 @@ export interface ResultsPageShellProps {
     | "prototype_test"
     | "first_click"
     | "first_impression"
-    | "live_website_test";
+    | "live_website_test"
+    | "ai_interview";
   studyStatus: string;
   shareCode: string;
   studyDescription: string | null;

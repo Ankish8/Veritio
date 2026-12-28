@@ -6,7 +6,7 @@ import type { EventHandlerContext } from '../../lib/motia/types'
 
 const inputSchema = z.object({
   studyId: z.string().uuid(),
-  studyType: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test']),
+  studyType: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test', 'ai_interview']),
   userId: z.string(),
 })
 

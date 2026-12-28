@@ -35,7 +35,7 @@ export interface StudyMeta {
 export interface InitializeConfig {
   studyId: string
   participantId: string
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview'
   settings: StudyFlowSettings
   screeningQuestions: StudyFlowQuestion[]
   preStudyQuestions: StudyFlowQuestion[]
@@ -53,7 +53,7 @@ export interface StudyFlowPlayerState {
   studyId: string | null
   participantId: string | null
   sessionToken: string | null  // For audio recording authentication
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | null
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview' | null
 
   // Flow configuration
   flowSettings: StudyFlowSettings
@@ -206,7 +206,7 @@ export const SURVEY_STEP_ORDER: FlowStep[] = [
   'survey',
   'thank_you',
 ]
-export function getStepOrder(studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | null): FlowStep[] {
+export function getStepOrder(studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview' | null): FlowStep[] {
   if (studyType === 'survey') return SURVEY_STEP_ORDER
   return ACTIVITY_STEP_ORDER
 }

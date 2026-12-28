@@ -388,6 +388,7 @@ export const listContentTypes: RouteDefinition = {
           "first_click",
           "first_impression",
           "live_website_test",
+          "ai_interview",
         ])
         .optional()
         .describe("Only return content types valid for this study type."),

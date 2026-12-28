@@ -5,6 +5,8 @@ import { authMiddleware } from '../../../middlewares/auth.middleware'
 import { requireStudyManager } from '../../../middlewares/permissions.middleware'
 import { errorHandlerMiddleware } from '../../../middlewares/error-handler.middleware'
 import { getMotiaSupabaseClient } from '../../../lib/supabase/motia-client'
+import { classifyError } from '../../../lib/api/classify-error'
+import { createStudyDuplicateShell } from '../../../services/study-duplication/duplicate-content'
 
 export const config = {
   name: 'DuplicateStudy',
@@ -31,49 +33,14 @@ const bodySchema = z
   })
   .optional()
 
-export const handler = async (req: ApiRequest, { logger: _logger, enqueue }: ApiHandlerContext) => {
+export const handler = async (req: ApiRequest, { logger, enqueue }: ApiHandlerContext) => {
   const params = paramsSchema.parse(req.pathParams)
   const body = bodySchema.parse(req.body || {})
   const supabase = getMotiaSupabaseClient()
 
-  const { data: originalStudy, error: studyError } = await supabase
-    .from('studies')
-    .select('*')
-    .eq('id', params.studyId)
-    .single()
-
-  if (studyError || !originalStudy) {
-    return {
-      status: 404,
-      body: { error: 'Study not found' },
-    }
-  }
-
-  const newTitle = body?.title || `${originalStudy.title} (Copy)`
-
-  const { data: newStudy, error: createError } = await supabase
-    .from('studies')
-    .insert({
-      project_id: originalStudy.project_id,
-      user_id: originalStudy.user_id,
-      study_type: originalStudy.study_type,
-      title: newTitle,
-      description: originalStudy.description,
-      status: 'draft', // Always start as draft
-      settings: originalStudy.settings,
-      welcome_message: originalStudy.welcome_message,
-      thank_you_message: originalStudy.thank_you_message,
-      branding: originalStudy.branding,
-      // Don't copy: share_code (auto-generated), launched_at, closed_at
-    })
-    .select()
-    .single()
-
-  if (createError || !newStudy) {
-    return {
-      status: 500,
-      body: { error: 'Failed to create duplicate study' },
-    }
+  const newStudy = await createStudyDuplicateShell(supabase, params.studyId, body?.title).catch((error: Error) => error)
+  if (newStudy instanceof Error) {
+    return classifyError(newStudy, logger, 'Duplicate study', { fallbackMessage: 'Failed to create duplicate study' })
   }
 
   enqueue({
@@ -81,7 +48,7 @@ export const handler = async (req: ApiRequest, { logger: _logger, enqueue }: Api
     data: {
       originalStudyId: params.studyId,
       newStudyId: newStudy.id,
-      userId: originalStudy.user_id,
+      userId: newStudy.user_id,
     },
   }).catch(() => {})
 

@@ -10,7 +10,7 @@ import { getStepOrder } from './types'
  */
 export function determineStartStep(
   settings: StudyFlowSettings,
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test',
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview',
   screeningQuestions: StudyFlowQuestion[],
   preStudyQuestions: StudyFlowQuestion[],
   surveyQuestions: StudyFlowQuestion[]
@@ -52,7 +52,7 @@ export function determineStartStep(
  */
 export function findNextStep(
   currentStep: FlowStep,
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | null,
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview' | null,
   isStepEnabled: (step: FlowStep) => boolean
 ): FlowStep {
   const stepOrder = getStepOrder(studyType)
@@ -79,7 +79,7 @@ export function findNextStep(
  */
 export function findPreviousStep(
   currentStep: FlowStep,
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | null,
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview' | null,
   isStepEnabled: (step: FlowStep) => boolean
 ): FlowStep | null {
   const stepOrder = getStepOrder(studyType)
@@ -114,7 +114,7 @@ export function isStepEnabled(
   preStudyQuestions: StudyFlowQuestion[],
   postStudyQuestions: StudyFlowQuestion[],
   surveyQuestions: StudyFlowQuestion[],
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | null,
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview' | null,
   hiddenSections: Set<FlowSection>
 ): boolean {
   switch (step) {

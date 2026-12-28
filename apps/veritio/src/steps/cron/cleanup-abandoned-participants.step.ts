@@ -1,6 +1,7 @@
 import type { StepConfig } from '@/lib/motia/types'
 import { getMotiaSupabaseClient } from '../../lib/supabase/motia-client'
 import type { EventHandlerContext } from '../../lib/motia/types'
+import { participantsWithOpenInterviews } from '../../services/ai-interview/session'
 
 export const config = {
   name: 'CleanupAbandonedParticipants',
@@ -34,7 +35,7 @@ export const handler = async (_input: unknown, { logger }: EventHandlerContext) 
 
     logger.info(`Found ${staleCount} stale participants, fetching details`)
 
-    const { data: staleParticipants, error: fetchError } = await supabase
+    const { data: inProgressParticipants, error: fetchError } = await supabase
       .from('participants')
       .select('id, study_id, started_at')
       .eq('status', 'in_progress')
@@ -45,7 +46,12 @@ export const handler = async (_input: unknown, { logger }: EventHandlerContext) 
       return
     }
 
-    if (!staleParticipants || staleParticipants.length === 0) {
+    // People can take a break from an AI interview and carry on later. If this
+    // list can't be loaded, nobody is marked: the next run is only an hour away.
+    const openInterviews = await participantsWithOpenInterviews(supabase)
+    const staleParticipants = (inProgressParticipants ?? []).filter((p) => !openInterviews.has(p.id))
+
+    if (staleParticipants.length === 0) {
       logger.info('No stale participants found')
       return
     }

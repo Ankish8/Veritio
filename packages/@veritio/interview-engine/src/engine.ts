@@ -330,9 +330,9 @@ async function tryAgain(draft: Draft, question: GuideQuestion, { status, line }:
 }
 
 function sayAndReturnToQuestion(draft: Draft, text: string): void {
-  const pending = said(draft).findLast(
-    ({ kind, questionId }) => questionId === draft.state.currentId && (kind === 'question' || kind === 'follow_up')
-  )
+  const pending = said(draft)
+    .filter(({ kind, questionId }) => questionId === draft.state.currentId && (kind === 'question' || kind === 'follow_up'))
+    .at(-1)
   say(draft, 'clarification', text)
   if (endsWithQuestion(text)) return
   if (pending) say(draft, pending.kind, pending.text)
@@ -467,7 +467,9 @@ function waitForThem(draft: Draft): void {
 const WORTH_REPEATING: readonly TurnKind[] = ['question', 'follow_up', 'clarification', 'recap', 'last_word', 'check_in']
 
 function repeatLast(draft: Draft): void {
-  const last = said(draft).findLast(({ kind }) => WORTH_REPEATING.includes(kind))
+  const last = said(draft)
+    .filter(({ kind }) => WORTH_REPEATING.includes(kind))
+    .at(-1)
   if (last) say(draft, last.kind, last.text)
 }
 

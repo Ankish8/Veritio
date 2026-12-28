@@ -2,11 +2,11 @@ import type { StepConfig } from '@/lib/motia/types'
 import type { ApiHandlerContext, ApiRequest } from '../../../lib/motia/types'
 import { authMiddleware } from '../../../middlewares/auth.middleware'
 import { errorHandlerMiddleware } from '../../../middlewares/error-handler.middleware'
-import { isFeatureEnabled } from '../../../services/feature-flag-service'
+import { isFeatureEnabledFor } from '../../../services/feature-flag-service'
 
 export const config = {
   name: 'CheckFeatureFlag',
-  description: 'Check if a feature flag is enabled',
+  description: 'Check if a feature flag is enabled for the signed-in user',
   triggers: [{
     type: 'http',
     method: 'GET',
@@ -27,7 +27,7 @@ export const handler = async (req: ApiRequest, { logger }: ApiHandlerContext) =>
     }
   }
 
-  const enabled = await isFeatureEnabled(key, logger)
+  const enabled = await isFeatureEnabledFor(key, req.headers['x-user-id'] as string, logger)
 
   return {
     status: 200,

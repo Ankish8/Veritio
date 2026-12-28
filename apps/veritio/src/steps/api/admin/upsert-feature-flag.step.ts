@@ -5,15 +5,16 @@ import { authMiddleware } from '../../../middlewares/auth.middleware'
 import { requireSuperadmin } from '../../../middlewares/superadmin.middleware'
 import { errorHandlerMiddleware } from '../../../middlewares/error-handler.middleware'
 import { getMotiaSupabaseClient } from '../../../lib/supabase/motia-client'
+import { FEATURE_FLAG_SCOPES, forgetCachedFlags } from '../../../services/feature-flag-service'
 
 const bodySchema = z.object({
   id: z.string().uuid().optional(),
   key: z.string().min(1),
   name: z.string().min(1),
-  description: z.string().optional(),
+  description: z.string().nullable().optional(),
   enabled: z.boolean(),
-  scope: z.string().optional(),
-  scopeIds: z.array(z.string()).optional(),
+  scope: z.enum(FEATURE_FLAG_SCOPES).optional(),
+  scopeIds: z.array(z.string().trim().min(1)).max(500).optional(),
 })
 
 export const config = {
@@ -38,14 +39,16 @@ export const handler = async (req: ApiRequest, { logger, enqueue }: ApiHandlerCo
 
   const supabase = getMotiaSupabaseClient()
 
+  // Only what was sent. The on/off switch sends nothing else, and it must not
+  // open a flag to everyone by dropping the list of who may use it.
   const record: Record<string, unknown> = {
     key: body.key,
     name: body.name,
-    description: body.description ?? null,
     enabled: body.enabled,
-    scope: body.scope ?? null,
-    scope_ids: body.scopeIds ?? null,
     updated_at: new Date().toISOString(),
+    ...(body.description !== undefined && { description: body.description }),
+    ...(body.scope !== undefined && { scope: body.scope }),
+    ...(body.scopeIds !== undefined && { scope_ids: body.scopeIds }),
   }
 
   if (body.id) {
@@ -65,6 +68,7 @@ export const handler = async (req: ApiRequest, { logger, enqueue }: ApiHandlerCo
       }
     }
 
+    forgetCachedFlags()
     enqueue({
       topic: 'admin-audit-log',
       data: { userId, action: 'feature_flag_updated', resourceType: 'feature_flag', resourceId: body.id, metadata: { key: body.key } },
@@ -89,6 +93,7 @@ export const handler = async (req: ApiRequest, { logger, enqueue }: ApiHandlerCo
       }
     }
 
+    forgetCachedFlags()
     enqueue({
       topic: 'admin-audit-log',
       data: { userId, action: 'feature_flag_created', resourceType: 'feature_flag', resourceId: data.id, metadata: { key: body.key } },

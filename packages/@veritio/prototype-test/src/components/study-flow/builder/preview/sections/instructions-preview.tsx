@@ -6,7 +6,7 @@ import type { StudyFlowSettings } from '@veritio/prototype-test/lib/supabase/stu
 
 interface InstructionsPreviewProps {
   settings: StudyFlowSettings['activityInstructions']
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
 }
 
 export function InstructionsPreview({ settings, studyType }: InstructionsPreviewProps) {

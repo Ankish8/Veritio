@@ -21,7 +21,7 @@ import { defaultStudyFlowSettings } from '../../../lib/study-flow/defaults'
 import type { StudyMeta } from '../types'
 // TYPES
 
-export type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression'
+export type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview'
 
 export interface PlayerContextState {
   // Study identification

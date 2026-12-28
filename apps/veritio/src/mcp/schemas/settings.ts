@@ -197,6 +197,8 @@ export const SETTINGS_BY_TYPE = {
   first_click: firstClickSettings,
   first_impression: firstImpressionSettings,
   live_website_test: liveWebsiteSettings,
+  // The length, language and questions are part of the interview guide.
+  ai_interview: z.object({}).strict(),
 } as const
 
 export type SettingsStudyType = keyof typeof SETTINGS_BY_TYPE

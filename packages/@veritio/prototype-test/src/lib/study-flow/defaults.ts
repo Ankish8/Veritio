@@ -12,6 +12,7 @@ import {
   firstClickInstructions,
   firstImpressionInstructions,
   liveWebsiteTestInstructions,
+  aiInterviewInstructions,
 } from '@veritio/study-flow'
 
 export const defaultWelcomeSettings: StudyFlowSettings['welcome'] = {
@@ -741,6 +742,7 @@ export {
   firstClickInstructions,
   firstImpressionInstructions,
   liveWebsiteTestInstructions,
+  aiInterviewInstructions,
 }
 
 /**
@@ -752,7 +754,7 @@ export function migrateToStudyFlowSettings(
   welcomeMessage?: string | null,
   thankYouMessage?: string | null,
   existingSettings?: Partial<StudyFlowSettings>,
-  studyType?: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType?: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
 ): StudyFlowSettings {
   const settings = createStudyFlowSettings(existingSettings)
 
@@ -794,6 +796,10 @@ export function migrateToStudyFlowSettings(
       settings.activityInstructions.enabled = true
       settings.activityInstructions.part1 = liveWebsiteTestInstructions.part1
       settings.activityInstructions.part2 = liveWebsiteTestInstructions.part2
+    } else if (studyType === 'ai_interview') {
+      settings.activityInstructions.enabled = true
+      settings.activityInstructions.part1 = aiInterviewInstructions.part1
+      settings.activityInstructions.part2 = aiInterviewInstructions.part2
     }
   }
 

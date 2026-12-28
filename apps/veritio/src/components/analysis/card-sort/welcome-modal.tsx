@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Layers3, GitBranch, ClipboardList, Frame, MousePointer, Eye, Globe } from 'lucide-react'
+import { Layers3, GitBranch, ClipboardList, Frame, MousePointer, Eye, Globe, MessagesSquare } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 
 interface WelcomeModalProps {
   studyId: string
-  studyType?: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType?: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
 }
 
 const modalContent = {
@@ -58,6 +58,12 @@ const modalContent = {
     description: 'See how participants interact with your live website.',
     details: 'Analyze task completion, click events, scroll depth, and session recordings to optimize your site.',
     icon: Globe,
+  },
+  ai_interview: {
+    title: 'AI Interview Results',
+    description: 'Read what people said, in their own words.',
+    details: 'Go through each interview, or compare everyone\'s answers to the same question.',
+    icon: MessagesSquare,
   },
 }
 

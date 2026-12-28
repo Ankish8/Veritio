@@ -210,6 +210,12 @@ export const liveWebsiteTestInstructions = {
   part2: undefined,
 }
 
+export const aiInterviewInstructions = {
+  part1: `<p>You're about to have a short conversation about your experiences.</p>
+<p>There are no right or wrong answers. Answer in your own words, and share as much as you like.</p>`,
+  part2: undefined,
+}
+
 /** Strip empty-string values so they don't override defaults during merge */
 function stripEmpty<T extends object>(obj: T | undefined): Partial<T> {
   if (!obj) return {}
@@ -253,6 +259,7 @@ const STUDY_TYPE_INSTRUCTIONS: Record<StudyType, { enabled: boolean; part1: stri
   first_impression: { enabled: true, ...firstImpressionInstructions },
   survey: { enabled: false, part1: '' },
   live_website_test: { enabled: true, ...liveWebsiteTestInstructions },
+  ai_interview: { enabled: true, ...aiInterviewInstructions },
 }
 
 export function getDefaultInstructions(studyType: StudyType): StudyFlowSettings['activityInstructions'] {

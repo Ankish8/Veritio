@@ -250,7 +250,7 @@ export function useBuilderTabs({
           <StudyFlowBuilder
             studyId={studyId}
             projectId={projectId}
-            studyType={(study?.study_type || 'card_sort') as 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'}
+            studyType={(study?.study_type || 'card_sort') as 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'}
             onNavigateToContent={isSurvey ? undefined : navigateToContent}
             onNavigateToTasks={isPrototypeTest ? navigateToTasks : undefined}
           />

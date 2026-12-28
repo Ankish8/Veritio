@@ -254,7 +254,8 @@ export function StudyPlayerClient({
       | "prototype_test"
       | "first_click"
       | "first_impression"
-      | "live_website_test",
+      | "live_website_test"
+      | "ai_interview",
   );
 
   // Force instructions for activity-based study types (not survey)
@@ -574,6 +575,7 @@ export function StudyPlayerClient({
       "first_click",
       "first_impression",
       "live_website_test",
+      "ai_interview",
     ].includes(study.study_type) &&
     !(
       study.study_type === "live_website_test" && shouldBlockMobile(rawSettings)

@@ -9,7 +9,7 @@ export interface WelcomeScreenProps {
   title: string
   message?: string | null
   estimatedDuration?: number | null
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview'
   onStart: () => void
   instructions?: string[]
   showDuration?: boolean
@@ -22,6 +22,7 @@ const STUDY_TYPE_LABELS: Record<WelcomeScreenProps['studyType'], string> = {
   prototype_test: 'Prototype Test',
   first_click: 'First Click Test',
   first_impression: 'First Impression Test',
+  ai_interview: 'AI Interview',
 }
 
 export function WelcomeScreen({

@@ -18,6 +18,7 @@ export type StudyType =
   | 'prototype_test'
   | 'first_click'
   | 'first_impression'
+  | 'ai_interview'
 
 /**
  * Condition tier classification for grouping in dropdown

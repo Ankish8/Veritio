@@ -5,7 +5,7 @@ import { cn } from '@veritio/ui'
 
 interface FlowActivityItemProps {
   title: string
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
   isActive: boolean
   onSelect: () => void
 }
@@ -65,7 +65,9 @@ export function FlowActivityItem({
                       ? 'Configure images and tasks'
                       : studyType === 'first_impression'
                         ? 'Configure design and questions'
-                        : 'Configure survey questions'}
+                        : studyType === 'ai_interview'
+                          ? 'Write the interview guide'
+                          : 'Configure survey questions'}
           </p>
         </div>
       </div>

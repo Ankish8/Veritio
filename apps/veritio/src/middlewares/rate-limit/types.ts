@@ -18,6 +18,11 @@ export type RateLimitTier =
   | 'ai-followup-participant'
   | 'ai-followup-study'
   | 'ai-followup-organization'
+  | 'interview-start-ip'
+  | 'interview-start-study'
+  | 'interview-step'
+  | 'interview-test'
+  | 'interview-draft'
   | 'global'
   | 'email'
 

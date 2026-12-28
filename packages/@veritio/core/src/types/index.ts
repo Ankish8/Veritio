@@ -13,6 +13,7 @@ export type StudyType =
   | 'first_click'
   | 'first_impression'
   | 'live_website_test'
+  | 'ai_interview'
 
 export type ClosingRuleType = 'none' | 'date' | 'participant_count' | 'both'
 

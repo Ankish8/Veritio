@@ -6,7 +6,7 @@ export type FlowSettings = StudyFlowSettings
 
 export interface FlowNavigatorProps {
   sections: SectionConfig[]
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
   activeFlowSection: ActiveFlowSection
   selectedQuestionId: string | null
   selectedDemographicSectionId: string | null

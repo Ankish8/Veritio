@@ -85,6 +85,7 @@
     "@veritio/card-sort": "workspace:*",
     "@veritio/core": "workspace:*",
     "@veritio/dashboard-common": "workspace:*",
+    "@veritio/interview-engine": "workspace:*",
     "@veritio/prototype-test": "workspace:*",
     "@veritio/study-flow": "workspace:*",
     "@veritio/study-types": "workspace:*",

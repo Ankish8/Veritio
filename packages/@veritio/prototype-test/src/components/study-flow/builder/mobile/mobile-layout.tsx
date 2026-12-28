@@ -22,7 +22,7 @@ interface MobileLayoutProps {
   activeSection: SectionConfig | undefined
   activeFlowSection: ActiveFlowSection
   currentSectionIndex: number
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
   studyId: string
   isSectionDisabled: boolean
   getSectionEnabled: (key?: string) => boolean

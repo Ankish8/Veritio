@@ -31,6 +31,7 @@ type StudyType =
   | 'first_click'
   | 'first_impression'
   | 'live_website_test'
+  | 'ai_interview'
 
 const playerChunkLoaders: Partial<Record<StudyType, () => Promise<unknown>>> = {
   card_sort: () => import('@/components/players/card-sort'),

@@ -1,12 +1,14 @@
 import { getMotiaSupabaseClient } from '../lib/supabase/motia-client'
 
-interface CachedFlag {
-  enabled: boolean
-  expiresAt: number
+interface FlagLogger {
+  error: (msg: string, meta?: Record<string, unknown>) => void
 }
 
 const FLAG_CACHE_TTL_MS = 60_000 // 60 seconds
-const flagCache = new Map<string, CachedFlag>()
+const flagCache = new Map<string, { flag: FeatureFlag | null; expiresAt: number }>()
+
+/** `user` takes user ids or email addresses in `scope_ids`, `organization` takes organization ids. */
+export const FEATURE_FLAG_SCOPES = ['global', 'user', 'organization'] as const
 
 export interface FeatureFlag {
   id: string
@@ -24,7 +26,7 @@ export interface FeatureFlag {
 /**
  * Get a feature flag by key from the database.
  */
-export async function getFeatureFlag(key: string, logger?: { error: (msg: string, meta?: Record<string, unknown>) => void }): Promise<FeatureFlag | null> {
+export async function getFeatureFlag(key: string, logger?: FlagLogger): Promise<FeatureFlag | null> {
   const supabase = getMotiaSupabaseClient()
 
   const { data, error } = await (supabase as any)
@@ -43,23 +45,46 @@ export async function getFeatureFlag(key: string, logger?: { error: (msg: string
   return data as FeatureFlag
 }
 
-/**
- * Check if a feature flag is enabled.
- * Uses an in-memory TTL cache (60s) to avoid hitting the database on every check.
- */
-export async function isFeatureEnabled(key: string, logger?: { error: (msg: string, meta?: Record<string, unknown>) => void }): Promise<boolean> {
+/** Uses an in-memory TTL cache (60s) to avoid hitting the database on every check. */
+async function getCachedFlag(key: string, logger?: FlagLogger): Promise<FeatureFlag | null> {
   const cached = flagCache.get(key)
-  if (cached && Date.now() < cached.expiresAt) {
-    return cached.enabled
-  }
+  if (cached && Date.now() < cached.expiresAt) return cached.flag
 
   const flag = await getFeatureFlag(key, logger)
-  const enabled = flag?.enabled ?? false
+  flagCache.set(key, { flag, expiresAt: Date.now() + FLAG_CACHE_TTL_MS })
+  return flag
+}
 
-  flagCache.set(key, {
-    enabled,
-    expiresAt: Date.now() + FLAG_CACHE_TTL_MS,
-  })
+/** So a change made in the admin panel counts right away on this server. */
+export function forgetCachedFlags(): void {
+  flagCache.clear()
+}
 
-  return enabled
+/** Is it on for this person? Either for everyone, or because they or their organization are on the list. */
+export async function isFeatureEnabledFor(key: string, userId: string, logger?: FlagLogger): Promise<boolean> {
+  const flag = await getCachedFlag(key, logger)
+  if (!flag?.enabled) return false
+  if (!flag.scope || flag.scope === 'global') return true
+
+  const allowed = (flag.scope_ids ?? []).map((id) => id.trim().toLowerCase()).filter(Boolean)
+  if (allowed.length === 0) return false
+  const supabase = getMotiaSupabaseClient() as any
+
+  if (flag.scope === 'user') {
+    if (allowed.includes(userId.toLowerCase())) return true
+    const { data } = await supabase.from('user').select('email').eq('id', userId).maybeSingle()
+    return typeof data?.email === 'string' && allowed.includes(data.email.toLowerCase())
+  }
+
+  if (flag.scope === 'organization') {
+    const { data } = await supabase
+      .from('organization_members')
+      .select('organization_id')
+      .eq('user_id', userId)
+      .in('organization_id', allowed)
+      .limit(1)
+    return (data?.length ?? 0) > 0
+  }
+
+  return false
 }

@@ -312,7 +312,7 @@ export function validateQuestionsSectionSettings(
 
 export function validateInstructionsSection(
   settings: ActivityInstructionsSettings,
-  _studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  _studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = []
 
@@ -367,7 +367,7 @@ export function validateThankYouSection(
 
 export function validateFlowSettings(
   flowSettings: StudyFlowSettings,
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test',
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview',
   screeningQuestions: StudyFlowQuestion[],
   preStudyQuestions: StudyFlowQuestion[],
   postStudyQuestions: StudyFlowQuestion[]

@@ -39,6 +39,7 @@ const DEFAULT_RULES: ErrorRule[] = [
   { pattern: 'authorized', status: 403, message: 'Not authorized' },
   { pattern: 'Access denied', status: 403, message: 'Access denied' },
   { pattern: 'access denied', status: 403, message: 'Access denied' },
+  { pattern: 'not available for this account', status: 403 },
   { pattern: 'only author', status: 403, message: 'Permission denied' },
   { pattern: 'Only owners', status: 403, message: 'Permission denied' },
   { pattern: 'Cannot remove', status: 403, message: 'Permission denied' },

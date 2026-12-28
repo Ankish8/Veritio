@@ -31,7 +31,7 @@ export interface DashboardStats {
 }
 
 export interface StudyTypeCount {
-  type: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression'
+  type: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview'
   count: number
 }
 
@@ -433,7 +433,7 @@ export async function listAllStudies(
   supabase: SupabaseClientType,
   userId: string,
   options: {
-    type?: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+    type?: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
     status?: 'draft' | 'active' | 'paused' | 'completed'
     search?: string
     archived?: boolean

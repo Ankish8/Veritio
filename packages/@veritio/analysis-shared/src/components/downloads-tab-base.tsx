@@ -33,7 +33,7 @@ export interface ExportOption {
 }
 
 export interface DownloadsTabBaseProps {
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview'
   exportOptions: ExportOption[]
   title?: string
   description?: string

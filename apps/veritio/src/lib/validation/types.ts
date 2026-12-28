@@ -19,6 +19,7 @@ import type {
 import type { FirstClickTaskWithDetails } from '../../stores/study-builder/first-click-builder'
 import type { FirstImpressionDesign } from '../supabase/study-flow-types'
 import type { LiveWebsiteTask, LiveWebsiteSettings } from '../../stores/study-builder/live-website-builder'
+import type { GuideDraft } from '@veritio/interview-engine'
 import type { BuilderTabId } from '../../components/builders/shared/types'
 
 export type { BuilderTabId }
@@ -41,6 +42,7 @@ export type ValidationSectionId =
   | 'first_click_content'
   | 'first_impression_content'
   | 'live_website_content'
+  | 'ai_interview_content'
 
 export interface ValidationNavigationPath {
   tab: BuilderTabId
@@ -69,7 +71,7 @@ export interface ValidationResult {
 }
 
 export interface StudyValidationInput {
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
   flowSettings: StudyFlowSettings
   screeningQuestions: StudyFlowQuestion[]
   preStudyQuestions: StudyFlowQuestion[]
@@ -90,6 +92,7 @@ export interface StudyValidationInput {
   firstImpressionDesigns?: FirstImpressionDesign[]
   liveWebsiteTasks?: LiveWebsiteTask[]
   liveWebsiteSettings?: LiveWebsiteSettings
+  interviewGuide?: GuideDraft
 }
 
 export const SECTION_LABELS: Record<ValidationSectionId, string> = {
@@ -110,6 +113,7 @@ export const SECTION_LABELS: Record<ValidationSectionId, string> = {
   first_click_content: 'First Click Tasks',
   first_impression_content: 'First Impression Designs',
   live_website_content: 'Live Website Tasks',
+  ai_interview_content: 'Interview Guide',
 }
 
 export function flowSectionToValidationSection(section: FlowSection): ValidationSectionId {
