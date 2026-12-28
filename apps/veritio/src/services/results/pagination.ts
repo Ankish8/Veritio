@@ -142,7 +142,7 @@ export const CATEGORY_STANDARDIZATION_COLUMNS = `
 `.replace(/\s+/g, ' ').trim()
 
 export const FIRST_CLICK_AOI_COLUMNS = `
-  id, name, x, y, width, height, is_correct
+  id, name, x, y, width, height
 `.replace(/\s+/g, ' ').trim()
 
 export const FIRST_CLICK_RESPONSE_COLUMNS = `
