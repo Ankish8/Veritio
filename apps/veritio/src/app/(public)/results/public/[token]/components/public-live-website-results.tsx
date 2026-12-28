@@ -18,8 +18,6 @@ import { LiveWebsiteAnalysisTab } from '@/components/analysis/live-website/analy
 import { LiveWebsiteParticipantsTabContainer } from '@/components/analysis/live-website/participants/participants-tab-container'
 import { VariantFilterBar } from '@/components/analysis/live-website/variant-filter-bar'
 import { VariantComparisonPanel } from '@/components/analysis/live-website/variant-comparison-panel'
-import { FloatingActionBarProvider } from '@/components/analysis/shared/floating-action-bar/FloatingActionBarContext'
-import { MobilePanelModal } from '@/components/analysis/shared/floating-action-bar/MobilePanelModal'
 import { SegmentProvider } from '@/contexts/segment-context'
 import { PublicQuestionnaireSection } from './public-questionnaire-section'
 import { PublicInsightsSection } from './public-insights-section'
@@ -246,8 +244,7 @@ export function PublicLiveWebsiteResults({
       responses={responses}
       savedSegments={[]}
     >
-      <FloatingActionBarProvider>
-        <div className="space-y-4">
+      <div className="space-y-4">
       {/* Variant Filter Bar */}
       {abVariants.length > 0 && (
         <VariantFilterBar
@@ -392,11 +389,7 @@ export function PublicLiveWebsiteResults({
           </TabsContent>
         )}
       </Tabs>
-        </div>
-        {/* The public layout has no docked side panel, so participant detail
-            needs the bottom sheet to have anywhere to open. */}
-        <MobilePanelModal />
-      </FloatingActionBarProvider>
+      </div>
     </SegmentProvider>
   )
 }

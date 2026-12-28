@@ -7,6 +7,7 @@ import { FileText, HelpCircle } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ThemeProvider } from '@/components/study-flow/player/theme-provider'
 import { BrandingProvider } from '@/components/study-flow/player/branding-provider'
+import { FloatingActionBarProvider } from '@/components/analysis/shared/floating-action-bar/FloatingActionBarContext'
 import { getLiveWebsiteStudyLabel } from '@/lib/live-website/study-label'
 import type { BrandingSettings } from '@/components/builders/shared/types'
 import type { SharedSections } from '@/services/results/public-results-payload'
@@ -36,6 +37,8 @@ const PublicFirstImpressionAnalysis = dynamic(() => import('./components/public-
 // Shared components
 const PublicQuestionnaireSection = dynamic(() => import('./components/public-questionnaire-section').then(m => ({ default: m.PublicQuestionnaireSection })))
 const PublicInsightsSection = dynamic(() => import('./components/public-insights-section').then(m => ({ default: m.PublicInsightsSection })))
+
+const MobilePanelModal = dynamic(() => import('@/components/analysis/shared/floating-action-bar/MobilePanelModal').then(m => ({ default: m.MobilePanelModal })))
 
 // Full study-type views (survey has its own tab structure, live website is complex)
 const SurveyResultsView = dynamic(() => import('./components/results-views').then(m => ({ default: m.SurveyResultsView })))
@@ -500,6 +503,16 @@ export function PublicResultsClient({
       />
     )
   }
+
+  // Written answers and participant lists open a panel with the person's
+  // details, and crash without this provider. The public layout has no docked
+  // side panel, so on small screens it opens as a bottom sheet.
+  tabContent = (
+    <FloatingActionBarProvider>
+      {tabContent}
+      <MobilePanelModal />
+    </FloatingActionBarProvider>
+  )
 
   // contentOnly: shell already renders providers + header + footer
   if (contentOnly) {
