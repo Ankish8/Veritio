@@ -71,6 +71,7 @@ Next.js proxies `/api/*` requests to the iii engine at :4000 via rewrites (excep
 - `packages/@veritio/card-sort` — Card sort builder/player/analysis
 - `packages/@veritio/prototype-test` — Prototype test components
 - `packages/@veritio/analysis-shared` — Analysis algorithms & visualization
+- `packages/@veritio/interview-engine` — AI interviewer: guide format, rules, prompts and reply checks. Plain TypeScript with no UI or database, shared by text and voice interviews
 - `packages/@veritio/dashboard-common` — Dashboard shared components
 - `packages/@veritio/swr-config` — SWR hooks & fetcher configuration
 - `packages/@veritio/yjs` — Yjs collaboration utilities
