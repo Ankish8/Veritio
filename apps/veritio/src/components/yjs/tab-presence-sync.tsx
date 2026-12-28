@@ -83,11 +83,20 @@ const TabTriggerWithPresenceComponent = ({
     }
   }, [tabId, onPrefetch])
 
+  // On a narrow screen the tabs scroll sideways, and the active one could be out of sight
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const isActive = tabId === activeTab
+  useEffect(() => {
+    if (isActive) triggerRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [isActive])
+
   return (
     <TabsTrigger
+      ref={triggerRef}
       value={tabId}
       disabled={disabled}
       variant="underline"
+      className="scroll-mx-10"
       onMouseEnter={handleMouseEnter}
       onFocus={handleMouseEnter}
     >

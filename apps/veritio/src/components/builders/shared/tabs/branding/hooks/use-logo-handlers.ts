@@ -1,11 +1,13 @@
 'use client'
 
 import { useCallback, useState } from 'react'
+import { toast } from '@/components/ui/sonner'
 import { useStudyMetaStore } from '@/stores/study-meta-store'
 import {
   uploadStudyLogo,
   deleteStudyLogo,
   ALLOWED_IMAGE_TYPES,
+  MAX_FILE_SIZES,
 } from '@/lib/supabase/storage'
 
 interface UseLogoHandlersOptions {
@@ -30,6 +32,9 @@ export function useLogoHandlers({ studyId, isReadOnly }: UseLogoHandlersOptions)
         })
       } catch (error) {
         console.error('Logo upload failed:', error)
+        toast.error("The logo couldn't be uploaded", {
+          description: `Choose an image of up to ${MAX_FILE_SIZES.logo / 1024 / 1024} MB and try again.`,
+        })
       } finally {
         setLogoUploading(false)
       }
