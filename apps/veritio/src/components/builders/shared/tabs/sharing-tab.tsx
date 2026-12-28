@@ -229,6 +229,7 @@ function SharingTabComponent({
               {/* Public Results Card */}
               <PublicResultsCard
                 studyId={studyId}
+                studyType={studyType}
                 publicResultsSettings={meta.sharingSettings.publicResults}
                 onPublicResultsSettingsChange={updatePublicResultsSettings}
                 isReadOnly={isReadOnly}

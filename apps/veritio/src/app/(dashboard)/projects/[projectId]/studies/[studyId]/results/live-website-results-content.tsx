@@ -518,7 +518,7 @@ export function LiveWebsiteResultsContent({
       renderDownloadsContent={() => (
         <div className="space-y-6">
           {/* <AiInsightsCard studyId={studyId} hasResponses={hasResponses} /> */}
-          <SharingTab studyId={studyId} shareCode={results.study.share_code} studyStatus={results.study.status} />
+          <SharingTab studyId={studyId} shareCode={results.study.share_code} studyStatus={results.study.status} studyType="live_website_test" />
           <LiveWebsiteDownloadsTab
             studyId={studyId}
             studyTitle={results.study.title}

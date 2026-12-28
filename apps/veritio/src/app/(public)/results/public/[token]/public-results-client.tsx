@@ -9,6 +9,7 @@ import { ThemeProvider } from '@/components/study-flow/player/theme-provider'
 import { BrandingProvider } from '@/components/study-flow/player/branding-provider'
 import { getLiveWebsiteStudyLabel } from '@/lib/live-website/study-label'
 import type { BrandingSettings } from '@/components/builders/shared/types'
+import type { SharedSections } from '@/services/results/public-results-payload'
 
 // ── Lightweight components imported eagerly (small, used everywhere) ──
 import { OverviewStats } from './components/results-views'
@@ -69,14 +70,8 @@ interface PublicResultsClientProps {
       averageDurationSeconds: number
     } | null
     participantCount?: number | null
-    sharedMetrics: {
-      overview: boolean
-      participants: boolean
-      analysis: boolean
-      questionnaire: boolean
-      aiInsights?: boolean
-    }
-    fullResults?: any // Full results data for analysis and questionnaire
+    sharedMetrics: SharedSections
+    fullResults?: any // Only what the shared sections need, see buildPublicResultsPayload
   }
 }
 

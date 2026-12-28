@@ -25,6 +25,13 @@ import { computePrototypeTestMetrics } from '@/lib/algorithms/prototype-test-ana
 import { calculateMetrics as calculateFirstClickMetrics } from '@/services/results/first-click'
 import { calculateMetrics as calculateFirstImpressionMetrics } from '@/services/results/first-impression'
 import { computeLiveWebsiteMetrics } from '@/services/results/live-website-overview'
+import {
+  buildPublicResultsPayload,
+  publicStudySettings,
+  resolveSharedSections,
+  type SharedSections,
+} from '@/services/results/public-results-payload'
+import { hasPlayableFile } from '@/lib/recording/recording-state'
 // Dynamic import to avoid Turbopack bundling @aws-sdk/client-s3 at module evaluation
 async function getR2PlaybackUrl(storagePath: string, expiresIn: number): Promise<string> {
   const { getPlaybackUrl } = await import('@/services/storage/r2-client')
@@ -220,13 +227,7 @@ async function ResultsDataLoader({
   studyType: string
   /** Carried through so the client header can name the right live website product. */
   studySettings: unknown
-  sharedMetrics: {
-    overview: boolean
-    participants: boolean
-    analysis: boolean
-    questionnaire: boolean
-    aiInsights: boolean
-  }
+  sharedMetrics: SharedSections
   branding: Record<string, unknown> | undefined
   token: string
 }) {
@@ -250,7 +251,7 @@ async function ResultsDataLoader({
       ? fetchAllFlowResponses(supabase, studyId)
       : Promise.resolve(null),
     // Fetch recordings for live website tests (RecordingsTab normally fetches via auth API)
-    studyType === 'live_website_test'
+    studyType === 'live_website_test' && sharedMetrics.recordings
       ? (supabase as any)
           .from('recordings')
           .select('id, participant_id, scope, task_attempt_id, capture_mode, duration_ms, file_size_bytes, status, started_at, completed_at, created_at, recording_type, storage_path, transcripts(status, word_count)')
@@ -285,7 +286,7 @@ async function ResultsDataLoader({
     const recordingsWithUrls = await Promise.all(
       recordingsResult.map(async (r: any) => {
         let playbackUrl: string | null = null
-        if (r.storage_path && (r.status === 'ready' || r.status === 'completed')) {
+        if (r.storage_path && hasPlayableFile(r)) {
           try {
             playbackUrl = await getR2PlaybackUrl(r.storage_path, 3600)
           } catch { /* URL generation failed — player will show fallback */ }
@@ -347,7 +348,7 @@ async function ResultsDataLoader({
       id: studyId,
       title: '', // Not needed — header is rendered by shell
       type: studyType,
-      settings: studySettings,
+      settings: publicStudySettings(studySettings),
     },
     overview: sharedMetrics.overview
       ? {
@@ -362,7 +363,8 @@ async function ResultsDataLoader({
       : null,
     participantCount: sharedMetrics.participants ? completed.length : null,
     sharedMetrics,
-    fullResults,
+    // Everything in here can be read in the visitor's browser.
+    fullResults: buildPublicResultsPayload(studyType, sharedMetrics, fullResults),
   }
 
   return (
@@ -419,13 +421,7 @@ async function PublicResultsFetcher({ token }: { token: string }) {
       expiresAt?: string
       viewCount?: number
       lastViewedAt?: string
-      sharedMetrics: {
-        overview: boolean
-        participants: boolean
-        analysis: boolean
-        questionnaire: boolean
-        aiInsights?: boolean
-      }
+      sharedMetrics?: Partial<SharedSections>
     }
   } | null
 
@@ -479,10 +475,7 @@ async function PublicResultsFetcher({ token }: { token: string }) {
   const brandingSettings = (study.branding || {}) as BrandingSettings
   const logoUrl = brandingSettings.logo?.url
   const logoSize = brandingSettings.logoSize || 48
-  const sharedMetrics = {
-    ...publicResults.sharedMetrics,
-    aiInsights: publicResults.sharedMetrics.aiInsights ?? false,
-  }
+  const sharedMetrics = resolveSharedSections(publicResults.sharedMetrics)
 
   return (
     <ThemeProvider themeMode={brandingSettings.themeMode}>

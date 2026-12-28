@@ -10,9 +10,11 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Copy, Check, RefreshCw, Lock, Calendar } from 'lucide-react'
 import type { PublicResultsSettings } from '../../types'
 import { useLocalInputSync } from '@/hooks/use-local-input-sync'
+import { getSharedSectionOptions } from './shared-section-options'
 
 interface PublicResultsCardProps {
   studyId: string
+  studyType?: string
   publicResultsSettings?: PublicResultsSettings
   onPublicResultsSettingsChange: (updates: Partial<PublicResultsSettings>) => void
   isReadOnly?: boolean
@@ -30,15 +32,9 @@ const DEFAULT_SETTINGS: PublicResultsSettings = {
   },
 }
 
-const METRICS_OPTIONS = [
-  { key: 'overview', label: 'Overview', description: 'Summary statistics and completion rates' },
-  { key: 'participants', label: 'Participants', description: 'Response count and timing data' },
-  { key: 'analysis', label: 'Analysis', description: 'Main study results and visualizations' },
-  { key: 'questionnaire', label: 'Questionnaire', description: 'Pre/post survey responses' },
-] as const
-
 export const PublicResultsCard = memo(function PublicResultsCard({
   studyId: _studyId,  
+  studyType,
   publicResultsSettings,
   onPublicResultsSettingsChange,
   isReadOnly = false,
@@ -59,6 +55,12 @@ export const PublicResultsCard = memo(function PublicResultsCard({
       },
     }),
     [publicResultsSettings]
+  )
+
+  // The AI report is made and shared from the results page.
+  const sectionOptions = useMemo(
+    () => getSharedSectionOptions(studyType).filter((option) => option.key !== 'aiInsights'),
+    [studyType]
   )
 
   // Local sync for password field
@@ -190,11 +192,11 @@ export const PublicResultsCard = memo(function PublicResultsCard({
             <div className="space-y-3 pt-2 border-t">
               <Label>Shared Sections</Label>
               <div className="space-y-2">
-                {METRICS_OPTIONS.map((metric) => (
+                {sectionOptions.map((metric) => (
                   <div key={metric.key} className="flex items-start gap-3">
                     <Checkbox
                       id={`metric-${metric.key}`}
-                      checked={settings.sharedMetrics[metric.key]}
+                      checked={settings.sharedMetrics[metric.key] ?? false}
                       onCheckedChange={(checked) =>
                         handleMetricToggle(metric.key, checked as boolean)
                       }

@@ -411,6 +411,8 @@ export interface SharedMetrics {
   analysis: boolean
   questionnaire: boolean
   aiInsights?: boolean
+  /** Website tests only. Off unless the owner switches it on. */
+  recordings?: boolean
   analysisSubSections?: AnalysisSubSections
 }
 

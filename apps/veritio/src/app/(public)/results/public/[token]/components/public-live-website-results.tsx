@@ -226,11 +226,17 @@ export function PublicLiveWebsiteResults({
 
   // ─── Determine tabs ───
   const showParticipants = data.sharedMetrics.participants
-  const showRecordings = settings.recordScreen || settings.recordWebcam
+  const showRecordings =
+    data.sharedMetrics.recordings && (settings.recordScreen || settings.recordWebcam)
   const hasQuestionnaire = showQuestionnaire && flowQuestions.length > 0
   const hasInsights = showAiInsights && !!fullResults.insightsReport
 
-  const defaultTab = showOverview ? 'overview' : showAnalysis ? 'analysis' : 'participants'
+  const defaultTab = showOverview ? 'overview'
+    : showAnalysis ? 'analysis'
+    : showParticipants ? 'participants'
+    : hasQuestionnaire ? 'questionnaire'
+    : showRecordings ? 'recordings'
+    : 'ai-insights'
 
   return (
     <SegmentProvider

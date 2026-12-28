@@ -17,6 +17,7 @@ export interface PublicResultsSettings {
     analysis: boolean
     questionnaire: boolean
     aiInsights?: boolean
+    recordings?: boolean
   }
 }
 
