@@ -39,6 +39,8 @@ export function AiInterviewResultsContent({ results, projectId, projectName, stu
   const { excludedIds } = useExcludedParticipants(studyId, initialExcludedIds)
   const excludedKey = [...excludedIds].sort().join()
   const { interviews, participants, flowResponses, metrics } = useMemo(() => withoutExcluded(results, new Set(excludedKey.split(','))), [results, excludedKey])
+  // Someone who left early may have answered the questions before the interview.
+  const countedResponses = useMemo(() => flowResponses.filter(({ participant_id }) => people.get(participant_id)?.status === 'completed'), [flowResponses, people])
 
   const [visit, setVisit] = useState<Visit | null>(null)
   const goToWith = (onOpenAnalysis: OpenAnalysis) => (next: Visit) => {
@@ -62,7 +64,7 @@ export function AiInterviewResultsContent({ results, projectId, projectName, stu
       hasResponses={hasResponses}
       onEndStudy={onEndStudy}
       flowQuestions={flowQuestions}
-      flowResponses={flowResponses}
+      flowResponses={countedResponses}
       participants={participants}
       defaultAnalysisSubTab="answers"
       renderOverviewContent={({ onOpenAnalysis }) => (

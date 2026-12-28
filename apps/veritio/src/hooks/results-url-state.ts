@@ -24,6 +24,7 @@ const STATUS_FILTERS = new Set([
   'completed',
   'abandoned',
   'in_progress',
+  'over_limit',
   'with_responses',
   'no_responses',
   'excluded',

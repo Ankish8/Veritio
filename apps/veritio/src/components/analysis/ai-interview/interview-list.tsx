@@ -5,7 +5,7 @@ import { formatDate, formatTime, cn } from '@/lib/utils'
 import type { InterviewResult } from '@/services/results/ai-interview'
 import { Highlighted } from './highlighted'
 import { answeredOf } from './interview-facts'
-import { NeedsHelpBadge, UnfinishedBadge } from './marks'
+import { NeedsHelpBadge, NotCountedBadge } from './marks'
 import type { Person } from './people'
 
 interface InterviewListProps {
@@ -39,7 +39,7 @@ export function InterviewList({ interviews, people, query, openId, onOpen }: Int
             >
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="min-w-0 truncate text-sm font-medium underline-offset-2 group-focus-visible:underline"><Highlighted text={person.name} query={query} /></span>
-                <UnfinishedBadge status={person.status} />
+                <NotCountedBadge status={person.status} />
                 {interview.mayNeedHelp && <NeedsHelpBadge />}
               </span>
               <span className="block text-xs text-muted-foreground">

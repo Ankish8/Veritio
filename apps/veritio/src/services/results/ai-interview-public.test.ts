@@ -9,13 +9,19 @@ const TABLES: Record<string, unknown[]> = {
     { id: 'cy', status: 'in_progress' },
     { id: 'di', status: 'abandoned' },
     { id: 'eli', status: 'completed' },
+    { id: 'fay', status: 'abandoned' },
+    { id: 'gus', status: 'abandoned' },
   ],
   interview_sessions: [
-    { participant_id: 'ana', active_ms: 300_000 },
-    { participant_id: 'bo', active_ms: 420_000 },
-    { participant_id: 'cy', active_ms: 20_000 },
-    { participant_id: 'eli', active_ms: 999_000 },
-    { participant_id: null, active_ms: 888_000 },
+    { participant_id: 'ana', status: 'ended', active_ms: 300_000, interview_turns: [{ count: 4 }] },
+    { participant_id: 'bo', status: 'ended', active_ms: 420_000, interview_turns: [{ count: 5 }] },
+    { participant_id: 'cy', status: 'active', active_ms: 20_000, interview_turns: [{ count: 1 }] },
+    { participant_id: 'eli', status: 'ended', active_ms: 999_000, interview_turns: [{ count: 9 }] },
+    // Finished after the response limit was reached.
+    { participant_id: 'fay', status: 'ended', active_ms: 777_000, interview_turns: [{ count: 7 }] },
+    // Left without a single answer.
+    { participant_id: 'gus', status: 'ended', active_ms: 5_000, interview_turns: [{ count: 0 }] },
+    { participant_id: null, status: 'ended', active_ms: 888_000, interview_turns: [{ count: 8 }] },
   ],
   participant_analysis_flags: [
     { participant_id: 'eli', is_excluded: true },
@@ -28,7 +34,7 @@ function database(asked: Array<[table: string, columns: string]> = []): Supabase
   const from = (table: string) => {
     const query = {
       select: (columns: string) => (asked.push([table, columns]), query),
-      eq: () => query,
+      match: () => query,
       order: () => query,
       range: async () => (TABLES[table] ? { data: TABLES[table], error: null } : { data: null, error: { message: `no access to ${table}` } }),
     }
@@ -40,7 +46,7 @@ function database(asked: Array<[table: string, columns: string]> = []): Supabase
 describe('interviews on a public page', () => {
   it('count the same people as the results page of the team', async () => {
     const { data } = await getPublicInterviewNumbers(database(), 'study')
-    expect(data).toEqual({ participants: 4, completed: 2, times: [300_000, 420_000] })
+    expect(data).toEqual({ participants: 5, completed: 2, times: [300_000, 420_000] })
   })
 
   it('never load what people said, who they are or the guide', async () => {
@@ -48,7 +54,7 @@ describe('interviews on a public page', () => {
     await getPublicInterviewNumbers(database(asked), 'study')
     expect(asked).toEqual([
       ['participants', 'id, status'],
-      ['interview_sessions', 'participant_id, active_ms'],
+      ['interview_sessions', 'participant_id, status, active_ms, interview_turns(count)'],
       ['participant_analysis_flags', 'participant_id, is_excluded'],
     ])
   })

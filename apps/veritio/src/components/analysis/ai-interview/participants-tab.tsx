@@ -5,19 +5,22 @@ import type { Participant, StudyFlowQuestionRow, StudyFlowResponseRow } from '@v
 import {
   ParticipantsTabContainerBase,
   standardStatusFilterConfig,
-  type StandardStatusFilter,
-  type StatusFilterConfig,
+  type StatusFilterOption,
 } from '@/components/analysis/shared'
-import { statusLabel } from '@/lib/ai-interview/outcomes'
+import { OVER_LIMIT, statusLabel } from '@/lib/ai-interview/outcomes'
 import { segmentResponses } from '@/services/results/ai-interview'
-import { InterviewParticipantsList, type InterviewParticipantsListProps } from './participants-list'
+import { InterviewParticipantsList, type InterviewParticipantsListProps, type InterviewStatusFilter } from './participants-list'
 
-const STATUS_FILTERS: StatusFilterConfig<StandardStatusFilter> = {
-  ...standardStatusFilterConfig,
-  options: standardStatusFilterConfig.options.map((option) =>
-    option.value === 'abandoned' || option.value === 'in_progress' ? { ...option, label: statusLabel(option.value) } : option
-  ),
+const FILTERS = standardStatusFilterConfig.options.map((option): StatusFilterOption<InterviewStatusFilter> =>
+  option.value === 'abandoned' || option.value === 'in_progress' ? { ...option, label: statusLabel(option.value) } : option
+)
+const OVER_LIMIT_FILTER: StatusFilterOption<InterviewStatusFilter> = {
+  value: OVER_LIMIT,
+  label: statusLabel(OVER_LIMIT),
+  getCount: (participants) => participants.filter(({ status }) => status === OVER_LIMIT).length,
 }
+/** Most studies never get there, so it only shows up when someone did. */
+const FILTERS_OVER_LIMIT = FILTERS.flatMap((option) => (option.value === 'completed' ? [option, OVER_LIMIT_FILTER] : [option]))
 
 interface InterviewParticipantsTabProps extends Omit<InterviewParticipantsListProps, 'statusFilter'> {
   /** Everyone, because this is where excluded people are included again. */
@@ -32,10 +35,11 @@ interface InterviewParticipantsTabProps extends Omit<InterviewParticipantsListPr
 
 export function InterviewParticipantsTab({ initialTab, onTabChange, statusFilter, onStatusFilterChange, ...list }: InterviewParticipantsTabProps) {
   const { studyId, participants, interviews, flowQuestions, flowResponses } = list
+  const isOverLimit = statusFilter === OVER_LIMIT || participants.some(({ status }) => status === OVER_LIMIT)
   const responses = useMemo(() => segmentResponses(interviews), [interviews])
 
   return (
-    <ParticipantsTabContainerBase<StandardStatusFilter>
+    <ParticipantsTabContainerBase<InterviewStatusFilter>
       studyId={studyId}
       studyType="ai_interview"
       participants={participants}
@@ -43,12 +47,12 @@ export function InterviewParticipantsTab({ initialTab, onTabChange, statusFilter
       flowResponses={flowResponses}
       initialTab={initialTab}
       onTabChange={onTabChange}
-      statusFilter={statusFilter as StandardStatusFilter}
+      statusFilter={statusFilter as InterviewStatusFilter}
       onStatusFilterChange={onStatusFilterChange}
-      statusFilterConfig={STATUS_FILTERS}
+      statusFilterConfig={{ ...standardStatusFilterConfig, options: isOverLimit ? FILTERS_OVER_LIMIT : FILTERS }}
       segmentConfig={{ categoriesRange: { min: 0, max: 0 } }}
       segmentListResponses={responses}
-      renderParticipantsList={({ statusFilter: current }) => <InterviewParticipantsList {...list} statusFilter={current as StandardStatusFilter} />}
+      renderParticipantsList={({ statusFilter: current }) => <InterviewParticipantsList {...list} statusFilter={current as InterviewStatusFilter} />}
     />
   )
 }

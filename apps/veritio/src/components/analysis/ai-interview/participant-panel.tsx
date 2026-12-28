@@ -7,9 +7,10 @@ import type { StudyFlowQuestionRow, StudyFlowResponseRow } from '@veritio/study-
 import type { ParticipantDisplaySettings } from '@veritio/study-types/study-flow-types'
 import { ParticipantDetailPanel, QuestionResponseCard, type DialogHandlers } from '@/components/analysis/shared'
 import { Button } from '@/components/ui/button'
-import { endingLabel, LANGUAGE_NAMES } from '@/lib/ai-interview/outcomes'
+import { endingLabel, LANGUAGE_NAMES, statusLabel } from '@/lib/ai-interview/outcomes'
 import { parseUrlTags } from '@/lib/utils/participant-display'
 import { answeredCount } from '@/services/results/ai-interview'
+import { OverLimitNote } from './marks'
 import { NeedsHelpInterview } from './needs-help'
 import type { ParticipantRow } from './participants-list'
 import { Transcript, type Target } from './transcript'
@@ -43,7 +44,8 @@ export function ParticipantPanel({ row, guide, flowQuestions, flowResponses, dis
         questionsTotal: total,
         completionPercent: total === 0 ? 0 : Math.round((answered / total) * 100),
         timeTakenMs: interview?.activeMs ?? null,
-        status: participant.status === 'abandoned' ? 'left_early' : (participant.status ?? 'in_progress'),
+        status: participant.status ?? 'in_progress',
+        statusLabel: statusLabel(participant.status),
         startedAt: startedAt ? new Date(startedAt) : new Date(),
         completedAt: participant.completed_at ? new Date(participant.completed_at) : null,
       }}
@@ -56,7 +58,12 @@ export function ParticipantPanel({ row, guide, flowQuestions, flowResponses, dis
       canNavigatePrev={handlers.canNavigatePrev}
       canNavigateNext={handlers.canNavigateNext}
       onToggleExclude={(exclude) => handlers.onToggleExclude?.(participant.id, exclude)}
-      notice={interview && <NeedsHelpInterview interview={interview} onGoTo={(position) => setTarget({ position, interviewId: interview.id })} />}
+      notice={
+        <>
+          {interview && <NeedsHelpInterview interview={interview} onGoTo={(position) => setTarget({ position, interviewId: interview.id })} />}
+          <OverLimitNote status={participant.status} />
+        </>
+      }
     >
       <Questionnaire questions={flowQuestions} responses={flowResponses.filter(({ participant_id }) => participant_id === participant.id)} />
 

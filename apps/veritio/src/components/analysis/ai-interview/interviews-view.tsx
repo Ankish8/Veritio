@@ -10,7 +10,7 @@ import { transcriptText } from '@/services/results/ai-interview-transcript'
 import { copyText } from './copy-text'
 import { interviewFacts } from './interview-facts'
 import { InterviewList, listItemId } from './interview-list'
-import { UnfinishedBadge } from './marks'
+import { NotCountedBadge, OverLimitNote } from './marks'
 import { NeedsHelpInterview } from './needs-help'
 import type { Person } from './people'
 import { counted } from './question-answers'
@@ -92,7 +92,7 @@ export function InterviewsView({ interviews, guide, people, query, onClearQuery,
             <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 @3xl:flex-nowrap">
               <h3 id="open-interview" ref={heading} tabIndex={-1} className="flex min-w-0 scroll-mt-52 flex-wrap items-center gap-2 text-lg font-medium wrap-anywhere">
                 {person.name}
-                <UnfinishedBadge status={person.status} />
+                <NotCountedBadge status={person.status} />
               </h3>
               <div className="-ml-2 flex shrink-0 items-center gap-1 @3xl:ml-0">
                 <Button variant="ghost" size="xs" className="focus-visible:bg-accent" onClick={() => copyText(transcriptText(interview, person.name), 'Transcript copied')}>
@@ -113,6 +113,7 @@ export function InterviewsView({ interviews, guide, people, query, onClearQuery,
           </header>
 
           <NeedsHelpInterview interview={interview} onGoTo={(position) => onOpen({ interviewId: interview.id, target: { position } })} />
+          <OverLimitNote status={person.status} />
           <Transcript interview={interview} person={person} guide={guide} query={query} target={isChosen ? visit?.target : undefined} />
         </article>
       </div>

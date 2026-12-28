@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { CLOSING_ID } from '@veritio/interview-engine'
 import { usePagination } from '@veritio/ui'
 import { TextVisualizationPagination } from '@/components/analysis/card-sort/questionnaire/response-visualizations/text-visualization/text-visualization-pagination'
 import { outcomeWording } from '@/lib/ai-interview/outcomes'
@@ -91,8 +92,11 @@ function withoutAnswer({ id, answers }: QuestionResult, interviews: readonly Int
   const reasons = new Map<string, number>()
   for (const interview of interviews) {
     const question = interview.questions.find((candidate) => candidate.id === id)
-    if (!question || answered.has(interview.id)) continue
-    const { label } = outcomeWording(question.outcome, interview.turns.some(({ questionId }) => questionId === id))
+    // The closing question is in nobody's guide, and has no outcome.
+    if ((!question && id !== CLOSING_ID) || answered.has(interview.id)) continue
+    const wasAsked = interview.turns.some(({ questionId }) => questionId === id)
+    const outcome = question ? question.outcome : wasAsked ? 'declined' : null
+    const { label } = outcomeWording(outcome, wasAsked)
     reasons.set(label, (reasons.get(label) ?? 0) + 1)
   }
   return [...reasons].map(([label, count]) => `${count} ${label.toLowerCase()}`)

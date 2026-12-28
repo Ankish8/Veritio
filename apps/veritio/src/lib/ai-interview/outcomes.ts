@@ -38,9 +38,14 @@ export function endingLabel(endReason: EndReason | null): string {
   return endReason ? ENDINGS[endReason] : 'Not finished yet'
 }
 
+/** Finished after the plan's response limit was reached. The database keeps them like someone who left. */
+export const OVER_LIMIT = 'over_limit'
+export const OVER_LIMIT_EXPLAINED = 'They finished after your plan’s response limit was reached, so their answers don’t count in the results.'
+
 /** The status of a participant, which decides whether an interview counts. */
 export function statusLabel(status: string | null | undefined): string {
   if (status === 'completed') return 'Completed'
+  if (status === OVER_LIMIT) return 'Finished, not counted'
   return status === 'abandoned' ? 'Left early' : 'In progress'
 }
 

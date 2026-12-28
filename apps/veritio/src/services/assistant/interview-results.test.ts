@@ -34,7 +34,7 @@ function overview(questions: Array<{ id: string; ask: string }>, interviews: Int
     guide: guide(questions),
     interviews,
     participants: interviews.map(({ participantId }) => ({ id: participantId, status: unfinished.includes(participantId) ? 'in_progress' : 'completed' })),
-    metrics: { totalParticipants: 3, completedParticipants: 2, abandonedParticipants: 0, completionRate: 66.666, averageDurationMs: 60_000.4, averageAnswers: 1.55, mayNeedHelp: 0 },
+    metrics: { totalParticipants: 3, completedParticipants: 2, abandonedParticipants: 0, overLimitParticipants: 0, completionRate: 66.666, averageDurationMs: 60_000.4, averageAnswers: 1.55, mayNeedHelp: 0 },
     flowQuestions: [],
     flowResponses: [],
   }

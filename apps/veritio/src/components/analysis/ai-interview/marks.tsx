@@ -1,7 +1,7 @@
 import type { Outcome } from '@veritio/interview-engine'
-import { CheckCircle, Clock, HeartHandshake, LogOut } from 'lucide-react'
+import { CheckCircle, Clock, HeartHandshake, Info, LogOut } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { outcomeWording, statusLabel } from '@/lib/ai-interview/outcomes'
+import { outcomeWording, OVER_LIMIT, OVER_LIMIT_EXPLAINED, statusLabel } from '@/lib/ai-interview/outcomes'
 import { cn } from '@/lib/utils'
 
 /** Calm on purpose: it asks someone to look, and it may turn out to be nothing. */
@@ -15,7 +15,7 @@ export function NeedsHelpBadge({ className }: { className?: string }) {
 }
 
 export function StatusBadge({ status }: { status: string | null }) {
-  const Icon = status === 'completed' ? CheckCircle : status === 'abandoned' ? LogOut : Clock
+  const Icon = status === 'completed' || status === OVER_LIMIT ? CheckCircle : status === 'abandoned' ? LogOut : Clock
   return (
     <Badge variant="outline" className={status === 'completed' ? 'border-transparent bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200' : undefined}>
       <Icon aria-hidden="true" />
@@ -25,9 +25,20 @@ export function StatusBadge({ status }: { status: string | null }) {
 }
 
 /** Only for interviews that don't count. The others need no mark. */
-export function UnfinishedBadge({ status }: { status: string | null | undefined }) {
+export function NotCountedBadge({ status }: { status: string | null | undefined }) {
   if (status === 'completed') return null
   return <Badge variant="outline" className="text-muted-foreground">{statusLabel(status)}</Badge>
+}
+
+/** Why someone who finished is missing from the numbers. */
+export function OverLimitNote({ status }: { status: string | null }) {
+  if (status !== OVER_LIMIT) return null
+  return (
+    <p className="flex gap-3 rounded-lg border border-border bg-muted/40 p-4 text-sm">
+      <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      {OVER_LIMIT_EXPLAINED}
+    </p>
+  )
 }
 
 export function OutcomeBadge({ outcome, wasAsked }: { outcome: Outcome | null; wasAsked: boolean }) {

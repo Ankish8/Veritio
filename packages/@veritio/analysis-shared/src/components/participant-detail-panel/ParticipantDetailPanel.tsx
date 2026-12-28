@@ -28,6 +28,8 @@ export interface ParticipantSummaryStats {
   completionPercent: number
   timeTakenMs: number | null
   status: string
+  /** Shown instead of the status itself. */
+  statusLabel?: string
   startedAt: Date
   completedAt: Date | null
 }
@@ -157,11 +159,13 @@ export function ParticipantDetailPanel({
                     <CheckCircle className="h-5 w-5 text-green-500" />
                   ) : stats.status === 'in_progress' ? (
                     <Clock className="h-5 w-5 text-amber-500" />
+                  ) : stats.status === 'over_limit' ? (
+                    <CheckCircle className="h-5 w-5 text-muted-foreground" />
                   ) : (
                     <XCircle className="h-5 w-5 text-red-500" />
                   )
                 }
-                label={stats.status.replace('_', ' ')}
+                label={stats.statusLabel ?? stats.status.replace('_', ' ')}
               />
             </div>
           )}
@@ -177,8 +181,8 @@ export function ParticipantDetailPanel({
               <InfoItem
                 label="Analysis"
                 value={
-                  isExcluded ? (
-                    <Badge variant="secondary" className="text-xs">Excluded</Badge>
+                  isExcluded || stats.status === 'over_limit' ? (
+                    <Badge variant="secondary" className="text-xs">{isExcluded ? 'Excluded' : 'Not counted'}</Badge>
                   ) : (
                     <Badge className="bg-green-100 text-green-800 text-xs">Included</Badge>
                   )

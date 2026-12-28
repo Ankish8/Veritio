@@ -17,7 +17,7 @@ export interface ResultsPageState {
   activeMainTab: string;
   /** Participants sub-tab: 'list' | 'segments' */
   participantsSubTab: "list" | "segments";
-  /** Status filter: 'included' | 'all' | 'completed' | 'abandoned' | 'in_progress' | 'with_responses' | 'no_responses' | 'excluded' */
+  /** Status filter: 'included' | 'all' | 'completed' | 'abandoned' | 'in_progress' | 'over_limit' | 'with_responses' | 'no_responses' | 'excluded' */
   statusFilter: string;
   /** Analysis sub-tab (varies by study type) */
   analysisSubTab: string;

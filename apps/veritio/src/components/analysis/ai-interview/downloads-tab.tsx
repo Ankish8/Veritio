@@ -34,7 +34,7 @@ export function InterviewDownloadsTab({ studyId, studyTitle, guide, interviews, 
   const finished = oldestFirst.filter(({ participantId }) => people.get(participantId)?.status === 'completed')
   const aiFollowups = useAiFollowupExportOption({ studyId, studyTitle, filteredParticipantIds: includedIds })
 
-  const survey = { questions: flowQuestions, responses: flowResponses, participants: included }
+  const survey = { questions: flowQuestions, responses: flowResponses, participants: included.map((participant) => ({ ...participant, status: statusLabel(participant.status) })) }
   const optionsFor = (name: string) => ({ format: 'csv' as const, filename: createExportFilename(studyTitle, name, 'csv'), studyTitle, filteredParticipantIds: includedIds })
 
   const options: ExportOption[] = [
@@ -51,7 +51,7 @@ export function InterviewDownloadsTab({ studyId, studyTitle, guide, interviews, 
     {
       id: 'transcripts',
       title: 'Transcripts',
-      description: 'Everything that was said, with times. Includes interviews that are not finished.',
+      description: 'Everything that was said, with times. Includes interviews that don’t count.',
       disabled: oldestFirst.length === 0,
       onDownload: () => {
         const rows = oldestFirst.flatMap((interview) => {

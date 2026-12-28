@@ -11,6 +11,7 @@ import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { toast } from "@/components/ui/sonner";
 import { useSegment } from "@/contexts/segment-context";
 import { usePersistedResultsState, useAuthFetch } from "@/hooks";
+import { toastApiError } from "@/lib/api/toast-api-error";
 import {
   useFloatingActionBar,
   type ActionButton,
@@ -100,7 +101,15 @@ export function useResultsPageState({
     closePanel,
     activePanel,
   } = useFloatingActionBar();
-  const { loadFromStudy, meta, studyId: metaStudyId } = useStudyMetaStore();
+  const {
+    loadFromStudy,
+    syncStatus,
+    meta,
+    studyId: metaStudyId,
+  } = useStudyMetaStore();
+  useEffect(() => {
+    syncStatus(studyId, studyStatus as StudyStatus);
+  }, [syncStatus, studyId, studyStatus]);
   // The store keeps the study that was last open in the builder, which can be another one.
   const effectiveStatus =
     metaStudyId === studyId ? meta.status || studyStatus : studyStatus;
@@ -141,7 +150,15 @@ export function useResultsPageState({
           body: JSON.stringify({ status: newStatus }),
         });
 
-        if (!response.ok) throw new Error("Failed to update status");
+        if (!response.ok) {
+          // The API says what is in the way, such as a plan limit or gaps in an interview guide
+          const { error, requiredPlan } = await response.json().catch(() => ({}));
+          toastApiError(
+            Object.assign(new Error(error), { requiredPlan }),
+            "Failed to update study status",
+          );
+          return;
+        }
 
         const updatedStudy = await response.json();
         if (updatedStudy?.id) {

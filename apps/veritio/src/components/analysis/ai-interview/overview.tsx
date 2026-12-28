@@ -76,10 +76,11 @@ function OverviewCard({ title, note, className, children }: { title: string; not
   )
 }
 
-function othersNote({ totalParticipants, completedParticipants, abandonedParticipants }: InterviewMetrics): string | null {
+function othersNote({ totalParticipants, completedParticipants, abandonedParticipants, overLimitParticipants }: InterviewMetrics): string | null {
   const inProgress = totalParticipants - completedParticipants - abandonedParticipants
-  const others = [abandonedParticipants > 0 && `${abandonedParticipants} left early`, inProgress > 0 && `${inProgress} in progress`].filter(Boolean)
-  return others.length > 0 ? others.join(', ') : null
+  const others = [abandonedParticipants > 0 && `${abandonedParticipants} left early`, inProgress > 0 && `${inProgress} in progress`].filter(Boolean).join(', ')
+  const overLimit = overLimitParticipants > 0 && `Not counted: ${overLimitParticipants} finished after your plan’s response limit was reached.`
+  return [others, overLimit].filter(Boolean).join('. ') || null
 }
 
 function lengthNote(finished: readonly InterviewResult[], minutes: number): string | null {

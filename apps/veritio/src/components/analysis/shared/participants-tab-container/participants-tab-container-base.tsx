@@ -15,6 +15,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useAuthFetch } from '@/hooks'
+import { useExcludedParticipants } from '@/hooks/analysis'
 import { useFloatingActionBar } from '@/components/analysis/shared/floating-action-bar/FloatingActionBarContext'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
@@ -151,6 +152,10 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
     [authFetch, studyId, savedSegments, setSavedSegments, skipAuth]
   )
 
+  // Every filter but "all" leaves excluded people out, so their counts do too
+  const { excludedIds } = useExcludedParticipants(readOnly ? null : studyId)
+  const included = participants.filter(({ id }) => !excludedIds.has(id))
+
   // Get label for current status filter
   const currentFilterLabel =
     statusFilterConfig.options.find((o) => o.value === statusFilter)?.label || 'All statuses'
@@ -249,7 +254,7 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
                           <span className="flex-1">{option.label}</span>
                           {option.getCount && (
                             <span className="text-xs text-muted-foreground">
-                              ({option.getCount(participants, statusFilterExtraData)})
+                              ({option.getCount(option.value === 'all' ? participants : included, statusFilterExtraData)})
                             </span>
                           )}
                         </div>

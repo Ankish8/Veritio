@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { advance, startInterview, type InterviewEvent, type InterviewGuide, type Turn } from '@veritio/interview-engine'
-import { answeredCount, answersByQuestion, interviewMetrics, toInterviewResult, withoutExcluded, type InterviewResult } from './ai-interview'
+import { advance, CLOSING_ID, startInterview, type InterviewEvent, type InterviewGuide, type Turn } from '@veritio/interview-engine'
+import { answeredCount, answersByQuestion, interviewMetrics, toInterviewResult, withOverLimit, withoutExcluded, type InterviewResult } from './ai-interview'
 
 const guide: InterviewGuide = {
   version: 1, goal: 'Find out how people pay bills', language: 'en', minutes: 20, welcome: '', helpMessage: '',
@@ -20,7 +20,7 @@ async function interview(participantId: string, events: InterviewEvent[], withGu
     turns = [...turns, ...step.turns]
   }
   return toInterviewResult(
-    { id: `i-${participantId}`, participant_id: participantId, status: state.status, end_reason: state.endReason, guide: withGuide, state, active_ms: state.activeMs, started_at: '2026-12-28T10:00:00Z', last_activity_at: '2026-12-28T10:05:00Z', ended_at: null },
+    { id: `i-${participantId}`, participant_id: participantId, status: state.status, end_reason: state.endReason, guide: withGuide, state, active_ms: state.activeMs, started_at: '2026-12-28T10:00:00Z', last_activity_at: '2026-12-28T10:05:00Z', ended_at: state.status === 'ended' ? '2026-12-28T10:05:00Z' : null },
     turns
   )
 }
@@ -39,6 +39,17 @@ describe('answers by question', () => {
     // Bo left at the last question.
     expect(third).toMatchObject({ skipped: 0, noAnswer: 1 })
     expect(third.answers).toHaveLength(1)
+  })
+
+  it('says how many had nothing to add at the end', async () => {
+    const all = [says('With my phone, once a month'), says('It went fine, it took a minute'), says('One reminder for all of them')]
+    const interviews = [
+      await interview('ana', [...all, says('Please also ask about rent')]),
+      await interview('bo', [...all, { type: 'skip' }]),
+      await interview('cy', [all[0], { type: 'end' }]),
+    ]
+    expect(answersByQuestion(interviews, guide).at(-1)).toMatchObject({ id: CLOSING_ID, answers: [{ participantId: 'ana' }], skipped: 1, noAnswer: 1 })
+    expect(answersByQuestion(interviews.slice(1), guide).map(({ id }) => id)).toEqual(['q1', 'q2', 'q3'])
   })
 
   it('keeps follow-ups with their question', () => {
@@ -86,8 +97,40 @@ describe('the numbers', () => {
     expect(kept).toMatchObject({ interviews: [interviews[1]], participants: [participants[1]], flowResponses: [], metrics: { totalParticipants: 1, completedParticipants: 1, mayNeedHelp: 0 } })
   })
 
+  it('leave out someone who finished after the response limit was reached', async () => {
+    const everything = [says('With my phone, once a month'), says('It went fine, it took a minute'), { type: 'end' } as const]
+    const interviews = [await interview('ana', everything), await interview('bo', everything), await interview('cy', [says('I want to kill myself')])]
+    const participants = [{ id: 'ana', status: 'completed' }, { id: 'bo', status: 'in_progress' }, { id: 'cy', status: 'abandoned' }, { id: 'di', status: 'abandoned' }]
+    expect(interviewMetrics(interviews, withOverLimit(participants, interviews))).toMatchObject({
+      totalParticipants: 2, completedParticipants: 1, abandonedParticipants: 1, overLimitParticipants: 2, completionRate: 50,
+      // Someone who may need help does, limit or not.
+      mayNeedHelp: 1,
+    })
+  })
+
   it('are zero without anyone', () => {
     expect(interviewMetrics([], [])).toMatchObject({ completionRate: 0, averageDurationMs: 0, averageAnswers: 0 })
     expect(answersByQuestion([], guide).map(({ answers }) => answers.length)).toEqual([0, 0, 0])
+  })
+})
+
+describe('over the response limit', () => {
+  const statusOf = async (status: string, events: InterviewEvent[]) => {
+    const participant = { id: 'ana', status, completed_at: null }
+    return withOverLimit([participant], [await interview('ana', events)])[0]
+  }
+
+  it('is someone who finished and was not completed, also after the cleanup of the people who left', async () => {
+    for (const status of ['in_progress', 'abandoned']) {
+      expect(await statusOf(status, [says('With my phone, once a month'), { type: 'end' }])).toEqual({ id: 'ana', status: 'over_limit', completed_at: '2026-12-28T10:05:00Z' })
+    }
+  })
+
+  it('is nobody else', async () => {
+    expect(await statusOf('completed', [says('With my phone, once a month'), { type: 'end' }])).toMatchObject({ status: 'completed' })
+    expect(await statusOf('in_progress', [says('With my phone, once a month')])).toMatchObject({ status: 'in_progress' })
+    // Without a single answer they did leave early.
+    expect(await statusOf('abandoned', [{ type: 'skip' }, { type: 'end' }])).toMatchObject({ status: 'abandoned' })
+    expect(withOverLimit([{ id: 'bo', status: 'abandoned' }], [])).toEqual([{ id: 'bo', status: 'abandoned' }])
   })
 })

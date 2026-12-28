@@ -1,6 +1,7 @@
 /** What came out of the interviews. Plain functions, because the results page runs them again when someone is excluded. */
 
 import { CLOSING_ID, type EndReason, type GuideDraft, type InterviewGuide, type InterviewState, type Language, type Outcome, type Turn } from '@veritio/interview-engine'
+import { OVER_LIMIT } from '../../lib/ai-interview/outcomes'
 
 export interface InterviewQuestionResult {
   id: string
@@ -132,6 +133,8 @@ export function answersByQuestion(interviews: readonly InterviewResult[], guide:
   for (const interview of interviews) {
     const answer = answerTo(interview, CLOSING_ID, null)
     if (answer) closing.answers.push(answer)
+    else if (interview.turns.some(({ questionId }) => questionId === CLOSING_ID)) closing.skipped++
+    else closing.noAnswer++
   }
   return closing.answers.length > 0 ? [...results.values(), closing] : [...results.values()]
 }
@@ -145,6 +148,23 @@ function answerTo(interview: InterviewResult, questionId: string, outcome: Outco
   const said = turns.filter(({ role }) => role === 'participant')
   if (said.length === 0) return null
   return { interviewId: interview.id, participantId: interview.participantId, outcome, text: said.map(({ text }) => text).join('\n\n'), turns }
+}
+
+/**
+ * Someone can start below the plan's response limit and finish after it was reached.
+ * They are never completed then, but they did not leave early either.
+ */
+export function withOverLimit<P extends { id: string; status: string | null }>(participants: readonly P[], interviews: readonly InterviewResult[]): P[] {
+  const finished = new Map(
+    interviews
+      .filter(({ status, turns }) => status === 'ended' && turns.some(({ role }) => role === 'participant'))
+      .map(({ participantId, endedAt }) => [participantId, endedAt])
+  )
+  return participants.map((participant) =>
+    participant.status !== 'completed' && finished.has(participant.id)
+      ? { ...participant, status: OVER_LIMIT, completed_at: finished.get(participant.id) }
+      : participant
+  )
 }
 
 /** Leaves out the people the team excluded, and counts again. */
@@ -161,9 +181,12 @@ export function withoutExcluded<P extends { id: string; status: string | null },
 }
 
 export interface InterviewMetrics {
+  /** Without the ones over the limit. */
   totalParticipants: number
   completedParticipants: number
   abandonedParticipants: number
+  /** They finished after the plan's response limit was reached. */
+  overLimitParticipants: number
   /** From 0 to 100. */
   completionRate: number
   /** Of the interviews that count. */
@@ -174,21 +197,24 @@ export interface InterviewMetrics {
   mayNeedHelp: number
 }
 
-/** Only completed participants count, as in every other study. */
+/** Only completed participants count, as in every other study. Pass them through `withOverLimit` first. */
 export function interviewMetrics(
   interviews: readonly InterviewResult[],
   participants: ReadonlyArray<{ id: string; status: string | null }>
 ): InterviewMetrics {
   const completed = new Set(participants.filter(({ status }) => status === 'completed').map(({ id }) => id))
+  const overLimit = participants.filter(({ status }) => status === OVER_LIMIT).length
+  const total = participants.length - overLimit
   const counted = interviews.filter(({ participantId }) => completed.has(participantId))
   const average = (of: (interview: InterviewResult) => number) =>
     counted.length === 0 ? 0 : counted.reduce((sum, interview) => sum + of(interview), 0) / counted.length
 
   return {
-    totalParticipants: participants.length,
+    totalParticipants: total,
     completedParticipants: completed.size,
     abandonedParticipants: participants.filter(({ status }) => status === 'abandoned').length,
-    completionRate: participants.length === 0 ? 0 : (completed.size / participants.length) * 100,
+    overLimitParticipants: overLimit,
+    completionRate: total === 0 ? 0 : (completed.size / total) * 100,
     averageDurationMs: average(({ activeMs }) => activeMs),
     averageAnswers: average(answeredCount),
     mayNeedHelp: interviews.filter(({ mayNeedHelp }) => mayNeedHelp).length,

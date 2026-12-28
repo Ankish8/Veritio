@@ -11,12 +11,15 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { useFilteredItems } from '@/contexts/segment-context'
 import { useParticipantDetailPanel } from '@/hooks'
 import { useExcludedParticipants } from '@/hooks/analysis'
+import type { OVER_LIMIT } from '@/lib/ai-interview/outcomes'
 import { formatTime } from '@/lib/utils'
 import { answeredCount, type InterviewResult } from '@/services/results/ai-interview'
 import { NeedsHelpBadge, StatusBadge } from './marks'
 import { ParticipantPanel } from './participant-panel'
 import type { Person } from './people'
 import type { Visit } from './visit'
+
+export type InterviewStatusFilter = StandardStatusFilter | typeof OVER_LIMIT
 
 export interface InterviewParticipantsListProps {
   studyId: string
@@ -27,7 +30,7 @@ export interface InterviewParticipantsListProps {
   flowQuestions: StudyFlowQuestionRow[]
   flowResponses: StudyFlowResponseRow[]
   displaySettings: ParticipantDisplaySettings | null
-  statusFilter: StandardStatusFilter
+  statusFilter: InterviewStatusFilter
   onGoTo: (visit: Visit) => void
 }
 
@@ -42,8 +45,8 @@ export interface ParticipantRow {
 
 /** Checkbox, participant, status, time taken, questions answered. Next to an open panel there is not enough room for all. */
 const COLUMNS = {
-  columnWidths: ['5%', '41%', '18%', '18%', '18%'],
-  columnMinWidths: [48, 100, 132, 112, 112],
+  columnWidths: ['5%', '37%', '22%', '18%', '18%'],
+  columnMinWidths: [48, 100, 190, 112, 112],
   columnVisibleFrom: [0, 0, 340, 700, 520],
 }
 

@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { GuideDraft, Turn } from '@veritio/interview-engine'
 import { getFinishedGuide, getGuide } from '../ai-interview/guide'
 import { interviewTable, type Supabase } from '../ai-interview/tables'
-import { interviewMetrics, toInterviewResult, type InterviewMetrics, type InterviewResult, type InterviewSessionRow } from './ai-interview'
+import { interviewMetrics, toInterviewResult, withOverLimit, type InterviewMetrics, type InterviewResult, type InterviewSessionRow } from './ai-interview'
 import { createResultsService, type BaseStudyMetadata } from './base-results-service'
 import type { ServiceResult } from './types'
 
@@ -28,19 +28,22 @@ const service = createResultsService({
   studyType: 'ai_interview',
   fetchSmallTables: async (supabase, studyId) => ({ guide: (await getFinishedGuide(supabase, studyId)) ?? (await getGuide(supabase, studyId)) }),
   fetchLargeTables: async (supabase, studyId) => ({ responses: await loadInterviews(supabase, studyId) }),
-  computeAnalysis: async ({ responses, participants }) => interviewMetrics(responses as InterviewResult[], participants as Array<{ id: string; status: string | null }>),
+  // Counted below, where we know who belongs to which interview.
+  computeAnalysis: async () => null,
 })
 
 export async function getInterviewOverview(supabase: SupabaseClient, studyId: string): Promise<ServiceResult<InterviewOverviewData>> {
   try {
     const { data, error } = await service.getOverview(supabase, studyId)
     if (!data) return { data: null, error }
-    const { study, guide, responses, participants, analysis, flowQuestions, flowResponses } = data as typeof data & { responses: InterviewResult[] }
+    const { study, guide, responses, flowQuestions, flowResponses } = data as typeof data & { responses: InterviewResult[] }
+    const everyone = data.participants as Array<{ id: string; status: string | null }>
     // Both are loaded at the same time, and someone may start in between.
-    const known = new Set((participants as Array<{ id: string }>).map(({ id }) => id))
+    const known = new Set(everyone.map(({ id }) => id))
     const interviews = responses.filter(({ participantId }) => known.has(participantId))
+    const participants = withOverLimit(everyone, interviews)
     return {
-      data: { study: study as InterviewOverviewData['study'], guide, interviews, participants, metrics: analysis!, flowQuestions, flowResponses },
+      data: { study: study as InterviewOverviewData['study'], guide, interviews, participants, metrics: interviewMetrics(interviews, participants), flowQuestions, flowResponses },
       error: null,
     }
   } catch (error) {
