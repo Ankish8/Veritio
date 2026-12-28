@@ -41,7 +41,7 @@ class MemoryCache {
     this.cache = new LRUCache<string, CacheEntry>({
       max: maxSize,
       ttl: defaultTTL,
-      updateAgeOnGet: true, // Refresh TTL on access (sliding window)
+      updateAgeOnGet: false, // An entry expires on time, however often it is read
       allowStale: false, // Don't return expired entries
     })
   }
