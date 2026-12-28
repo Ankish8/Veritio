@@ -40,6 +40,9 @@ export function useParticipantDetailPanel<T>(
   // Track previous row ID to detect actual changes (not just re-renders)
   const prevRowIdRef = useRef<string | null>(null)
 
+  // The handlers in the panel are from when it was opened. By now other people may be excluded.
+  const handlersRef = useRef<DialogHandlers | null>(null)
+
   // On a phone, tapping next to the sheet closes it without the list knowing.
   // The next tap on the same participant would then only deselect them.
   const wasOpenRef = useRef(false)
@@ -91,6 +94,7 @@ export function useParticipantDetailPanel<T>(
         return null
       }
 
+      handlersRef.current = handlers
       const newRowId = getRowId(row)
 
       // Only update state if the row actually changed
@@ -100,7 +104,11 @@ export function useParticipantDetailPanel<T>(
         // Use microtask to batch with React's updates
         queueMicrotask(() => {
           if (row) {
-            setPanelState({ row, handlers })
+            const onToggleExclude = handlers.onToggleExclude && ((participantId: string, exclude: boolean) => {
+              handlersRef.current?.onToggleExclude?.(participantId, exclude)
+              setPanelState((open) => open && { ...open, row: { ...open.row, isExcluded: exclude } })
+            })
+            setPanelState({ row, handlers: { ...handlers, onToggleExclude } })
           } else {
             // Row is null - close the panel entirely
             setPanelState(null)
