@@ -21,6 +21,7 @@ import { validateSettingsFor, settingsKeysFor } from '../schemas/settings'
 import {
   CONTENT_TYPES,
   CONTENT_TOOL,
+  MAX_QUESTIONS,
   contentTypesFor,
   validateItems,
   type ContentType,
@@ -189,6 +190,7 @@ export const studyFlowSet: ToolDefinition = {
       .describe('Section settings, e.g. { title, message, includeStudyTitle }. Merged into the existing config.'),
     questions: z
       .array(z.record(z.string(), z.unknown()))
+      .max(MAX_QUESTIONS)
       .optional()
       .describe(
         'For screening, preStudyQuestions and postStudyQuestions. Each needs question_type and question_text. ' +

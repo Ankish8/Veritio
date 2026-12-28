@@ -15,6 +15,7 @@
 
 import { z } from "zod4";
 import { executeBuilderWriteTool } from "@/services/assistant/builder-write-tools";
+import { MAX_QUESTIONS } from "@/mcp/schemas/content";
 import { listFlowQuestions } from "@/services/flow-question-service";
 import { getStudy } from "@/services/study-service";
 import { ApiError, badRequest } from "../../http/errors";
@@ -261,7 +262,7 @@ export const replaceFlowSectionQuestions: RouteDefinition = {
     body: z.object({
       questions: z
         .array(z.record(z.string(), z.unknown()))
-        .max(200)
+        .max(MAX_QUESTIONS)
         .describe(
           "The complete list. Send an empty array to clear the section. " +
             'Screening rules take the shape `{ rules: [{ optionId, target: "next" | "reject" }], defaultTarget: "next" }`.',

@@ -104,6 +104,9 @@ const questionItem = z.object({
   custom_section_id: z.string().optional(),
 })
 
+/** Most questions in one flow section, task or design. */
+export const MAX_QUESTIONS = 200
+
 export const CONTENT_ITEM_SCHEMAS: Record<ContentType, z.ZodType> = {
   cards: z.object({
     id: z.string().optional(),
@@ -172,7 +175,7 @@ export const CONTENT_ITEM_SCHEMAS: Record<ContentType, z.ZodType> = {
     name: z.string().optional(),
     image: image.optional(),
     is_practice: z.boolean().optional(),
-    questions: z.array(z.record(z.string(), z.unknown())).optional(),
+    questions: z.array(z.record(z.string(), z.unknown())).max(MAX_QUESTIONS).optional(),
   }),
   live_website_tasks: z.object({
     id: z.string().optional(),
@@ -182,7 +185,7 @@ export const CONTENT_ITEM_SCHEMAS: Record<ContentType, z.ZodType> = {
     success_url: z.string().url().optional(),
     success_criteria_type: z.enum(['self_reported', 'url_match', 'exact_path']).optional(),
     time_limit_seconds: z.number().int().positive().optional(),
-    post_task_questions: z.array(z.record(z.string(), z.unknown())).optional(),
+    post_task_questions: z.array(z.record(z.string(), z.unknown())).max(MAX_QUESTIONS).optional(),
   }),
   ab_tests: z.object({
     id: z.string().optional(),

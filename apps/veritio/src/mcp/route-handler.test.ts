@@ -302,6 +302,87 @@ describe("MCP endpoint protocol", () => {
   });
 });
 
+describe("MCP endpoint request size", () => {
+  const STUDY_ID = "11111111-1111-4111-8111-111111111111";
+
+  beforeEach(() => {
+    mockResolve.mockResolvedValue({
+      kind: "api_key",
+      userId: "u1",
+      scopes: MCP_SCOPES,
+      credentialId: "key_1",
+    });
+  });
+
+  async function callTool(name: string, args: unknown): Promise<string> {
+    const handler = createRouteHandler({ readOnly: false });
+    const res = await handler(
+      post({
+        jsonrpc: "2.0",
+        id: 7,
+        method: "tools/call",
+        params: { name, arguments: args },
+      }),
+    );
+    expect(res.status).toBe(200);
+    return readBody(res);
+  }
+
+  const cards = (items: unknown[]) => ({
+    study_id: STUDY_ID,
+    content_type: "cards",
+    action: "replace_all",
+    items,
+  });
+
+  it("refuses a tool call with too many values before validating it", async () => {
+    const body = await callTool(
+      "study_content_set",
+      cards(new Array(50_000).fill(0)),
+    );
+    expect(body).toContain("more than the maximum of 50000 elements");
+    expect(body).toContain('"isError":true');
+    // One message per bad item here is what makes a long list expensive.
+    expect(body.length).toBeLessThan(1_000);
+  });
+
+  it("applies the same limit to a tool reached through tool_execute", async () => {
+    const body = await callTool("tool_execute", {
+      name: "study_content_set",
+      arguments: cards(new Array(50_000).fill(0)),
+    });
+    expect(body).toContain("more than the maximum of 50000 elements");
+  });
+
+  it("accepts the largest write the tool allows", async () => {
+    // 500 items of 98 values.
+    const item = Object.fromEntries(
+      Array.from({ length: 98 }, (_, i) => [`field_${i}`, i]),
+    );
+    const body = await callTool(
+      "study_content_set",
+      cards(new Array(500).fill(item)),
+    );
+    // It got as far as the permission check, which these tests always fail.
+    expect(body).toContain("permission_denied");
+  });
+
+  it("refuses a request over 2 MB", async () => {
+    const res = await createRouteHandler({ readOnly: false })(
+      post({
+        jsonrpc: "2.0",
+        id: 8,
+        method: "tools/call",
+        params: {
+          name: "study_content_set",
+          arguments: cards([{ label: "x".repeat(2 * 1024 * 1024) }]),
+        },
+      }),
+    );
+    expect(res.status).toBe(413);
+  });
+});
+
 describe("MCP endpoint authorization, end to end", () => {
   it("returns isError rather than acting when the caller lacks the role", async () => {
     mockResolve.mockResolvedValue({
