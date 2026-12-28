@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import useSWR, { mutate as globalMutate } from 'swr'
 import { useRouter } from 'next/navigation'
+import { toast } from '@/components/ui/sonner'
 import { useAuthFetch } from '@/hooks/use-auth-fetch'
 
 interface ExcludedParticipantsResponse {
@@ -146,6 +147,7 @@ export function useExcludedParticipants(
       // Rollback on error
       mutate(previousData, false)
       setInitialExcludedIdsForStudy(studyId, previousData?.excludedIds ?? [])
+      toast.error(exclude ? 'Could not exclude. Please try again.' : 'Could not include. Please try again.')
     }
   }, [authFetch, studyId, data, mutate, revalidateStudyListCounts])
 
@@ -178,6 +180,7 @@ export function useExcludedParticipants(
       // Rollback on error
       mutate(previousData, false)
       setInitialExcludedIdsForStudy(studyId, previousData?.excludedIds ?? [])
+      toast.error(exclude ? 'Could not exclude. Please try again.' : 'Could not include. Please try again.')
     }
   }, [authFetch, studyId, data, mutate, revalidateStudyListCounts])
 

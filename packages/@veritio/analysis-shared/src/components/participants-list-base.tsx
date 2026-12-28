@@ -198,7 +198,7 @@ export function ParticipantsListBase<T>({
   const [tableWidth, setTableWidth] = useState(0)
   const [selectedParticipant, setSelectedParticipant] = useState<T | null>(null)
   const [selectedIndex, setSelectedIndex] = useState<number>(0)
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [pickedIds, setPickedIds] = useState<Set<string>>(new Set())
   const [isBulkActioning, setIsBulkActioning] = useState(false)
   const [confirmDialog, setConfirmDialog] = useState<{ open: boolean; exclude: boolean }>({ open: false, exclude: true })
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
@@ -208,6 +208,10 @@ export function ParticipantsListBase<T>({
   const [isMounted, setIsMounted] = useState(false)
 
   const pagination = usePagination(items, { defaultPageSize: 50 })
+
+  // Excluding and deleting must not reach people who are hidden by a filter
+  const selectedIds = new Set(items.map(getParticipantId).filter((id) => pickedIds.has(id)))
+  const isPageSelected = pagination.items.length > 0 && pagination.items.every((item) => selectedIds.has(getParticipantId(item)))
 
   // Ref for the scrollable container (virtualization)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -226,16 +230,13 @@ export function ParticipantsListBase<T>({
   })
 
   // Selection handlers
-  const toggleSelectAll = useCallback(() => {
-    if (selectedIds.size === pagination.items.length) {
-      setSelectedIds(new Set())
-    } else {
-      setSelectedIds(new Set(pagination.items.map((item) => getParticipantId(item))))
-    }
-  }, [selectedIds.size, pagination.items, getParticipantId])
+  const toggleSelectAll = () => {
+    const page = pagination.items.map(getParticipantId)
+    setPickedIds(isPageSelected ? new Set([...selectedIds].filter((id) => !page.includes(id))) : new Set([...selectedIds, ...page]))
+  }
 
   const toggleSelect = useCallback((id: string) => {
-    setSelectedIds((prev) => {
+    setPickedIds((prev) => {
       const newSet = new Set(prev)
       if (newSet.has(id)) newSet.delete(id)
       else newSet.add(id)
@@ -244,44 +245,38 @@ export function ParticipantsListBase<T>({
   }, [])
 
   // Execute the bulk exclusion (called directly or after confirmation)
-  const executeBulkExclude = useCallback(
-    (exclude: boolean) => {
-      const ids = [...selectedIds]
-      if (ids.length === 0) return
+  const executeBulkExclude = (exclude: boolean) => {
+    const ids = [...selectedIds]
+    if (ids.length === 0) return
 
-      setIsBulkActioning(true)
+    setIsBulkActioning(true)
 
-      if (onBulkExclusionChange) {
-        // Use efficient bulk API
-        onBulkExclusionChange(ids, exclude)
-      } else if (onExclusionChange) {
-        // Fallback: individual calls
-        for (const id of ids) {
-          onExclusionChange(id, exclude)
-        }
+    if (onBulkExclusionChange) {
+      // Use efficient bulk API
+      onBulkExclusionChange(ids, exclude)
+    } else if (onExclusionChange) {
+      // Fallback: individual calls
+      for (const id of ids) {
+        onExclusionChange(id, exclude)
       }
+    }
 
-      setSelectedIds(new Set())
-      setIsBulkActioning(false)
-    },
-    [selectedIds, onExclusionChange, onBulkExclusionChange]
-  )
+    setPickedIds(new Set())
+    setIsBulkActioning(false)
+  }
 
   // Bulk exclude/include handler — shows confirmation for 3+ participants
-  const handleBulkExclude = useCallback(
-    (exclude: boolean) => {
-      if (!onExclusionChange && !onBulkExclusionChange) return
+  const handleBulkExclude = (exclude: boolean) => {
+    if (!onExclusionChange && !onBulkExclusionChange) return
 
-      if (exclude && selectedIds.size >= BULK_CONFIRM_THRESHOLD) {
-        setConfirmDialog({ open: true, exclude })
-      } else {
-        executeBulkExclude(exclude)
-      }
-    },
-    [selectedIds.size, onExclusionChange, onBulkExclusionChange, executeBulkExclude]
-  )
+    if (exclude && selectedIds.size >= BULK_CONFIRM_THRESHOLD) {
+      setConfirmDialog({ open: true, exclude })
+    } else {
+      executeBulkExclude(exclude)
+    }
+  }
 
-  const executeBulkDelete = useCallback(async () => {
+  const executeBulkDelete = async () => {
     const ids = [...selectedIds]
     if (!onDeleteParticipants || ids.length === 0) return
 
@@ -291,7 +286,7 @@ export function ParticipantsListBase<T>({
       const confirmedCount = await onDeleteParticipants(ids)
       const deletedCount = confirmedCount ?? ids.length
 
-      setSelectedIds(new Set())
+      setPickedIds(new Set())
       setSelectedParticipant(null)
       toast.success(
         `${deletedCount} ${deletedCount === 1 ? 'participant' : 'participants'} deleted permanently`,
@@ -307,7 +302,7 @@ export function ParticipantsListBase<T>({
       setIsBulkActioning(false)
       setDeleteDialogOpen(false)
     }
-  }, [onDeleteParticipants, selectedIds])
+  }
 
   // Detail dialog handlers
   const handleSelectParticipant = useCallback((item: T, index: number) => {
@@ -325,17 +320,19 @@ export function ParticipantsListBase<T>({
     }
   }, [getParticipantId, selectedParticipant])
 
-  const handleNavigateParticipant = useCallback(
-    (direction: 'prev' | 'next') => {
-      const currentItems = pagination.items
-      const newIndex = direction === 'prev' ? selectedIndex - 1 : selectedIndex + 1
-      if (newIndex >= 0 && newIndex < currentItems.length) {
-        setSelectedParticipant(currentItems[newIndex])
-        setSelectedIndex(newIndex)
-      }
-    },
-    [pagination.items, selectedIndex]
-  )
+  // By person and not by place: whoever is excluded from the panel leaves the list, and the next one moves up
+  const openId = selectedParticipant ? getParticipantId(selectedParticipant) : null
+  const openIndex = pagination.items.findIndex((item) => getParticipantId(item) === openId)
+  const previousIndex = (openIndex === -1 ? selectedIndex : openIndex) - 1
+  const nextIndex = openIndex === -1 ? selectedIndex : openIndex + 1
+
+  const handleNavigateParticipant = (direction: 'prev' | 'next') => {
+    const newIndex = direction === 'prev' ? previousIndex : nextIndex
+    if (newIndex >= 0 && newIndex < pagination.items.length) {
+      setSelectedParticipant(pagination.items[newIndex])
+      setSelectedIndex(newIndex)
+    }
+  }
 
   // Responsive columns are driven by the table's own width rather than the
   // viewport, because the dashboard sidebar and the shared-results layout give
@@ -527,10 +524,7 @@ export function ParticipantsListBase<T>({
                   aria-label="Select everyone on this page"
                   className="focus-visible:border-primary"
                   style={{ borderColor: undefined }}
-                  checked={
-                    selectedIds.size === pagination.items.length &&
-                    pagination.items.length > 0
-                  }
+                  checked={isPageSelected}
                   onCheckedChange={toggleSelectAll}
                 />
               </div>
@@ -675,8 +669,8 @@ export function ParticipantsListBase<T>({
       {renderDetailDialog(selectedParticipant, selectedIndex, {
         onClose: () => setSelectedParticipant(null),
         onNavigate: handleNavigateParticipant,
-        canNavigatePrev: selectedIndex > 0,
-        canNavigateNext: selectedIndex < pagination.items.length - 1,
+        canNavigatePrev: previousIndex >= 0,
+        canNavigateNext: nextIndex < pagination.items.length,
         onToggleExclude: onExclusionChange,
       })}
 
