@@ -33,7 +33,7 @@ import type {
   TurnKind,
 } from './types'
 import { isAnswer, readNeedsHelp, readText, readVerdict, readWish, type Verdict, type Wish } from './verdict'
-import { countWords, endsWithQuestion, withFullStop } from './words'
+import { countWords, endsWithQuestion, similarity, withFullStop } from './words'
 
 /** Times per question we answer something they ask. */
 const MAX_CLARIFICATIONS = 2
@@ -274,10 +274,19 @@ function judgeWithoutModel(question: GuideQuestion, answer: string): Verdict {
   return { status, note: 'Judged without the AI model', covered: [], later: [], line: '', alsoAsked: null }
 }
 
-function mayFollowUp({ guide, state }: Draft, question: GuideQuestion): boolean {
-  if (state.progress[question.id].followUps >= MAX_FOLLOW_UPS[question.probing]) return false
+function mayFollowUp(draft: Draft, question: GuideQuestion): boolean {
+  const { guide, state } = draft
+  if (state.progress[question.id].followUps >= MAX_FOLLOW_UPS[question.probing] || saidItAgain(draft)) return false
   // The closing question uses the time that was kept free for it.
   return question.id === CLOSING_ID ? !isOverTime(guide, state) : hasTimeForFollowUp(guide, state, question)
+}
+
+/** Whoever says the same thing twice has nothing to add. A short "Yes, it did" may well answer two questions. */
+function saidItAgain(draft: Draft): boolean {
+  const [before, now] = said(draft)
+    .filter(({ kind, questionId }) => kind === 'answer' && questionId === draft.state.currentId)
+    .slice(-2)
+  return now !== undefined && countWords(now.text) > 3 && similarity(before.text, now.text) === 1
 }
 
 /** Returns false when there is nothing left to ask, or no room for it. */

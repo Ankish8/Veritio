@@ -179,6 +179,22 @@ describe('follow-ups', () => {
     expect(followUps(session.turns)).toEqual([short.line, long.line, short.line, en.followUps[0]])
   })
 
+  it('moves on when someone says the same thing again', async () => {
+    const session = interview()
+    await session.answer('We sell tea.')
+    await session.answer('The page never opened.', { status: 'partial', line: 'Which page was it?' })
+    const again = await session.answer('the page never opened', { status: 'partial', line: 'What did you do then?' })
+    expect(asked(again.turns)).toEqual(['Who else in the shop sends invoices?'])
+    expect(session.state.progress.q2).toMatchObject({ followUps: 1, outcome: 'partly' })
+  })
+
+  it('takes the same short answer for two questions', async () => {
+    const session = interview()
+    await session.answer('We sell tea.')
+    await session.answer('Yes, it did.', { status: 'partial', line: 'Which page was it?' })
+    expect(spoken(await session.answer('Yes, it did.', { status: 'partial', line: 'What did you do then?' }))).toEqual(['What did you do then?'])
+  })
+
   it('keeps an answer as an answer, whatever comes after the follow-up', async () => {
     for (const reply of ['declined', 'unclear', 'off_topic']) {
       const session = interview()

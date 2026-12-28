@@ -9,7 +9,7 @@ import { isHindi, isWrongLanguage } from './language'
 import { isLeading, judges } from './leading'
 import { asksForASecret, explainsTheStudy, hasLink, quotesTheGoal, talksAboutTheStudy } from './secrets'
 import { capitalize, claimsAFeeling, praises, withoutPraise } from './tone'
-import { countWords, endsWithQuestion, similarity, splitSentences, unicode, wholeWords } from './words'
+import { countWords, endsWithQuestion, similarity, splitSentences, unicode, wholeWords, wordsOf } from './words'
 
 /** An aside replies to what they asked next to their answer. */
 export type LineKind = 'follow_up' | 'clarification' | 'aside' | 'recap'
@@ -88,6 +88,8 @@ const HAS_VERB = wholeWords(
 
 /** Asking the same thing again shares most of its words. */
 const SAME_QUESTION = 0.75
+/** "क्या समस्या हुई?" and "क्या समस्या थी?" ask the same. */
+const TENSE = new Set('is are was were है हैं था थी थे हुआ हुई हुए hai hain tha thi hua hui hue'.split(' '))
 
 export function checkLine(line: string, context: LineContext): CheckedLine {
   if (line.length > MAX_CHARS) return refuse('too_long')
@@ -143,7 +145,12 @@ export function asksTwoThings(question: string): boolean {
 function isRepeat(question: string, others: readonly string[]): boolean {
   return others
     .flatMap((other) => [other, splitSentences(other).at(-1) ?? ''])
-    .some((other) => similarity(other, question) >= SAME_QUESTION)
+    .some((other) => similarity(other, question) >= SAME_QUESTION || differsInTenseOnly(other, question))
+}
+
+function differsInTenseOnly(a: string, b: string): boolean {
+  const [first, second] = [a, b].map((text) => wordsOf(text).filter((word) => !TENSE.has(word)))
+  return first.length > 1 && first.join(' ') === second.join(' ')
 }
 
 /** A real question if there is one, else a request. */

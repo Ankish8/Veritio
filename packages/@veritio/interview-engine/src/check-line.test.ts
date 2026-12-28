@@ -351,6 +351,17 @@ describe('repeats', () => {
     expect(textOf('Could you tell me about the last time you sent an invoice?')).toBe('refused: repeats')
   })
 
+  it.each([
+    ['What was the problem?', 'What is the problem?', true],
+    ['What was it?', 'What happened?', false],
+    ['भुगतान अटकने पर क्या समस्या हुई?', 'भुगतान अटकने पर क्या समस्या थी?', true],
+    ['Phir kya problem hui?', 'Phir kya problem thi?', true],
+    ['क्या हुआ?', 'क्या था?', false],
+  ])('knows that %j and %j are the same: %s', (before, now, isSame) => {
+    const language = /[a-z]/.test(before) && !before.startsWith('Phir') ? 'en' : 'hi'
+    expect(textOf(now, { language, answers: ['PhonePe'], questions: [before] })).toBe(isSame ? 'refused: repeats' : now)
+  })
+
   it('lets a clarification ask the question again', () => {
     expect(textOf('Can you tell me about the last time you sent an invoice?', { kind: 'clarification' })).toBe(
       'Can you tell me about the last time you sent an invoice?'
