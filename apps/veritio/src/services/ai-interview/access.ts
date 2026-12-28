@@ -9,7 +9,8 @@ export async function canUseInterviews(userId: string | null): Promise<boolean> 
 
 /** Interviews cost the study's owner, so it is their account that counts, also when a colleague tries one out. */
 export async function requireInterviewStudy(supabase: Supabase, studyId: string): Promise<{ isOpen: boolean }> {
-  const { data: study } = await supabase.from('studies').select('user_id, study_type, status').eq('id', studyId).maybeSingle()
+  const { data: study, error } = await supabase.from('studies').select('user_id, study_type, status').eq('id', studyId).maybeSingle()
+  if (error) throw new Error(`Could not load the study: ${error.message}`)
   if (study?.study_type !== 'ai_interview' || !(await canUseInterviews(study.user_id))) {
     throw new InterviewError('not_available')
   }

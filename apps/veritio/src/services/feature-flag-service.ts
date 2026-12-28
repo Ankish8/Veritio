@@ -23,26 +23,11 @@ export interface FeatureFlag {
   updated_at: string
 }
 
-/**
- * Get a feature flag by key from the database.
- */
-export async function getFeatureFlag(key: string, logger?: FlagLogger): Promise<FeatureFlag | null> {
-  const supabase = getMotiaSupabaseClient()
-
-  const { data, error } = await (supabase as any)
-    .from('feature_flags')
-    .select('*')
-    .eq('key', key)
-    .single()
-
-  if (error) {
-    if (error.code !== 'PGRST116') {
-      logger?.error('Failed to get feature flag', { key, error: error.message })
-    }
-    return null
-  }
-
-  return data as FeatureFlag
+/** Null when there is no such flag. Fails when the database does not answer: that says nothing about the flag. */
+async function getFeatureFlag(key: string): Promise<FeatureFlag | null> {
+  const { data, error } = await (getMotiaSupabaseClient() as any).from('feature_flags').select('*').eq('key', key).maybeSingle()
+  if (error) throw new Error(`Could not load the feature flag: ${error.message}`)
+  return data
 }
 
 /** Uses an in-memory TTL cache (60s) to avoid hitting the database on every check. */
@@ -50,9 +35,16 @@ async function getCachedFlag(key: string, logger?: FlagLogger): Promise<FeatureF
   const cached = flagCache.get(key)
   if (cached && Date.now() < cached.expiresAt) return cached.flag
 
-  const flag = await getFeatureFlag(key, logger)
-  flagCache.set(key, { flag, expiresAt: Date.now() + FLAG_CACHE_TTL_MS })
-  return flag
+  try {
+    const flag = await getFeatureFlag(key)
+    flagCache.set(key, { flag, expiresAt: Date.now() + FLAG_CACHE_TTL_MS })
+    return flag
+  } catch (error) {
+    // What we knew last is a better guess than "off".
+    if (!cached) throw error
+    logger?.error('Failed to get feature flag', { key, error: (error as Error).message })
+    return cached.flag
+  }
 }
 
 /** One wrong entry would make the database refuse the whole list. */
@@ -75,18 +67,20 @@ export async function isFeatureEnabledFor(key: string, userId: string, logger?: 
 
   if (flag.scope === 'user') {
     if (allowed.includes(userId.toLowerCase())) return true
-    const { data } = await supabase.from('user').select('email').eq('id', userId).maybeSingle()
+    const { data, error } = await supabase.from('user').select('email').eq('id', userId).maybeSingle()
+    if (error) throw new Error(`Could not load the account: ${error.message}`)
     return typeof data?.email === 'string' && allowed.includes(data.email.toLowerCase())
   }
 
   if (flag.scope === 'organization') {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('organization_members')
       .select('organization_id')
       .eq('user_id', userId)
       .not('joined_at', 'is', null)
       .in('organization_id', allowed.filter((id) => UUID.test(id)))
       .limit(1)
+    if (error) throw new Error(`Could not load the workspaces: ${error.message}`)
     return (data?.length ?? 0) > 0
   }
 
