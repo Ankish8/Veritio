@@ -217,6 +217,17 @@ describe('when they need something first', () => {
     expect(session.state.progress.q1.outcome).toBe('unclear')
   })
 
+  it('replies to every question about the study, also when it moves on', async () => {
+    const session = interview()
+    const about = { status: 'about_study', line: '' }
+    for (const text of ['Why?', 'What for?']) await session.answer(text, about)
+    expect(spoken(await session.answer('Who sees this?', about))).toEqual([en.passedOn, 'Walk me through the last invoice you sent.'])
+    for (const text of ['Skip', 'Skip', 'Skip']) await session.answer(text, { status: 'declined' })
+    expect(session.state.currentId).toBe(CLOSING_ID)
+    for (const text of ['Why?', 'What for?']) await session.answer(text, about)
+    expect(spoken(await session.answer('Who sees this?', about))).toEqual([en.passedOn, en.goodbye.completed])
+  })
+
   it('says the question again even after two rounds', async () => {
     const session = interview()
     for (const text of ['Why?', 'What for?']) await session.answer(text, { status: 'question', line: '' })
@@ -744,8 +755,34 @@ describe('what the model is told', () => {
     ['text', 'Answers are saved for the research team.'],
   ] as const)('can say truthfully what happens to a %s interview', async (channel, fact) => {
     const session = interview(guideWith(), channel)
-    await session.answer('Is this recorded?')
-    expect(session.prompts[0][1].content).toContain(fact)
+    await session.answer('Is this recorded?', { status: 'question', line: '' })
+    expect(session.prompts[1][1].content).toContain(fact)
+  })
+
+  it.each(['question', 'off_topic'])('writes the reply to a %s without knowing what is private', async (status) => {
+    const guide = guideWith()
+    const session = interview(guide)
+    await session.answer('We sell tea.')
+    await session.answer('In an app.', { status: 'partial', line: 'Which app was it?' })
+    await session.answer('What do you want to hear?', { status, line: 'I mean its name. Which one do you use?' })
+    const [judge, reply] = session.prompts.slice(-2).map((messages) => messages.map(({ content }) => content).join('\n'))
+    const isPrivate = [guide.goal, 'which tool', 'what went wrong', 'Who else in the shop', 'go back to the app']
+    for (const words of isPrivate) {
+      expect(judge).toContain(words)
+      expect(reply).not.toContain(words)
+    }
+    expect(reply).toContain('This is question 2 of 4.')
+    expect(reply).toContain('Current question: Walk me through the last invoice you sent.')
+    expect(reply).toContain('Interviewer: "Which app was it?"\n\nTheir reply: "What do you want to hear?"')
+  })
+
+  it('sums up what they said without knowing the goal', async () => {
+    const guide = guideWith({ questions: [{ id: 'a', ask: 'What do you sell?' }, { id: 'b', ask: 'Who buys it?' }] })
+    const session = interview(guide)
+    await session.answer('Tea.')
+    await session.answer('Tourists.', { status: 'complete', recap: 'You said you sell tea.' })
+    expect(session.prompts.at(-1)?.[1].content).toContain('A: "Tourists."')
+    expect(session.prompts.at(-1)?.[1].content).not.toContain(guide.goal)
   })
 
   it('never lets the goal out, even when the model tries', async () => {

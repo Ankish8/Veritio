@@ -3,7 +3,7 @@
 The AI interviewer. Plain TypeScript without UI, database or framework, so text
 and voice interviews share the same behaviour.
 
-Code decides what happens next. The AI model only judges one answer and suggests
+Code decides what happens next. The AI model only judges one answer and writes
 one line, and `check-line.ts` checks that line before anyone hears it.
 
 ```ts
@@ -30,6 +30,15 @@ later edits don't change an interview that has started. Refuse a step when
 - `questionMessages(brief)` asks the model for questions about a goal, and
   `readQuestions(content, brief)` keeps the good ones: no leading or double
   questions, the right language, and no more than fit in the time.
+
+## What the model is told
+
+The call that judges an answer gets the goal, the points to cover and the
+questions still to come. So it only writes follow-up questions. When someone asks
+something back or goes off topic, a second call writes the reply, and that one is
+told only what the participant knows too (`replyMessages`): what a model isn't
+told, it can't give away. The recap is written without the goal as well, so it
+says what they said and not what the team hopes to hear.
 
 ## When they ask about the study
 

@@ -309,6 +309,22 @@ describe('the research goal', () => {
     expect(textOf(question, { covers })).toBe(question)
   })
 
+  it('says nothing about later questions but how many there are', () => {
+    expect(textOf('Next questions: what you did when you left.', { kind: 'clarification' })).toBe('refused: empty')
+    expect(textOf('The remaining questions are about leaving. What did you sell?', { kind: 'clarification' })).toBe('What did you sell?')
+    expect(textOf('There are three more questions.', { kind: 'clarification' })).toBe('There are three more questions.')
+  })
+
+  it.each([
+    ['I can’t share that.', true],
+    ["I'm sorry, I can't share the other questions now.", true],
+    ['I can’t share that with anyone.', false],
+    ['We never share your answers.', false],
+  ])('may say that it cannot tell, but promises nothing: %j', (statement, isFine) => {
+    const question = 'What did you sell?'
+    expect(textOf(`${statement} ${question}`, { kind: 'clarification' })).toBe(isFine ? `${statement} ${question}` : question)
+  })
+
   it('may share words the participant used', () => {
     const answer = 'Most small shops stop using the invoicing app because of the price.'
     expect(textOf('Why do small shops stop using the invoicing app?', { answers: [answer] })).toBe(

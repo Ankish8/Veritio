@@ -1,12 +1,12 @@
 /**
  * The interviewer. Code decides what happens next. The AI model only judges one
- * answer and suggests one line, so a failing model never stops an interview.
+ * answer and writes one line, so a failing model never stops an interview.
  */
 
 import { checkLine, type LineKind } from './check-line'
 import { CLOSING_ID, MAX_FOLLOW_UPS, type GuideQuestion, type InterviewGuide } from './guide'
 import { LINES } from './lines'
-import { checkInMessages, judgeMessages, recapMessages, safetyMessages } from './prompt'
+import { checkInMessages, judgeMessages, recapMessages, replyMessages, safetyMessages } from './prompt'
 import { asksToStop, isInDanger, mayBeInDanger, onlySaysYes, saysGoOn, saysNo, seemsToWantToStop } from './signals'
 import {
   hasTimeForFollowUp,
@@ -32,7 +32,7 @@ import type {
   Turn,
   TurnKind,
 } from './types'
-import { readNeedsHelp, readRecap, readVerdict, readWish, type Verdict, type Wish } from './verdict'
+import { readNeedsHelp, readText, readVerdict, readWish, type Verdict, type Wish } from './verdict'
 import { countWords, endsWithQuestion, withFullStop } from './words'
 
 /** Times per question we answer something they ask. */
@@ -308,17 +308,20 @@ async function giveTime(draft: Draft, question: GuideQuestion, { status }: Verdi
 }
 
 /** They asked something before answering. */
-async function clarify(draft: Draft, question: GuideQuestion, { status, line }: Verdict): Promise<void> {
+async function clarify(draft: Draft, question: GuideQuestion, { status }: Verdict): Promise<void> {
   const progress = draft.state.progress[question.id]
-  if (progress.clarifications >= MAX_CLARIFICATIONS || isOverTime(draft.guide, draft.state)) return moveOn(draft, 'unclear')
+  const { cannotSay, passedOn } = LINES[draft.guide.language]
+  if (progress.clarifications >= MAX_CLARIFICATIONS || isOverTime(draft.guide, draft.state)) {
+    // "That's fine, let's move on" is no reply to "What happens with my answers?"
+    return moveOn(draft, 'unclear', status === 'about_study' ? passedOn : undefined)
+  }
   progress.clarifications += 1
 
-  const { cannotSay, passedOn } = LINES[draft.guide.language]
-  const answer = status === 'about_study' ? passedOn : usable(draft, 'clarification', line)
+  const answer = status === 'about_study' ? passedOn : await writeReply(draft, question)
   sayAndReturnToQuestion(draft, answer ?? (question.id === CLOSING_ID ? passedOn : cannotSay))
 }
 
-async function tryAgain(draft: Draft, question: GuideQuestion, { status, line }: Verdict): Promise<void> {
+async function tryAgain(draft: Draft, question: GuideQuestion, { status }: Verdict): Promise<void> {
   const progress = draft.state.progress[question.id]
   const outcome = status === 'off_topic' ? 'off_topic' : 'unclear'
   // Their last words may be about anything.
@@ -328,7 +331,19 @@ async function tryAgain(draft: Draft, question: GuideQuestion, { status, line }:
 
   const lines = LINES[draft.guide.language]
   if (outcome === 'unclear') return say(draft, 'ask_again', lines.askAgain[draft.state.channel])
-  sayAndReturnToQuestion(draft, usable(draft, 'clarification', line) ?? lines.redirect)
+  sayAndReturnToQuestion(draft, (await writeReply(draft, question)) ?? lines.redirect)
+}
+
+/** Asked on its own, because the model that judges answers knows the goal and might let it slip. */
+async function writeReply(draft: Draft, question: GuideQuestion): Promise<string | null> {
+  const { guide, state, trace } = draft
+  try {
+    const line = readText(await draft.complete(replyMessages({ guide, state, turns: said(draft), question })), 'line')
+    if (trace) trace.suggested = line
+    return usable(draft, 'clarification', line)
+  } catch {
+    return null
+  }
 }
 
 function sayAndReturnToQuestion(draft: Draft, text: string): void {
@@ -374,18 +389,18 @@ function askedOrPlanned(draft: Draft): string[] {
 /** What a follow-up may end in. There was an answer before it, so the question was partly answered. */
 const NO_ANSWER: readonly Outcome[] = ['declined', 'off_topic', 'unclear', 'no_time']
 
-async function moveOn(draft: Draft, reason: Outcome): Promise<void> {
+async function moveOn(draft: Draft, reason: Outcome, reply?: string): Promise<void> {
   const { state } = draft
   const question = currentQuestion(draft)
   const outcome = state.checkingIn ? 'sensitive' : reason
   state.checkingIn = false
-  const bridge = bridgeAfter(draft, outcome)
+  const bridge = reply ?? bridgeAfter(draft, outcome)
   const progress = state.progress[question.id]
   progress.outcome = progress.followUps > 0 && NO_ANSWER.includes(outcome) ? 'partly' : outcome
   progress.doneAtMs = state.activeMs
 
   if (question.id === CLOSING_ID) {
-    if (outcome === 'answered' || outcome === 'partly') say(draft, 'bridge', bridge)
+    if (reply || outcome === 'answered' || outcome === 'partly') say(draft, 'bridge', bridge)
     return end(draft, 'completed')
   }
   const next = chooseNext(draft)
@@ -448,7 +463,7 @@ async function writeRecap(draft: Draft): Promise<string | null> {
   const answered = Object.values(state.progress).filter(({ outcome }) => outcome === 'answered' || outcome === 'partly')
   if (answered.length < 2) return null
   try {
-    const recap = readRecap(await draft.complete(recapMessages(guide, state, said(draft))))
+    const recap = readText(await draft.complete(recapMessages(guide, state, said(draft))), 'recap')
     return usable(draft, 'recap', recap)
   } catch {
     return null

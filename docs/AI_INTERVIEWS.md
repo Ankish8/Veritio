@@ -31,7 +31,7 @@ the preview and tries by the team always use the latest version.
 
 1. The browser sends the answer with the `revision` from the last reply.
 2. `advance()` in `@veritio/interview-engine` decides what happens next. The AI model only judges
-   this one answer and suggests one line. Code checks that line before anyone sees it, keeps the
+   this one answer and writes one line. Code checks that line before anyone sees it, keeps the
    time, and picks the next question.
 3. `record_interview_step` saves the new state and the new lines together, and only if nobody else
    saved a step first. A double click or a second tab can't take the same step twice.
@@ -58,6 +58,8 @@ is marked "May need help", even if the person left before the end.
 - A study's description, purpose and requirements often say what the team hopes to learn. For an
   interview they only leave the server when the welcome page shows them, and the link preview
   follows the same rule (`lib/ai-interview/private-notes.ts`).
+- The AI model needs the goal to judge an answer, but not to reply when someone asks something back.
+  Another call does that, and it is told only what the participant knows too.
 - The interviewer never explains the study. When someone asks what it is about, why it asks, or what
   happens with their answers, it says that it can't answer that here and that the research team will
   see the question. It also makes no promises about their data.

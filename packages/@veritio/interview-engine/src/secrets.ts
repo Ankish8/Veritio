@@ -26,6 +26,7 @@ const LINK = /https?:\/\/|www\.|(?<![\p{L}\p{N}])[a-z\d-]+\.(?:com|in|org|net|io
 const ABOUT_THE_STUDY = wholeWords(
   '(?:my|our|research) (?:goals?|aims?|purpose|objectives?|rules|instructions|task)',
   '(?:goal|aim|purpose|objective|point) (?:is|of (?:this|the|my|our))',
+  '(?:next|later|other|remaining|upcoming) questions?(?=:| (?:are|is|ask|will|cover|include))',
   '(?:this|the|our) (?:study|research|interview|survey) (?:is about(?! \\d)|is meant|is trying|aims|wants|tests|explores|looks)',
   "(?:we|i)(?:[’']?re| are|[’']?m| am) (?:trying|hoping|supposed|instructed|told|asked) to",
   '(?:we|i) want(?:ed)? to (?:find out|know|learn|understand|test|see)',
@@ -54,7 +55,8 @@ const THEIR_DATA = 'answers?|responses?|names?|data|details|information|जव�
 const A_PROMISE = wholeWords(
   'confidential(?:ly|ity)?|anonymous(?:ly)?|anonymity|गोपनीय|गुमनाम|gopniya',
   `(?:${THEIR_DATA}) (?:\\S+ ){0,6}(?:private|secret|safe|secure|shared?|sold|deleted|only used|सुरक्षित|साझा|शेयर|गुप्त|gupt)`,
-  "(?:we|i|nobody|no one) (?:\\S+ ){0,2}(?:share|sell|delete|publish)"
+  // Not "I can't share the other questions."
+  "(?:we|i|nobody|no one) (?!(?:can[’']?t|cannot) share (?:that|this|those|them|it|the (?:\\S+ )?questions?)(?! with))(?:\\S+ ){0,2}(?:share|sell|delete|publish)"
 )
 
 /** This many words in a row from the goal is quoting it. A short goal counts as a whole. */

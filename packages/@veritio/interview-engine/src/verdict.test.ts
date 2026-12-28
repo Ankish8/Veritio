@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readNeedsHelp, readRecap, readVerdict, readWish } from './verdict'
+import { readNeedsHelp, readText, readVerdict, readWish } from './verdict'
 
 const reply = (over: object = {}) =>
   JSON.stringify({ note: 'vague', status: 'partial', covered: [1], later: ['q3'], line: 'What happened?', ...over })
@@ -49,10 +49,10 @@ describe('readNeedsHelp and readWish', () => {
   })
 })
 
-describe('readRecap', () => {
+describe('readText', () => {
   it('returns the text, or nothing', () => {
-    expect(readRecap('{"recap":"You said it was slow."}')).toBe('You said it was slow.')
-    expect(readRecap('{"summary":"x"}')).toBe('')
-    expect(readRecap('oops')).toBe('')
+    expect(readText('{"recap":"You said it was slow."}', 'recap')).toBe('You said it was slow.')
+    expect(readText('{"line":"I mean your last visit."}', 'line')).toBe('I mean your last visit.')
+    expect(['{"summary":"x"}', '{"recap":7}', 'oops'].map((content) => readText(content, 'recap'))).toEqual(['', '', ''])
   })
 })

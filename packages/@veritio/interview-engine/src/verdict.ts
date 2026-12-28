@@ -26,7 +26,7 @@ export interface Verdict {
   covered: number[]
   /** Later questions this answer already answers. */
   later: string[]
-  /** What the model suggests saying. Not checked yet. */
+  /** The follow-up the model suggests. Not checked yet. */
   line: string
 }
 
@@ -56,9 +56,10 @@ export function readWish(content: string): Wish | null {
   return WISHES.find((known) => known === wish) ?? null
 }
 
-export function readRecap(content: string): string {
-  const recap = readJson(content)?.recap
-  return typeof recap === 'string' ? recap : ''
+/** The one text a reply holds. */
+export function readText(content: string, key: 'line' | 'recap'): string {
+  const text = readJson(content)?.[key]
+  return typeof text === 'string' ? text : ''
 }
 
 /** Some models wrap their JSON in a code block or a sentence. */

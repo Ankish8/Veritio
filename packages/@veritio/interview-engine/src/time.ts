@@ -52,11 +52,11 @@ export function estimateMinutes(guide: Pick<InterviewGuide, 'questions'>): numbe
   return Math.round(total / 60_000)
 }
 
-export function remainingMs(guide: InterviewGuide, state: InterviewState): number {
+export function remainingMs(guide: Pick<InterviewGuide, 'minutes'>, state: InterviewState): number {
   return guide.minutes * 60_000 - state.activeMs
 }
 
-export function minutesLeft(guide: InterviewGuide, state: InterviewState): number {
+export function minutesLeft(guide: Pick<InterviewGuide, 'minutes'>, state: InterviewState): number {
   return Math.max(1, Math.round(remainingMs(guide, state) / 60_000))
 }
 
