@@ -49,7 +49,7 @@ export function useResultsPanels(study: Study | null) {
         isReconnecting={isReconnecting}
       />
     ) : null
-  ), [study, isConnected, connectionError, reconnect, isReconnecting])
+  ), [study?.id, isConnected, connectionError, reconnect, isReconnecting])
 
   // Comments action with unread badge (dot indicator)
   const commentsAction = useMemo((): ActionButton | null =>
@@ -86,12 +86,9 @@ export function useResultsPanels(study: Study | null) {
 
   // Register comments panel
   useEffect(() => {
-    if (!study || !commentsAction) return
+    if (commentsAction) addPageAction(commentsAction)
+  }, [commentsAction, addPageAction])
 
-    addPageAction(commentsAction)
-
-    return () => {
-      removePageAction('study-comments')
-    }
-  }, [study, commentsAction, addPageAction, removePageAction])
+  // Removing it closes the panel with whatever someone is writing, so only when the page goes
+  useEffect(() => () => removePageAction('study-comments'), [removePageAction])
 }

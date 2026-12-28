@@ -7,6 +7,8 @@ import {
 } from '@/components/analysis/shared/floating-action-bar/FloatingActionBarContext'
 import { useResultsPageState } from './use-results-page-state'
 
+const router = { replace: vi.fn() }
+vi.mock('next/navigation', () => ({ useRouter: () => router }))
 vi.mock('@/components/analysis/shared/assistant/assistant-panel', () => ({ AssistantPanel: () => null }))
 vi.mock('@/components/analysis/shared/floating-action-bar/panels/StudyInfoPanel', () => ({ StudyInfoPanel: () => null }))
 vi.mock('@/hooks/use-assistant-pending-events', () => ({ useAssistantPendingEvents: () => ({ pendingCount: 0 }) }))

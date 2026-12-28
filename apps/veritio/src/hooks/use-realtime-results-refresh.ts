@@ -3,8 +3,11 @@
 import { useEffect, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 
+/** Loading again would cancel a click on a link that is still opening its page. */
+const QUIET_MS = 10_000
+
 /**
- * Polls for participant changes on a study and triggers `router.refresh()`
+ * Polls for participant changes on a study and loads the page again in place
  * to re-run server components with fresh data.
  *
  * Why polling instead of Supabase Realtime postgres_changes?
@@ -25,22 +28,38 @@ export function useRealtimeResultsRefresh(studyId: string, enabled = true, every
 
   useEffect(() => {
     if (!studyId || !enabled) return
-    let isDue = false
+    const leaving = new AbortController()
+    let loadedAt = Date.now()
+    let usedAt = 0
 
-    function refresh() {
+    async function refresh() {
+      const now = Date.now()
       // While nobody is looking, it waits until they come back.
-      isDue = document.visibilityState === 'hidden'
-      if (!isDue) startTransition(() => router.refresh())
+      if (document.visibilityState === 'hidden' || now - loadedAt < everyMs || now - usedAt < QUIET_MS) return
+      loadedAt = now
+      // Without a connection or a server, loading would put an error page in place of the results.
+      const isUp = await fetch('/health/ready', { cache: 'no-store', signal: leaving.signal }).then(
+        ({ status }) => status < 500,
+        () => false
+      )
+      if (!isUp || usedAt >= now) return
+      // Once the address was changed with history.replaceState, router.refresh() loads twice and scrolls to the top.
+      startTransition(() => router.replace(window.location.href, { scroll: false }))
     }
-    function onVisibilityChange() {
-      if (isDue) refresh()
+    function noteUse() {
+      usedAt = Date.now()
     }
 
-    const interval = setInterval(refresh, everyMs)
-    document.addEventListener('visibilitychange', onVisibilityChange)
+    const interval = setInterval(refresh, 1000)
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('pointerdown', noteUse, true)
+    window.addEventListener('keydown', noteUse, true)
     return () => {
+      leaving.abort()
       clearInterval(interval)
-      document.removeEventListener('visibilitychange', onVisibilityChange)
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('pointerdown', noteUse, true)
+      window.removeEventListener('keydown', noteUse, true)
     }
   }, [studyId, enabled, everyMs, router, startTransition])
 }

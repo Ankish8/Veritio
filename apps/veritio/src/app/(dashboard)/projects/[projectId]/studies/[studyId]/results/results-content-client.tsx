@@ -150,9 +150,9 @@ export function ResultsContentClient({
   // Sync fresh server data into state when router.refresh() delivers new props.
   // Uses participant count + study status as a change fingerprint to avoid
   // resetting state on every render (initialResults is a new object each time).
-  // An interview grows and ends without a change in the number of participants.
+  // Someone talks on, finishes, leaves or answers questions afterwards without a change in the number of participants.
   const interviewProgress = isAiInterviewResults(initialResults)
-    ? [initialResults.metrics.completedParticipants, ...initialResults.interviews.map(({ turns }) => turns.length)].join()
+    ? [...initialResults.participants.map(({ status }) => status), initialResults.flowResponses.length, ...initialResults.interviews.map(({ turns }) => turns.length)].join()
     : ''
   const serverFingerprint = `${initialResults.participants?.length ?? 0}-${(initialResults as any).study?.status}-${interviewProgress}`
   const prevFingerprintRef = useRef(serverFingerprint)

@@ -8,6 +8,7 @@
  */
 
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/sonner";
 import { useSegment } from "@/contexts/segment-context";
 import { usePersistedResultsState, useAuthFetch } from "@/hooks";
@@ -92,6 +93,7 @@ export function useResultsPageState({
   testSettings,
   availableMainTabs,
 }: UseResultsPageStateOptions): ResultsPageStateReturn {
+  const router = useRouter();
   const authFetch = useAuthFetch();
   const { applySegment, activeSegmentId, savedSegments } = useSegment();
   const {
@@ -164,6 +166,8 @@ export function useResultsPageState({
         if (updatedStudy?.id) {
           loadFromStudy(updatedStudy);
         }
+        // The rest of the page still has the status it was loaded with
+        router.replace(window.location.href, { scroll: false });
 
         const labels: Record<StudyStatus, string> = {
           draft: "moved to draft",
@@ -181,7 +185,7 @@ export function useResultsPageState({
         setIsChangingStatus(false);
       }
     },
-    [authFetch, studyId, loadFromStudy, effectiveStatus],
+    [authFetch, studyId, loadFromStudy, effectiveStatus, router],
   );
 
   // Memoize panel content
