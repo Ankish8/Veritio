@@ -265,7 +265,7 @@ export const StudiesTable = memo(function StudiesTable({
         isDeleting={actions.isDeleting}
       />
 
-      <div className="grid gap-3 md:hidden">
+      <div className="grid grid-cols-1 gap-3 md:hidden">
         {sortedData.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border/70 bg-muted/30 p-8 text-center">
             <p className="text-sm text-muted-foreground">
@@ -654,6 +654,8 @@ export const StudiesTable = memo(function StudiesTable({
               This will archive &ldquo;{actions.studyToArchive?.title}&rdquo;.
               Archived studies are hidden from your main views but can be
               restored anytime from the Archive.
+              {actions.studyToArchive?.status === "active" &&
+                " This study is live. People can still take part until you pause or end it."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

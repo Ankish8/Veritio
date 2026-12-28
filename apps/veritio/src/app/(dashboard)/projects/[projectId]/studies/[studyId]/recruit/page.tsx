@@ -9,6 +9,7 @@
  */
 
 import { Suspense } from 'react'
+import { StudyDetailsSkeleton } from '@/components/dashboard/skeletons'
 import { getStudyMetadata, getProjectMetadata } from '@/app/(dashboard)/lib/cached-queries'
 import { getYjsCollaborationBootstrapForCurrentSession } from '@/services/yjs-token-service'
 import { RecruitContent } from './recruit-content'
@@ -30,7 +31,7 @@ export default async function RecruitPage({ params }: RecruitPageProps) {
   ])
 
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<StudyDetailsSkeleton />}>
       <RecruitContent
         studyId={studyId}
         projectId={projectId}

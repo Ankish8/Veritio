@@ -124,6 +124,7 @@ export const RecruitClient = memo(function RecruitClient({
     const sentMeta = JSON.parse(JSON.stringify({ meta: freshMeta }))
 
     setSaveStatus('saving')
+    let advice = 'Please try again or check your connection.'
 
     try {
       const response = await withRetry(() => authFetch(`/api/studies/${studyId}`, {
@@ -136,6 +137,7 @@ export const RecruitClient = memo(function RecruitClient({
       }))
 
       if (!response.ok) {
+        if (response.status === 409) advice = 'Another study already uses this address. Choose a different one.'
         throw new Error('Failed to save')
       }
 
@@ -144,7 +146,7 @@ export const RecruitClient = memo(function RecruitClient({
     } catch (error) {
       setSaveStatus('error')
       toast.error('Failed to save changes', {
-        description: 'Please try again or check your connection.',
+        description: advice,
       })
       throw error
     }
@@ -165,7 +167,7 @@ export const RecruitClient = memo(function RecruitClient({
   // Combined save status
   const saveStatus: SaveStatus = isSaving
     ? 'saving'
-    : metaSaveStatus === 'error'
+    : metaSaveStatus === 'error' && isDirty
       ? 'error'
       : isDirty
         ? 'idle'
@@ -253,9 +255,9 @@ export const RecruitClient = memo(function RecruitClient({
           {/* Preview Study button - only show for launched studies */}
           {!isDraft && (
             <Button asChild variant="outline" size="sm">
-              <a href={participantUrl} target="_blank" rel="noopener noreferrer">
-                <Eye className="h-4 w-4 sm:mr-2" />
-                <span className="max-sm:sr-only">Preview Study</span>
+              <a href={`${participantUrl}?preview=true`} target="_blank" rel="noopener noreferrer">
+                <Eye className="h-4 w-4 @2xl/header:mr-2" />
+                <span className="@max-2xl/header:sr-only">Preview Study</span>
               </a>
             </Button>
           )}
@@ -293,6 +295,7 @@ export const RecruitClient = memo(function RecruitClient({
                 studyId={studyId}
                 studyCode={studyCode}
                 studyTitle={study.title}
+                studyType={study.study_type}
                 isDraft={isDraft}
                 baseUrl={baseUrl}
               />

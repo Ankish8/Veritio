@@ -80,7 +80,7 @@ export const STUDY_TYPE_SUBTITLES: Record<StudyType, string> = {
   prototype_test: 'Test clickable Figma prototypes',
   first_impression: 'Capture reactions to brief exposure',
   live_website_test: 'Heatmaps, recordings, JS tracking',
-  ai_interview: 'AI asks and follows up',
+  ai_interview: 'Get a transcript of every interview',
 }
 
 /**
@@ -101,7 +101,7 @@ export const STUDY_TYPE_DESCRIPTIONS: Record<StudyType, string> = {
   prototype_test: 'Test interactive Figma prototypes with real users to validate designs',
   first_impression: 'Capture immediate reactions by showing designs for a brief moment',
   live_website_test: 'Test any live website to capture authentic user interactions and feedback',
-  ai_interview: 'An AI interviewer asks your questions, follows up on the answers and gives you full transcripts',
+  ai_interview: 'An AI interviewer asks your questions and follows up when an answer is thin',
 }
 
 /**
@@ -245,8 +245,8 @@ export const USE_CASES: UseCaseDefinition[] = [
     id: 'ai_interview',
     studyType: 'ai_interview',
     name: 'AI Interview',
-    subtitle: 'AI asks and follows up',
-    description: 'An AI interviewer asks your questions, follows up on the answers and gives you full transcripts',
+    subtitle: 'Get a transcript of every interview',
+    description: 'An AI interviewer asks your questions and follows up when an answer is thin',
     icon: MessagesSquare,
     category: 'feedback',
   },

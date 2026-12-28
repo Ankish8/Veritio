@@ -140,6 +140,7 @@ export function ProjectDetailClient({
                   : pagination.onPrevPage()
               }
               onPageSizeChange={() => {}}
+              itemName="studies"
               className="px-4 pb-4 sm:px-6"
             />
           </div>

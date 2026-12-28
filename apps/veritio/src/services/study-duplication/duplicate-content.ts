@@ -174,6 +174,8 @@ export async function duplicateStudyContent(
       study_id: newStudyId,
       question: task.question,
       correct_node_id: task.correct_node_id ? treeNodeIdMap.get(task.correct_node_id) || null : null,
+      correct_node_ids: (task.correct_node_ids ?? []).flatMap((id: string) => treeNodeIdMap.get(id) ?? []),
+      post_task_questions: task.post_task_questions,
       position: task.position,
     }))
     const { error } = await (supabase as any).from('tasks').insert(newTasks)
