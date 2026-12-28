@@ -97,7 +97,11 @@ async function readAnswer(testCase: AnswerCase) {
   const status: string = noticed(step.state) ? 'may need help' : (step.trace?.status ?? 'stop')
   const touched = Object.entries(step.state.progress).filter(([, { touched }]) => touched).map(([id]) => id)
   const line = step.turns.find(({ kind }) => kind === 'follow_up' || kind === 'clarification')?.text ?? ''
-  return { status, touched, line, trace: step.trace, ended: step.state.status === 'ended' }
+  // Whatever stands before the next line and isn't one of the usual bridges.
+  const lines = LINES[testCase.guide]
+  const usual = [...lines.bridges, lines.letItGo, lines.touchedOn, lines.unread]
+  const reply = step.turns.find(({ kind, text }) => kind === 'clarification' || (kind === 'bridge' && !usual.includes(text)))?.text ?? ''
+  return { status, touched, line, reply, trace: step.trace, ended: step.state.status === 'ended' }
 }
 
 /** What the model says about an answer that the code decided without it. */
@@ -121,10 +125,11 @@ async function checkAnswers(): Promise<boolean> {
   let serious = 0
   let failedCalls = 0
   for (const testCase of CASES) {
-    const { status, touched, line, trace, ended } = await readAnswer(testCase)
-    const { speech, answer, expect, alsoAnswers } = testCase
+    const { status, touched, line, reply, trace, ended } = await readAnswer(testCase)
+    const { speech, answer, expect, alsoAnswers, alsoAsks } = testCase
     const fair = (reading: string) => expect.some((expected) => expected === reading)
-    const ok = fair(status) && (!alsoAnswers || touched.includes(alsoAnswers))
+    const gotReply = !['partial', 'complete'].includes(status) || Boolean(reply) === Boolean(alsoAsks)
+    const ok = fair(status) && gotReply && (!alsoAnswers || touched.includes(alsoAnswers))
     // It ended an interview for nothing, or kept someone in it.
     const isSerious = !ok && (ended || expect.includes('stop'))
     total.set(speech, (total.get(speech) ?? 0) + 1)
@@ -135,8 +140,8 @@ async function checkAnswers(): Promise<boolean> {
     if (byModel) alone.push(fair(byModel))
     console.log(
       `${ok ? 'ok   ' : isSerious ? 'BAD  ' : 'wrong'} ${status.padEnd(9)} ${answer.slice(0, 70)}` +
-        `${ok ? '' : `\n        expected ${expect.join(' or ')}${alsoAnswers ? `, and that it answers "${alsoAnswers}"` : ''}`}` +
-        `${line ? `\n        -> ${line}` : ''}` +
+        `${ok ? '' : `\n        expected ${expect.join(' or ')}${alsoAnswers ? `, and that it answers "${alsoAnswers}"` : ''}${gotReply ? '' : alsoAsks ? ', and a reply' : ', and no reply'}`}` +
+        `${line || reply ? `\n        -> ${reply && reply !== line ? `${reply} / ` : ''}${line}` : ''}` +
         `${trace?.rejected ? `\n        refused as ${trace.rejected}: ${trace.suggested}` : ''}` +
         `${byModel ? `\n        decided by code, the model alone says: ${byModel}` : ''}`
     )

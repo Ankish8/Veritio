@@ -12,6 +12,7 @@ describe('readVerdict', () => {
       covered: [0],
       later: ['q3'],
       line: 'What happened?',
+      alsoAsked: null,
     })
   })
 
@@ -31,7 +32,15 @@ describe('readVerdict', () => {
       covered: [],
       later: [],
       line: '',
+      alsoAsked: null,
     })
+  })
+
+  it('reads what they asked next to their answer, and only then', () => {
+    const alsoAsked = (over: object) => readVerdict(reply(over), 2, [])?.alsoAsked
+    expect(alsoAsked({ asked: 'question' })).toBe('question')
+    expect(alsoAsked({ status: 'complete', asked: 'about_study' })).toBe('about_study')
+    expect([{ asked: '' }, { asked: 'the weather' }, { asked: true }, { status: 'question', asked: 'question' }].map(alsoAsked)).toEqual([null, null, null, null])
   })
 
   it.each(['', 'not json', '{"status":"great"}', '{"status":', '[]', 'null'])('returns null for %j', (content) => {

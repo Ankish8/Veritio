@@ -11,7 +11,8 @@ import { asksForASecret, explainsTheStudy, hasLink, quotesTheGoal, talksAboutThe
 import { capitalize, claimsAFeeling, praises, withoutPraise } from './tone'
 import { countWords, endsWithQuestion, similarity, splitSentences, unicode, wholeWords } from './words'
 
-export type LineKind = 'follow_up' | 'clarification' | 'recap'
+/** An aside replies to what they asked next to their answer. */
+export type LineKind = 'follow_up' | 'clarification' | 'aside' | 'recap'
 
 export type LineProblem =
   | 'empty'
@@ -41,7 +42,7 @@ export interface LineContext {
   questions: readonly string[]
 }
 
-const MAX_WORDS: Record<LineKind, number> = { follow_up: 30, clarification: 45, recap: 75 }
+const MAX_WORDS: Record<LineKind, number> = { follow_up: 30, clarification: 45, aside: 30, recap: 75 }
 /** Far beyond any usable line, so it isn't worth the time to check. */
 const MAX_CHARS = 800
 
@@ -98,8 +99,8 @@ export function checkLine(line: string, context: LineContext): CheckedLine {
     .filter(Boolean)
   if (sentences.length === 0) return refuse('empty')
 
-  // One question at a time: whatever follows the first one goes. A recap has none.
-  const asksAt = kind === 'recap' ? -1 : findQuestion(sentences)
+  // One question at a time: whatever follows the first one goes. A recap and an aside have none.
+  const asksAt = kind === 'recap' || kind === 'aside' ? -1 : findQuestion(sentences)
   if (kind === 'follow_up' && asksAt === -1) return refuse('no_question')
   const question = asksAt === -1 ? '' : withoutClaim(withoutSecondQuestion(sentences[asksAt]), heard)
   const statements = (asksAt === -1 ? sentences : sentences.slice(0, asksAt)).filter((sentence) => {

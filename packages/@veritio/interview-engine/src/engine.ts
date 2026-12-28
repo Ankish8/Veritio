@@ -6,7 +6,7 @@
 import { checkLine, type LineKind } from './check-line'
 import { CLOSING_ID, MAX_FOLLOW_UPS, type GuideQuestion, type InterviewGuide } from './guide'
 import { LINES } from './lines'
-import { checkInMessages, judgeMessages, recapMessages, replyMessages, safetyMessages } from './prompt'
+import { asideMessages, checkInMessages, judgeMessages, recapMessages, replyMessages, safetyMessages } from './prompt'
 import { asksToStop, isInDanger, mayBeInDanger, onlySaysYes, saysGoOn, saysNo, seemsToWantToStop } from './signals'
 import {
   hasTimeForFollowUp,
@@ -32,7 +32,7 @@ import type {
   Turn,
   TurnKind,
 } from './types'
-import { readNeedsHelp, readText, readVerdict, readWish, type Verdict, type Wish } from './verdict'
+import { isAnswer, readNeedsHelp, readText, readVerdict, readWish, type Verdict, type Wish } from './verdict'
 import { countWords, endsWithQuestion, withFullStop } from './words'
 
 /** Times per question we answer something they ask. */
@@ -152,22 +152,23 @@ async function takeAnswer(draft: Draft, text: string): Promise<void> {
   // The model would not say, so this may be painful: don't press for more, and never quote it.
   if (needsHelp === null && ABOUT_THE_ANSWER.includes(verdict.status)) return moveOn(draft, 'unread')
 
-  if (verdict.status === 'complete' || verdict.status === 'partial') {
+  if (isAnswer(verdict.status)) {
     const progress = state.progress[question.id]
     progress.covered = [...new Set([...progress.covered, ...verdict.covered])].sort((a, b) => a - b)
     for (const id of verdict.later) state.progress[id].touched = true
   }
 
+  const reply = verdict.alsoAsked ? await answerBack(draft, question, verdict) : undefined
   switch (verdict.status) {
     case 'stop':
       return end(draft, 'participant')
     case 'complete':
-      return moveOn(draft, 'answered')
+      return moveOn(draft, 'answered', reply)
     case 'declined':
     case 'unread':
       return moveOn(draft, verdict.status)
     case 'partial':
-      return followUp(draft, question, verdict.line) ? undefined : moveOn(draft, 'partly')
+      return followUp(draft, question, verdict.line, reply) ? undefined : moveOn(draft, 'partly', reply)
     case 'thinking':
     case 'repeat':
       return giveTime(draft, question, verdict)
@@ -270,7 +271,7 @@ function judgeWithoutModel(question: GuideQuestion, answer: string): Verdict {
         : question.id === CLOSING_ID && onlySaysYes(answer)
           ? 'partial'
           : 'unread'
-  return { status, note: 'Judged without the AI model', covered: [], later: [], line: '' }
+  return { status, note: 'Judged without the AI model', covered: [], later: [], line: '', alsoAsked: null }
 }
 
 function mayFollowUp({ guide, state }: Draft, question: GuideQuestion): boolean {
@@ -280,11 +281,12 @@ function mayFollowUp({ guide, state }: Draft, question: GuideQuestion): boolean 
 }
 
 /** Returns false when there is nothing left to ask, or no room for it. */
-function followUp(draft: Draft, question: GuideQuestion, line: string): boolean {
+function followUp(draft: Draft, question: GuideQuestion, line: string, reply?: string): boolean {
   if (!mayFollowUp(draft, question)) return false
   const text = usable(draft, 'follow_up', line) ?? fixedFollowUp(draft)
   if (!text) return false
   draft.state.progress[question.id].followUps += 1
+  if (reply) say(draft, 'clarification', reply)
   say(draft, 'follow_up', text)
   return true
 }
@@ -307,6 +309,12 @@ async function giveTime(draft: Draft, question: GuideQuestion, { status }: Verdi
   else say(draft, 'nudge', LINES[draft.guide.language].nudges[0])
 }
 
+/** "We sell lamps. Are you a real person?" The answer counts, and the question gets a reply. */
+async function answerBack(draft: Draft, question: GuideQuestion, { alsoAsked }: Verdict): Promise<string> {
+  const reply = alsoAsked === 'question' ? await writeReply(draft, question, 'aside') : null
+  return reply ?? LINES[draft.guide.language].passedOn
+}
+
 /** They asked something before answering. */
 async function clarify(draft: Draft, question: GuideQuestion, { status }: Verdict): Promise<void> {
   const progress = draft.state.progress[question.id]
@@ -317,7 +325,7 @@ async function clarify(draft: Draft, question: GuideQuestion, { status }: Verdic
   }
   progress.clarifications += 1
 
-  const answer = status === 'about_study' ? passedOn : await writeReply(draft, question)
+  const answer = status === 'about_study' ? passedOn : await writeReply(draft, question, 'clarification')
   sayAndReturnToQuestion(draft, answer ?? (question.id === CLOSING_ID ? passedOn : cannotSay))
 }
 
@@ -331,16 +339,16 @@ async function tryAgain(draft: Draft, question: GuideQuestion, { status }: Verdi
 
   const lines = LINES[draft.guide.language]
   if (outcome === 'unclear') return say(draft, 'ask_again', lines.askAgain[draft.state.channel])
-  sayAndReturnToQuestion(draft, (await writeReply(draft, question)) ?? lines.redirect)
+  sayAndReturnToQuestion(draft, (await writeReply(draft, question, 'clarification')) ?? lines.redirect)
 }
 
 /** Asked on its own, because the model that judges answers knows the goal and might let it slip. */
-async function writeReply(draft: Draft, question: GuideQuestion): Promise<string | null> {
-  const { guide, state, trace } = draft
+async function writeReply(draft: Draft, question: GuideQuestion, kind: 'clarification' | 'aside'): Promise<string | null> {
+  const { guide, state } = draft
+  const messagesFor = kind === 'aside' ? asideMessages : replyMessages
   try {
-    const line = readText(await draft.complete(replyMessages({ guide, state, turns: said(draft), question })), 'line')
-    if (trace) trace.suggested = line
-    return usable(draft, 'clarification', line)
+    const line = readText(await draft.complete(messagesFor({ guide, state, turns: said(draft), question })), 'line')
+    return usable(draft, kind, line)
   } catch {
     return null
   }
@@ -368,9 +376,8 @@ function usable(draft: Draft, kind: LineKind, line: string): string | null {
     answers: said(draft).filter((turn) => turn.kind === 'answer').map(({ text }) => text),
     questions: askedOrPlanned(draft),
   })
-  if (checked.ok) return checked.text
-  if (draft.trace) draft.trace.rejected = checked.problem
-  return null
+  if (draft.trace) Object.assign(draft.trace, { suggested: line, rejected: checked.ok ? null : checked.problem })
+  return checked.ok ? checked.text : null
 }
 
 /** What may not be asked again. */

@@ -40,6 +40,10 @@ told only what the participant knows too (`replyMessages`): what a model isn't
 told, it can't give away. The recap is written without the goal as well, so it
 says what they said and not what the team hopes to hear.
 
+"We sell lamps. Are you a real person?" is an answer and a question. The answer
+counts, the question gets one short reply (`asideMessages`), and the interview
+goes on.
+
 ## When they ask about the study
 
 What it is for, why we ask, or what happens with their answers: the interviewer

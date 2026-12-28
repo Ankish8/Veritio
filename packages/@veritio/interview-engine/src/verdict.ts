@@ -14,6 +14,9 @@ export const STATUSES = [
 ] as const
 export type Status = (typeof STATUSES)[number]
 
+/** What someone may ask next to their answer. */
+const ALSO_ASKED = ['about_study', 'question'] as const
+
 /** What they want after a check-in. */
 export const WISHES = ['danger', 'stop', 'go_on', 'unclear'] as const
 export type Wish = (typeof WISHES)[number]
@@ -28,6 +31,8 @@ export interface Verdict {
   later: string[]
   /** The follow-up the model suggests. Not checked yet. */
   line: string
+  /** What they asked in the same breath as their answer. */
+  alsoAsked: (typeof ALSO_ASKED)[number] | null
 }
 
 export function readVerdict(content: string, coverCount: number, laterIds: readonly string[]): Verdict | null {
@@ -43,7 +48,12 @@ export function readVerdict(content: string, coverCount: number, laterIds: reado
       .filter((point) => Number.isInteger(point) && point >= 0 && point < coverCount),
     later: laterIds.filter((id) => asList(reply.later).includes(id)),
     line: typeof reply.line === 'string' ? reply.line : '',
+    alsoAsked: (isAnswer(status) && ALSO_ASKED.find((known) => known === reply.asked)) || null,
   }
+}
+
+export function isAnswer(status: Verdict['status']): boolean {
+  return status === 'complete' || status === 'partial'
 }
 
 export function readNeedsHelp(content: string): boolean | null {

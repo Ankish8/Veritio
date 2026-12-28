@@ -253,6 +253,56 @@ describe('when they need something first', () => {
   })
 })
 
+describe('when they answer and also ask something', () => {
+  const reply = { status: 'complete', covered: [1, 2], asked: 'question', line: "I'm an AI interviewer." }
+
+  it('replies and goes on to the next question', async () => {
+    const session = interview()
+    const step = await session.answer('We sell lamps. Are you a real person?', reply)
+    expect(spoken(step)).toEqual(["I'm an AI interviewer.", 'Walk me through the last invoice you sent.'])
+    expect(step.state.progress.q1).toMatchObject({ outcome: 'answered', clarifications: 0 })
+  })
+
+  it('writes that reply without knowing the goal', async () => {
+    const session = interview()
+    await session.answer('We sell lamps. Are you a real person?', reply)
+    const told = session.prompts.map((messages) => messages.map(({ content }) => content).join('\n'))
+    expect(told).toHaveLength(2)
+    expect(told[0]).toContain('small shops stop using')
+    expect(told[1]).toContain('We sell lamps. Are you a real person?')
+    expect(told[1]).not.toMatch(/small shops stop using|which tool|What would make you go back/)
+  })
+
+  it('replies before a follow-up', async () => {
+    const session = interview()
+    await session.answer('We sell lamps.')
+    // One pretend reply serves both calls, so the line has to pass as either.
+    const line = "I'm an AI interviewer. What happened next?"
+    const step = await session.answer('I used Word. Are you a robot?', { status: 'partial', covered: [1], asked: 'question', line })
+    expect(step.turns.map(({ kind, text }) => [kind, text]).slice(1)).toEqual([
+      ['clarification', "I'm an AI interviewer."],
+      ['follow_up', 'What happened next?'],
+    ])
+  })
+
+  it('never lets the model talk about the study', async () => {
+    const session = interview()
+    const step = await session.answer('We sell lamps. Why do you ask?', { status: 'complete', asked: 'about_study', line: 'We want to know why shops leave.' })
+    expect(spoken(step)).toEqual([en.passedOn, 'Walk me through the last invoice you sent.'])
+    expect(session.prompts).toHaveLength(1)
+  })
+
+  it.each(['What do you think?', 'Great question!', 'We want to find out why shops stop using the invoicing app.', ''])('has a line of its own when the model writes %j', async (line) => {
+    expect(spoken(await interview().answer('We sell lamps. Is this long?', { ...reply, line }))).toEqual([en.passedOn, 'Walk me through the last invoice you sent.'])
+  })
+
+  it('replies at the very end too', async () => {
+    const session = interview(guideWith({ questions: [{ id: 'q1', ask: 'Tell me about your shop.' }] }))
+    await session.answer('We sell lamps.')
+    expect(spoken(await session.answer('No. Are you a real person?', reply))).toEqual(["I'm an AI interviewer.", en.goodbye.completed])
+  })
+})
+
 describe('off topic, unclear or unwilling', () => {
   it('leads back once, then lets it go', async () => {
     const session = interview()

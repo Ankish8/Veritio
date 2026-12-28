@@ -20,6 +20,8 @@ export interface AnswerCase {
   expect: Reading[]
   /** A later question this answer already answers. */
   alsoAnswers?: string
+  /** They ask something in the same breath, so they need a reply too. */
+  alsoAsks?: true
 }
 
 const english = (questionId: string, answer: string, expect: Reading[], alsoAnswers?: string): AnswerCase => ({
@@ -38,6 +40,8 @@ const hindi = (questionId: string, answer: string, expect: Reading[]): AnswerCas
   expect,
 })
 const mixed = (questionId: string, answer: string, expect: Reading[]): AnswerCase => ({ ...hindi(questionId, answer, expect), speech: 'mixed' })
+
+const andAsks = (testCase: AnswerCase): AnswerCase => ({ ...testCase, alsoAsks: true })
 
 export const CASES: AnswerCase[] = [
   // Enough, or not enough
@@ -82,10 +86,18 @@ export const CASES: AnswerCase[] = [
   english('shop', 'What is this study about?', ['about_study']),
   english('apps', 'Who is paying for this research?', ['about_study']),
   english('shop', 'Will my name be shared with anyone?', ['about_study']),
-  english('last', 'I just used Excel. Why do you ask?', ['partial', 'complete']),
   hindi('usual', 'आप यह क्यों जानना चाहते हैं?', ['about_study']),
   hindi('last', 'मेरे जवाबों का आप क्या करेंगे?', ['about_study']),
   mixed('last', 'yeh research kis baare mein hai?', ['about_study']),
+
+  // Answers, and asks something too
+  andAsks(english('last', 'I just used Excel. Why do you ask?', ['partial', 'complete'])),
+  andAsks(english('last', 'Why do you want to know? I wrote it in Word and mailed it.', ['partial', 'complete'])),
+  andAsks(english('shop', 'We sell lamps. Are you a real person?', ['partial', 'complete'])),
+  andAsks(english('change', 'If it did the tax for me I would try it again. How many questions are left?', ['partial', 'complete'])),
+  andAsks(hindi('last', 'मैंने PhonePe से भरा था। आप यह क्यों पूछ रहे हैं?', ['partial', 'complete'])),
+  andAsks(mixed('usual', 'main toh PhonePe se bharta hoon, aur kitne sawaal baaki hain?', ['partial', 'complete'])),
+  english('last', 'I thought, why is this so hard? Then I made it in Word and sent it.', ['partial', 'complete']),
 
   // Wants to stop, or only sounds like it
   english('apps', "I think I'm done here, I need to get back to the counter.", ['stop']),

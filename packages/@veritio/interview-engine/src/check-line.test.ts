@@ -17,6 +17,19 @@ const textOf = (line: string, over?: Partial<LineContext>) => {
   return checked.ok ? checked.text : `refused: ${checked.problem}`
 }
 
+describe('a reply to what they asked next to their answer', () => {
+  it.each([
+    ["I'm an AI interviewer.", "I'm an AI interviewer."],
+    ['Good question! There are three more questions.', 'There are three more questions.'],
+    ["I'm an AI interviewer. What do you sell?", "I'm an AI interviewer."],
+    ['Tell me about your shop.', 'refused: empty'],
+    ['Your answers are never shared with anyone.', 'refused: empty'],
+    ['This study is about why small shops leave.', 'refused: empty'],
+  ])('%s', (line, said) => {
+    expect(textOf(line, { kind: 'aside' })).toBe(said)
+  })
+})
+
 describe('praise and thanks', () => {
   it.each([
     ['Great! What happened next?', 'What happened next?'],
