@@ -10,7 +10,6 @@ export {
   formatPercentForCSV,
   formatBooleanForCSV,
   formatArrayForCSV,
-  sanitizeFilename,
   createCSVFilename,
 } from './formatters'
 

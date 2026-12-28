@@ -10,6 +10,7 @@ import { useMemo } from 'react'
 import { useAiFollowupExportOption } from '@/hooks/use-ai-followup-export'
 import { DownloadsTabBase, type ExportOption } from '@veritio/analysis-shared'
 import type { FirstImpressionResultsResponse } from '@/services/results/first-impression'
+import { answerText } from '@/lib/export/answer-text'
 import { downloadCSV, formatCSV, createCSVFilename } from '@/lib/export/csv'
 
 interface FirstImpressionDownloadsProps {
@@ -60,25 +61,13 @@ export function FirstImpressionDownloads({ studyId: _studyId, data }: FirstImpre
       // Find question from design
       const question = design?.questions?.find((q: any) => q.id === response.question_id)
 
-      // Format response value
-      let responseValue = ''
-      if (typeof response.response_value === 'string') {
-        responseValue = response.response_value
-      } else if (Array.isArray(response.response_value)) {
-        responseValue = response.response_value.join('; ')
-      } else if (response.response_value?.value !== undefined) {
-        responseValue = String(response.response_value.value)
-      } else {
-        responseValue = JSON.stringify(response.response_value)
-      }
-
       return {
         participant_id: `P${participantIndex + 1}`,
         design_name: design?.name || `Design ${(design?.position || 0) + 1}`,
         question_id: response.question_id,
-        question_prompt: question?.prompt || '',
-        question_type: question?.type || '',
-        response_value: responseValue,
+        question_prompt: question?.question_text || '',
+        question_type: question?.question_type || '',
+        response_value: answerText(question?.config, response.response_value),
         response_time_ms: response.response_time_ms || '',
         submitted_at: response.submitted_at || '',
       }

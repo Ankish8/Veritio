@@ -28,11 +28,12 @@ export function createExportFilename(
 ): string {
   const sanitized = studyTitle
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '_')
     .replace(/^_+|_+$/g, '')
     .slice(0, 50)
 
-  const timestamp = new Date().toISOString().split('T')[0]
+  // YYYY-MM-DD, the day it is for whoever downloads it
+  const timestamp = new Date().toLocaleDateString('en-CA')
 
   return `${sanitized}_${exportType}_${timestamp}.${format}`
 }

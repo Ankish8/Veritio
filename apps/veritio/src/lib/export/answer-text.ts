@@ -6,7 +6,7 @@ type Named = string | { id: string; label?: string; leftLabel?: string; rightLab
 const LISTS = ['options', 'items', 'rows', 'columns', 'scales']
 
 /** A stored answer in the words that were on the screen, for one cell of a spreadsheet. */
-export function answerText(config: Json | null, answer: Json | null | undefined): string {
+export function answerText(config: unknown, answer: Json | null | undefined): string {
   const lists = (config ?? {}) as Record<string, Named[] | undefined>
   const names = new Map(
     LISTS.flatMap((list) => lists[list] ?? []).map((item) =>
