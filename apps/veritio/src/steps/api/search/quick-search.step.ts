@@ -34,8 +34,7 @@ export const handler = async (req: ApiRequest, { logger }: ApiHandlerContext) =>
   const userId = req.headers['x-user-id'] as string
   const { orgId } = paramsSchema.parse(req.pathParams)
 
-  const reqQuery = (req as any).query || {}
-  const validation = validateRequest(querySchema, reqQuery, logger)
+  const validation = validateRequest(querySchema, req.queryParams, logger)
   if (!validation.success) return validation.response
 
   const { q, limit } = validation.data

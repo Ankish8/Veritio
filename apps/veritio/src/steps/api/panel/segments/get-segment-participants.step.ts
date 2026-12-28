@@ -40,7 +40,7 @@ export const handler = async (req: ApiRequest, { logger }: ApiHandlerContext) =>
   }
 
   const { segmentId } = paramsSchema.parse(req.pathParams)
-  const { limit, offset } = querySchema.parse((req as any).query || {})
+  const { limit, offset } = querySchema.parse(req.queryParams)
 
   logger.info('Getting segment participants', { userId, segmentId, limit, offset })
 
