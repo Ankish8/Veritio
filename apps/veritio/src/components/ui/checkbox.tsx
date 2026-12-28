@@ -55,7 +55,7 @@ function Checkbox({
       style={{
         // Only apply custom border/background for unchecked state
         // This prevents inline styles from overriding the checked state styles
-        borderColor: isChecked ? undefined : 'var(--style-border-muted, var(--border))',
+        borderColor: isChecked ? undefined : 'var(--style-text-secondary, var(--border))',
         backgroundColor: isChecked ? undefined : 'var(--style-input-bg, transparent)',
         ...style,
       }}
