@@ -32,13 +32,31 @@ export function writeGuide(shared: SharedGuide, guide: GuideDraft): void {
 }
 
 /** Null when nobody has put a guide there yet. */
-export function readGuide(shared: SharedGuide): GuideDraft | null {
-  const order = shared.get('order')
+export const readGuide = (shared: SharedGuide): GuideDraft | null => fromEntries(Object.fromEntries(shared.entries()))
+
+/**
+ * The saved guide with the changes on top that were made here to an older version of it.
+ * Where both changed the same thing, the change made here counts.
+ */
+export function mergeGuides({ before, here, saved }: Record<'before' | 'here' | 'saved', GuideDraft>): GuideDraft {
+  const old = toEntries(before)
+  const ours = toEntries(here)
+  const merged = toEntries(saved)
+  for (const key of new Set([...Object.keys(old), ...Object.keys(ours)])) {
+    if (isSame(old[key], ours[key])) continue
+    if (key in ours) merged[key] = ours[key]
+    else delete merged[key]
+  }
+  return fromEntries(merged) ?? here
+}
+
+function fromEntries(entries: Record<string, unknown>): GuideDraft | null {
+  const { order } = entries
   if (!Array.isArray(order)) return null
 
   const details: Record<string, unknown> = {}
   const byId = new Map<string, Record<string, unknown>>()
-  for (const [key, value] of shared.entries()) {
+  for (const [key, value] of Object.entries(entries)) {
     const slash = key.lastIndexOf('/')
     if (slash === -1) details[key] = value
     else {

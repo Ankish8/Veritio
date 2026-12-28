@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import * as Y from 'yjs'
 import { emptyGuide, type DraftQuestion, type GuideDraft } from '@veritio/interview-engine'
-import { readGuide, writeGuide } from './shared-guide'
+import { mergeGuides, readGuide, writeGuide } from './shared-guide'
 
 const question = (id: string, changes: Partial<DraftQuestion> = {}): DraftQuestion => ({
   id,
@@ -102,5 +102,32 @@ describe('the shared guide', () => {
     change(mia, (g) => ({ ...g, questions: [...g.questions, question('m')] }))
     change(tom, (g) => ({ ...g, questions: [...g.questions, question('t')] }))
     expect(meet().questions).toHaveLength(30)
+  })
+})
+
+describe('changes that were not saved on an earlier visit', () => {
+  const before = guide(['a', 'b'])
+
+  it('go on top of what somebody else saved since', () => {
+    const here = { ...before, goal: 'Typed just before leaving.' }
+    const saved = {
+      ...before,
+      goal: 'From a teammate.',
+      minutes: 30,
+      questions: [question('a', { ask: 'From a teammate?' }), question('c'), question('b')],
+    }
+    expect(mergeGuides({ before, here, saved })).toEqual({ ...saved, goal: 'Typed just before leaving.' })
+  })
+
+  it('stay complete when nobody or only this browser saved something since', () => {
+    const here = { ...before, goal: 'All of the words.', questions: [question('b', { covers: [] })] }
+    expect(mergeGuides({ before, here, saved: before })).toEqual(here)
+    expect(mergeGuides({ before, here, saved: { ...before, goal: 'All of' } })).toEqual(here)
+  })
+
+  it('add questions next to those of somebody else', () => {
+    const here = { ...before, questions: [...before.questions, question('mine')] }
+    const saved = { ...before, questions: [question('a'), question('theirs')] }
+    expect(mergeGuides({ before, here, saved }).questions.map(({ id }) => id)).toEqual(['a', 'mine', 'theirs'])
   })
 })

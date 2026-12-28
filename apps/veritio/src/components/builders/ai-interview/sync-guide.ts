@@ -1,7 +1,8 @@
 import type * as Y from 'yjs'
 import type { Awareness } from 'y-protocols/awareness'
+import type { GuideDraft } from '@veritio/interview-engine'
 import { useAiInterviewBuilderStore } from '@/stores/study-builder'
-import { isSame, readGuide, writeGuide } from './shared-guide'
+import { isSame, mergeGuides, readGuide, writeGuide } from './shared-guide'
 
 /** Marks changes that came from this browser. */
 const OURS = 'interview-guide'
@@ -62,4 +63,15 @@ export function syncGuide({ doc, awareness, studyId, canEdit }: SyncGuideOptions
     unsubscribe()
     awareness.setLocalStateField(KEEPS_GUIDE, false)
   }
+}
+
+/**
+ * Changes that were not saved on an earlier visit wait in this browser. Meanwhile
+ * somebody may have saved the guide, and that must not get lost when they are saved now.
+ */
+export function refreshDraft(saved: GuideDraft): void {
+  const { guide, _snapshot, updateGuide } = useAiInterviewBuilderStore.getState()
+  if (!_snapshot) return
+  const merged = mergeGuides({ before: _snapshot.guide, here: guide, saved })
+  if (!isSame(merged, guide)) updateGuide(merged)
 }

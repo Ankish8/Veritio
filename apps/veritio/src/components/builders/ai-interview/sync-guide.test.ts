@@ -4,7 +4,7 @@ import { applyAwarenessUpdate, Awareness, encodeAwarenessUpdate } from 'y-protoc
 import { emptyGuide, type GuideDraft } from '@veritio/interview-engine'
 import { selectAiInterviewIsDirty, useAiInterviewBuilderStore } from '@/stores/study-builder'
 import { readGuide, writeGuide } from './shared-guide'
-import { isOpenElsewhere, syncGuide } from './sync-guide'
+import { isOpenElsewhere, refreshDraft, syncGuide } from './sync-guide'
 
 const guide = (goal: string): GuideDraft => ({ ...emptyGuide(), goal })
 const store = () => useAiInterviewBuilderStore.getState()
@@ -118,5 +118,33 @@ describe('syncGuide', () => {
     expect(readGuide(theirs.shared)?.goal).toBe('Saved')
     theirs.write('For the first study')
     expect(store().guide.goal).toBe('Another study')
+  })
+})
+
+describe('refreshDraft', () => {
+  /** Leaves with what is in the store and comes back to it later. */
+  const comeBack = async () => {
+    const kept = localStorage.getItem('ai-interview-builder')!
+    store().reset()
+    localStorage.setItem('ai-interview-builder', kept)
+    await (useAiInterviewBuilderStore as unknown as { persist: { rehydrate: () => Promise<void> } }).persist.rehydrate()
+  }
+
+  beforeEach(() => store().loadFromApi({ studyId: 'study', guide: guide('Saved') }))
+
+  it('keeps what a teammate saved between two visits', async () => {
+    store().updateGuide({ goal: 'Typed just before leaving' })
+    await comeBack()
+    refreshDraft({ ...guide('From a teammate'), minutes: 45 })
+    expect(store().guide).toEqual({ ...guide('Typed just before leaving'), minutes: 45 })
+    expect(isDirty()).toBe(true)
+  })
+
+  it('changes nothing when nobody saved anything in between', async () => {
+    store().updateGuide({ goal: 'Typed just before leaving' })
+    await comeBack()
+    const version = store()._version
+    refreshDraft(guide('Saved'))
+    expect(store()._version).toBe(version)
   })
 })

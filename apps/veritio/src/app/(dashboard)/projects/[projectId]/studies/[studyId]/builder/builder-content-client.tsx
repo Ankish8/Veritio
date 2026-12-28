@@ -7,6 +7,7 @@ import { useStudyMetaStore } from "@/stores/study-meta-store";
 import { getAuthFetchInstance } from "@/lib/swr";
 import { ValidationModal } from "@/components/validation";
 import { closingNote } from "@/components/builders/ai-interview/closing-note";
+import { refreshDraft } from "@/components/builders/ai-interview/sync-guide";
 import { LaunchStudyDialog } from "@/components/ui/confirm-dialog";
 import { BuilderShell } from "@/components/builders/shared";
 import type { BuilderTabId } from "@/components/builders/shared";
@@ -148,6 +149,7 @@ export function BuilderContentClient({
     }
 
     if (stores.hasRecoverableContentDraft) {
+      if (studyType === "ai_interview") refreshDraft((content as any).guide);
       return;
     }
 

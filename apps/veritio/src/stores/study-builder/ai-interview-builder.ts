@@ -44,6 +44,8 @@ const { useStore, useIsDirty } = createBuilderStore<AiInterviewData, AiInterview
   name: 'ai-interview-builder',
   dataFields: { fields: ['guide'] },
   defaults: { guide: emptyGuide() },
+  // With the snapshot, unsaved changes can still be told apart from the saved guide on the next visit
+  customPartialize: ['guide', '_snapshot', 'studyId', '_version', '_savedVersion', 'lastSavedAt'],
 
   extensions: (set, get) => {
     const setQuestions = (change: (questions: DraftQuestion[]) => DraftQuestion[]) => {
