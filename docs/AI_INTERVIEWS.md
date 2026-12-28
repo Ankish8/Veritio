@@ -22,10 +22,12 @@ Each question has its wording, up to six points that a good answer covers, how f
 at all, once, or up to three times), and optionally an image or a link to look at. Optional questions
 are dropped first when time is short.
 
-**A live study stays editable**, like every other study. Whoever starts an interview gets the last
-version of the guide without gaps (`interview_guides.finished_guide`), so a half-written question
-never shuts anyone out. An interview that has started keeps the version it started with. The builder,
-the preview and tries by the team always use the latest version.
+**A live study stays editable**, like every other study. The builder saves while someone types, so a
+new version first counts for participants when it has no gaps and nobody has changed it for a minute.
+Until then people start with the version before it (`interview_guides.finished_guide`): a half-written
+question shuts nobody out, and nobody is asked one. A launch doesn't wait for that minute. An
+interview that has started keeps the version it started with. The builder, the preview and tries by
+the team always use the latest version.
 
 ## How an answer is handled
 
@@ -37,7 +39,8 @@ the preview and tries by the team always use the latest version.
    saved a step first. A double click or a second tab can't take the same step twice.
 4. The reply holds only the lines the browser doesn't have yet.
 5. The last step also marks the participant as completed, so closing the tab right after it loses
-   nothing.
+   nothing. If that fails, the hourly job for abandoned participants does it later
+   (`completeLeftovers`).
 
 One step waits 8 seconds for the model at most. If the model is slow, down or refuses to read an
 answer, the interview goes on with the next question.
@@ -122,12 +125,14 @@ Every interview costs money, so each of these has a limit (`middlewares/rate-lim
 | New interviews in one study | 500 a day |
 | Answers and button presses in one interview | 40 a minute |
 | The same step, sent again | 5 a minute |
-| What the AI model reads and writes for one study | 25 million tokens a day |
+| What the AI model reads and writes for one study | 25 million tokens a day, then 5 million more for safety |
 | Tries by one team member | 50 a day |
 | Suggested questions for one team member | 30 requests an hour |
 
 An interview usually takes 25,000 to 100,000 tokens, the most in Hindi. When a study has used up its
-tokens, its interviews go on without the model: every question is asked, but nothing is followed up.
+25 million, its interviews go on without follow-ups: every question is still asked. The model is then
+only used to notice when someone may need help. That is a short request for each answer, and it has 5
+million tokens a day of its own.
 
 An answer can have up to 5,000 characters, and everything people tell about themselves before the
 interview up to 20,000.
