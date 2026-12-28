@@ -2,12 +2,13 @@
  * Participant Player E2E Tests
  *
  * Tests for participant experience when completing studies
- * Covers: Card Sort, Tree Test, Survey, First Click flows
+ * Covers: Card Sort, Tree Test, Survey, First Click, AI Interview flows
  */
 
 import {
   describe,
   it,
+  beforeAll,
   afterAll,
   beforeEach,
   expect,
@@ -19,6 +20,7 @@ import {
   click,
   clickByRole,
   clickByText,
+  fillByLabel,
   fillByPlaceholder,
   snapshot,
   wait,
@@ -26,7 +28,7 @@ import {
   evaluate,
 } from "../utils/browser";
 import { config } from "../utils/test-config";
-import { resetSession } from "../utils/auth";
+import { login, resetSession } from "../utils/auth";
 
 // Test study codes - these would be set up in your test environment
 const TEST_STUDY_CODES = {
@@ -38,6 +40,7 @@ const TEST_STUDY_CODES = {
     process.env.E2E_FIRST_IMPRESSION_CODE || "test-first-impression",
   liveWebsite: process.env.E2E_LIVE_WEBSITE_CODE || "test-live-website",
   prototype: process.env.E2E_PROTOTYPE_CODE || "test-prototype",
+  aiInterview: process.env.E2E_AI_INTERVIEW_CODE,
 };
 
 function startStudy(studyCode: string, activityButton?: string): void {
@@ -432,6 +435,50 @@ describe("Player - First Click", () => {
     expect.toBeGreaterThan(imageCount, 0);
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AI Interview Player Tests
+// ─────────────────────────────────────────────────────────────────────────────
+
+const interviewCode = TEST_STUDY_CODES.aiInterview;
+
+// Behind a feature flag, so these only run when there is a study for them
+if (interviewCode) {
+  describe("Player - AI Interview", () => {
+    // The preview holds a real interview, so only people who can open the study get one
+    beforeAll(async () => {
+      await login();
+    });
+
+    afterAll(() => {
+      resetSession();
+    });
+
+    it("should say that people chat with an AI before it starts", () => {
+      startStudy(interviewCode);
+
+      const snap = snapshot({ compact: true });
+      expect.toContain(snap, "You chat with an AI interviewer");
+      expect.toContain(snap, "I agree, start the interview");
+    });
+
+    it("should take an answer and go on", () => {
+      startStudy(interviewCode, "I agree, start the interview");
+      expect.toContain(snapshot({ compact: true }), "Question 1 of");
+
+      const answer = "We sell lamps, mostly online.";
+      fillByLabel("Your answer", answer);
+      clickByRole("button", "Send");
+      // The AI model gets 8 seconds at most
+      wait(10_000);
+
+      const snap = snapshot({ compact: true });
+      expect.toContain(snap, answer);
+      expect.toBeFalsy(snap.includes("Not sent"));
+      expect.toBeFalsy(snap.includes("The AI interviewer is writing"));
+    });
+  });
+}
 
 describe("Player - Remaining Study Types", () => {
   beforeEach(() => {

@@ -18,6 +18,8 @@ const builderFixtures = [
   ['First Click', process.env.E2E_FIRST_CLICK_STUDY_ID],
   ['First Impression', process.env.E2E_FIRST_IMPRESSION_STUDY_ID],
   ['Live Website Test', process.env.E2E_LIVE_WEBSITE_STUDY_ID],
+  // Behind a feature flag, so it is only tested when there is a study for it
+  ...(process.env.E2E_AI_INTERVIEW_STUDY_ID ? [['AI Interview', process.env.E2E_AI_INTERVIEW_STUDY_ID] as const] : []),
 ] as const
 
 describe('Builder - All Study Types', () => {
