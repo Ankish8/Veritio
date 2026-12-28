@@ -12,7 +12,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <RouteProgressBar />
       <AdminGuard>
         <AdminSidebar />
-        <SidebarInset className="bg-app-background min-h-screen overflow-x-hidden">
+        <SidebarInset id="main-content" className="bg-app-background min-h-screen overflow-x-hidden">
           <div className="flex flex-col h-screen p-2 sm:p-3 overflow-hidden">
             <div className="flex flex-1 overflow-hidden rounded-2xl bg-background shadow-lg dark:shadow-xl min-w-0">
               <div className="flex-1 flex flex-col overflow-y-auto min-w-0">

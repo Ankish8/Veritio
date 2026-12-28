@@ -112,6 +112,7 @@ function AIActionButton({
                   : 'bg-sidebar hover:bg-sidebar-accent text-sidebar-foreground'
               )}
               onClick={onToggle}
+              aria-label={button.tooltip}
             >
               <span
                 aria-hidden

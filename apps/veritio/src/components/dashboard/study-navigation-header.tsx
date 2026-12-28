@@ -96,9 +96,9 @@ export function StudyNavigationHeader({
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
-        <span className="font-medium text-foreground truncate max-w-[15ch] sm:max-w-[20ch] lg:max-w-[30ch]">
+        <h1 className="font-medium text-foreground truncate max-w-[15ch] sm:max-w-[20ch] lg:max-w-[30ch]">
           {studyTitle}
-        </span>
+        </h1>
         <StatusIndicator status={effectiveStatus} />
       </div>
 
