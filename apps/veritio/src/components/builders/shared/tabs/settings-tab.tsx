@@ -20,7 +20,6 @@ function SettingsTabComponent({ studyId: _studyId, studyType, isReadOnly = false
     meta,
     setLanguage,
     setPassword,
-    setClosingRule,
     updateClosingRule,
     updateResponsePrevention,
     updateNotificationSettings,
@@ -33,17 +32,10 @@ function SettingsTabComponent({ studyId: _studyId, studyType, isReadOnly = false
 
   const paginationMode = flowSettings.pagination?.mode ?? 'one_per_page'
 
-  // Closing rule type change handler
+  // The card asks for this while the study may still be loading, so the limits of the last render can be outdated.
   const handleClosingRuleTypeChange = useCallback(
-    (type: ClosingRuleType) => {
-      setClosingRule({
-        type,
-        closeDate: type === 'date' || type === 'both' ? meta.closingRule.closeDate : undefined,
-        maxParticipants:
-          type === 'participant_count' || type === 'both' ? meta.closingRule.maxParticipants : undefined,
-      })
-    },
-    [meta.closingRule.closeDate, meta.closingRule.maxParticipants, setClosingRule]
+    (type: ClosingRuleType) => updateClosingRule({ type }),
+    [updateClosingRule]
   )
 
   // Pagination mode handler
