@@ -157,7 +157,7 @@ export const ClosingRuleCard = memo(function ClosingRuleCard({
             className="w-full"
           />
           <p className="text-xs text-muted-foreground">
-            Study closes in {daysUntilClose} day{daysUntilClose !== 1 ? 's' : ''} (max {MAX_CLOSE_DATE_DAYS} days from launch)
+            {daysUntilClose > 0 ? `Study closes in ${daysUntilClose} day${daysUntilClose !== 1 ? 's' : ''}` : 'This date has passed'} (max {MAX_CLOSE_DATE_DAYS} days from launch)
           </p>
         </div>
 

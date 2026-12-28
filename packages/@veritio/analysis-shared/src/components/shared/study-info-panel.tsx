@@ -95,6 +95,8 @@ export function StudyInfoPanel({
   // responseStats is authoritative when supplied; participantCount is the
   // fallback for callers that only track a headline number.
   const totalResponses = responseStats?.total ?? participantCount
+  // A study closes after this many completed responses, so only those count towards the goal.
+  const towardsGoal = responseStats?.completed ?? participantCount
   // A pending fetch must not render as a real zero — that is indistinguishable
   // from "nobody has responded" and is exactly the bug this panel used to show.
   const pendingStats = isLoadingResponseStats && !responseStats
@@ -296,6 +298,7 @@ export function StudyInfoPanel({
                 <InfoRow icon={CheckCircle2} label="Completion rate">
                   <div className="flex items-center gap-2">
                     <Progress
+                      aria-label="Completion rate"
                       value={Math.min(Math.max(responseStats.completionRate, 0), 100)}
                       className="h-1.5 flex-1"
                     />
@@ -329,11 +332,12 @@ export function StudyInfoPanel({
                   <InfoRow icon={Target} label="Goal progress">
                     <div className="flex items-center gap-2">
                       <Progress
-                        value={Math.min((totalResponses / closingRule.maxParticipants) * 100, 100)}
+                        aria-label="Goal progress"
+                        value={Math.min((towardsGoal / closingRule.maxParticipants) * 100, 100)}
                         className="h-1.5 flex-1"
                       />
                       <span className="text-sm font-medium tabular-nums">
-                        {totalResponses}/{closingRule.maxParticipants}
+                        {towardsGoal}/{closingRule.maxParticipants}
                       </span>
                     </div>
                   </InfoRow>

@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import { Clock } from 'lucide-react'
+import { calculateBoxPlotStats } from '../lib/algorithms/statistics'
 
 interface TimeDisplayProps {
   avgMs: number
@@ -32,9 +33,8 @@ export function TimeDisplay({ avgMs, times }: TimeDisplayProps) {
 
     if (sortedTimes.length === 0) return { median: avgMs, min: 0, max: 0, hasRange: false, count: 0 }
 
-    const median = sortedTimes[Math.floor(sortedTimes.length / 2)]
     return {
-      median,
+      median: calculateBoxPlotStats(sortedTimes).median,
       min: sortedTimes[0],
       max: sortedTimes[sortedTimes.length - 1],
       hasRange: sortedTimes.length > 1,
@@ -104,8 +104,8 @@ export function TimeDisplay({ avgMs, times }: TimeDisplayProps) {
 
           {/* Labels */}
           <div className="flex justify-between mt-1">
-            <span className="text-xs font-medium text-emerald-600">{formatTime(timeStats.min)}</span>
-            <span className="text-xs font-medium text-amber-600">{formatTime(timeStats.max)}</span>
+            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{formatTime(timeStats.min)}</span>
+            <span className="text-xs font-medium text-amber-700 dark:text-amber-400">{formatTime(timeStats.max)}</span>
           </div>
         </div>
       )}

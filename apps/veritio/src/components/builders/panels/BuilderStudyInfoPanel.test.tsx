@@ -107,6 +107,16 @@ describe('BuilderStudyInfoPanel response stats', () => {
     expect(container.textContent).toContain('No auto-close set')
   })
 
+  it('counts only completed people towards the goal, like the closing rule does', async () => {
+    storeState.meta.closingRule = { type: 'participant_count', maxParticipants: 10 }
+    const container = await renderPanel()
+    storeState.meta.closingRule = { type: 'none' }
+
+    expect(container.textContent).toContain('2/10')
+    const bars = [...container.querySelectorAll('[role="progressbar"]')]
+    expect(bars.map((bar) => [bar.getAttribute('aria-label'), bar.getAttribute('aria-valuenow')])).toEqual([['Completion rate', '67'], ['Goal progress', '20']])
+  })
+
   it('shows a placeholder instead of a misleading zero while stats load', async () => {
     useRealtimeParticipants.mockReturnValue({
       ...realtimeState,
