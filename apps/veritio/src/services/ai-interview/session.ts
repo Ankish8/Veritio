@@ -4,7 +4,8 @@ import { advance, readyGuide, startInterview, type InterviewEvent, type Intervie
 import { markParticipantCompleted, type SubmissionLogger } from '../participant/submissions/verification'
 import { InterviewError } from './errors'
 import { getFinishedGuide, getGuide } from './guide'
-import { interviewModel } from './model'
+import { countTokens, mayAskModel } from './limits'
+import { interviewModel, noModel, type InterviewModel } from './model'
 import { interviewRpc, interviewTable, type Supabase } from './tables'
 import { viewOf, viewOnReturn } from './view'
 import type { InterviewView, ParticipantEvent, StepResult } from '../../lib/ai-interview/types'
@@ -119,8 +120,9 @@ async function take(
     }
   }
 
-  const model = interviewModel()
+  const model = await modelFor(session.study_id, logger)
   const { state, turns } = await advance({ guide: session.guide, state: session.state, turns: earlier, event, now: Date.now(), complete: model.complete })
+  await countTokens(session.study_id, model.usage.inputTokens + model.usage.outputTokens)
   const { data: saved, error } = await interviewRpc(supabase, 'record_interview_step', {
     p_session_id: session.id,
     p_expected_revision: revision,
@@ -142,6 +144,12 @@ async function take(
   const next = { ...session, state, revision: state.revision }
   const all = [...earlier, ...turns]
   return { view: { ...viewOf(next, all, seen), applied: true }, completed: await completeIfEnded(supabase, next, all, logger) }
+}
+
+async function modelFor(studyId: string, logger?: SubmissionLogger): Promise<InterviewModel> {
+  if (await mayAskModel(studyId)) return interviewModel()
+  logger?.warn('A study has used up its AI for today, so its interviews go on without follow-ups', { studyId })
+  return noModel('The study has used up its AI for today')
 }
 
 /**

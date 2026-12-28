@@ -122,8 +122,12 @@ Every interview costs money, so each of these has a limit (`middlewares/rate-lim
 | New interviews in one study | 500 a day |
 | Answers and button presses in one interview | 40 a minute |
 | The same step, sent again | 5 a minute |
+| What the AI model reads and writes for one study | 25 million tokens a day |
 | Tries by one team member | 50 a day |
 | Suggested questions for one team member | 30 requests an hour |
+
+An interview usually takes 25,000 to 100,000 tokens, the most in Hindi. When a study has used up its
+tokens, its interviews go on without the model: every question is asked, but nothing is followed up.
 
 An answer can have up to 5,000 characters, and everything people tell about themselves before the
 interview up to 20,000.

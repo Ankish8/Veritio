@@ -142,6 +142,15 @@ export const RATE_LIMIT_CONFIG: Record<RateLimitTier, RateLimitConfig> = {
     blockDuration: 0,
   },
 
+  // What the AI model may read and write for one study, in tokens. Enough for
+  // hundreds of interviews. A script with the link would use it up instead of
+  // running up our bill.
+  'interview-ai-study': {
+    points: 25_000_000, // 25 million per day
+    duration: 24 * 60 * 60,
+    blockDuration: 0,
+  },
+
   // A researcher trying their own interview.
   'interview-test': {
     points: 50, // 50 per day

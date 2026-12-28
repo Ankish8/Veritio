@@ -22,6 +22,7 @@ export type RateLimitTier =
   | 'interview-start-study'
   | 'interview-step'
   | 'interview-same-step'
+  | 'interview-ai-study'
   | 'interview-test'
   | 'interview-draft'
   | 'global'

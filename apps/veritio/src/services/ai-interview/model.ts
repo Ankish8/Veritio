@@ -1,7 +1,7 @@
 import { createModelCall, modelSettingsFromEnv, type ModelCall } from '@veritio/interview-engine'
 
 export interface InterviewModel {
-  /** Null when no model is set up. The interviewer then asks every question without following up. */
+  /** Null without a model. The interviewer then asks every question without following up. */
   name: string | null
   complete: ModelCall
   usage: { inputTokens: number; outputTokens: number }
@@ -9,11 +9,10 @@ export interface InterviewModel {
 
 /** One per request, because it counts what that request used. */
 export function interviewModel(timeoutMs?: number): InterviewModel {
-  const usage = { inputTokens: 0, outputTokens: 0 }
   const settings = modelSettingsFromEnv(process.env)
-  if (!settings) {
-    return { name: null, usage, complete: () => Promise.reject(new Error('No interview model is set up')) }
-  }
+  if (!settings) return noModel('No interview model is set up')
+
+  const usage = { inputTokens: 0, outputTokens: 0 }
   return {
     name: settings.model,
     usage,
@@ -26,4 +25,8 @@ export function interviewModel(timeoutMs?: number): InterviewModel {
       },
     }),
   }
+}
+
+export function noModel(reason: string): InterviewModel {
+  return { name: null, usage: { inputTokens: 0, outputTokens: 0 }, complete: () => Promise.reject(new Error(reason)) }
 }

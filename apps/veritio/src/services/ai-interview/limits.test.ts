@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const consume = vi.hoisted(() => vi.fn())
 vi.mock('../../middlewares/rate-limit', () => ({ consumeDistributedRateLimits: consume }))
 
-import { limitStarts, limitSteps } from './limits'
+import { countTokens, limitStarts, limitSteps, mayAskModel } from './limits'
 
 const tiers = () => consume.mock.calls.map(([checks]) => checks.map(({ tier }: { tier: string }) => tier))
 
@@ -26,6 +26,14 @@ describe('limits of interviews', () => {
   it('still limits a study when the address is not known', async () => {
     await limitStarts('s1', null)
     expect(tiers()).toEqual([['interview-start-study']])
+  })
+
+  it('counts the tokens of a study, and stops asking the AI model once they are used up', async () => {
+    await countTokens('s1', 1234)
+    expect(consume).toHaveBeenCalledWith([{ tier: 'interview-ai-study', identifier: 'interview:ai:study:s1', points: 1234 }])
+    expect(await mayAskModel('s1')).toBe(true)
+    consume.mockResolvedValue({ allowed: false })
+    expect(await mayAskModel('s1')).toBe(false)
   })
 
   it('says so when it is too much', async () => {

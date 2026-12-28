@@ -23,6 +23,18 @@ export function limitSteps({ id, revision }: { id: string; revision: number }, s
   ])
 }
 
+const aiBudget = (studyId: string, points: number) => consumeDistributedRateLimits([{ tier: 'interview-ai-study', identifier: `interview:ai:study:${studyId}`, points }])
+
+/** Once this is false, the interviewer goes on without the AI model for the rest of the day. */
+export async function mayAskModel(studyId: string): Promise<boolean> {
+  return (await aiBudget(studyId, 1)).allowed
+}
+
+/** Known only afterwards, so the last step can go over the limit. */
+export async function countTokens(studyId: string, tokens: number): Promise<void> {
+  if (tokens > 0) await aiBudget(studyId, tokens)
+}
+
 export function limitTests(userId: string): Promise<void> {
   return spend([{ tier: 'interview-test', identifier: `interview:test:${userId}` }])
 }
