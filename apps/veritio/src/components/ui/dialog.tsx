@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useReturnFocus } from "@/components/ui/use-return-focus";
 import { XIcon } from "lucide-react";
 
 function Dialog({
@@ -55,6 +56,8 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
 }) {
+  const returnFocus = useReturnFocus(props);
+
   React.useEffect(() => {
     // CRITICAL FIX: Radix UI Dialog sets pointer-events: none on body to prevent outside interactions
     // But this breaks React's synthetic event system in React 19
@@ -96,6 +99,7 @@ function DialogContent({
         )}
         style={{ pointerEvents: "auto" }}
         {...props}
+        {...returnFocus}
       >
         {children}
         {showCloseButton && (

@@ -9,6 +9,7 @@ import {
   KeyboardShortcutHint,
   EscapeHint,
 } from "@/components/ui/keyboard-shortcut-hint"
+import { useReturnFocus } from "@/components/ui/use-return-focus"
 
 function AlertDialog({
   ...props
@@ -52,6 +53,8 @@ function AlertDialogContent({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: "default" | "sm" | "lg"
 }) {
+  const returnFocus = useReturnFocus(props)
+
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -63,6 +66,7 @@ function AlertDialogContent({
           className
         )}
         {...props}
+        {...returnFocus}
       />
     </AlertDialogPortal>
   )
