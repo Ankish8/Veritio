@@ -170,3 +170,16 @@ textarea::placeholder {
   70%  { transform: scale(1.01); }
   100% { transform: scale(1); }
 }
+
+/* Fades stay, nothing slides or bounces for people who asked for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .step-transition {
+    transform: none !important;
+  }
+  .animate-button-bounce {
+    animation: none !important;
+  }
+  [style*="--fade-translate-y"] {
+    --fade-translate-y: 0px !important;
+  }
+}

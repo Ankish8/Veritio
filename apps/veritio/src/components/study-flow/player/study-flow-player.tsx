@@ -355,8 +355,8 @@ export function StudyFlowPlayer({
         keepalive: body.length < 20_000,
         signal: AbortSignal.timeout(15_000),
       });
-      // What the server turns down once, it turns down again.
-      return status < 500 && status !== 429;
+      // What the server turns down once, it turns down again. But while it restarts, every address gives a 404.
+      return status < 500 && ![404, 408, 429].includes(status);
     } catch {
       return false;
     }
