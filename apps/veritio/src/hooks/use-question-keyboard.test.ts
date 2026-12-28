@@ -37,6 +37,14 @@ describe('useQuestionKeyboard', () => {
     expect(onBack).toHaveBeenCalledTimes(1)
   })
 
+  it('goes on with Enter after ticking a box', () => {
+    document.body.innerHTML = '<button role="checkbox"></button>'
+    const box = document.querySelector('button')!
+    box.addEventListener('keydown', (event) => event.preventDefault())
+    press('Enter', box)
+    expect(onNext).toHaveBeenCalledTimes(1)
+  })
+
   it('leaves the keys to a dialog on top', () => {
     document.body.innerHTML = '<div role="dialog"><button>Save to this device</button></div>'
     const button = document.querySelector('button')!

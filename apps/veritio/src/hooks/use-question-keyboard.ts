@@ -59,7 +59,8 @@ export function useQuestionKeyboard({
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return
 
       // The keys belong to the dialog on top, such as "Save Progress". It has used Escape already.
-      if (e.defaultPrevented || target.closest?.('[role="dialog"]')) return
+      // Checkboxes and dropdowns cancel Enter too, but there it still means "Next".
+      if (target.closest?.('[role="dialog"]') || (e.key === 'Escape' && e.defaultPrevented)) return
 
       // Navigation: Enter to continue
       if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
