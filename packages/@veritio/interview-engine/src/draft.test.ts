@@ -34,8 +34,9 @@ describe('a guide in progress', () => {
   it('checks what people get to see', () => {
     const withShow = (url: string, label: string) =>
       codes(draft({ questions: [question('What do you notice here?', { show: { kind: 'image', url, label } })] }))
-    expect(withShow('http://example.com/a.png', 'The page')).toEqual(['error:show'])
+    expect(withShow('example.com/a.png', 'The page')).toEqual(['error:show'])
     expect(withShow('https://', 'The page')).toEqual(['error:show'])
+    expect(withShow('http://192.168.1.5:9000/a.png', 'The page')).toEqual([])
     expect(withShow('https://example.com/a.png', ' ')).toEqual(['error:show'])
     expect(withShow('https://example.com/a.png', 'The page')).toEqual([])
   })

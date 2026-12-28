@@ -7,7 +7,7 @@
 import type { Language } from './guide'
 import { isHindi, isWrongLanguage } from './language'
 import { isLeading, judges } from './leading'
-import { asksForASecret, explainsTheStudy, hasLink, quotesTheGoal } from './secrets'
+import { asksForASecret, explainsTheStudy, hasLink, quotesTheGoal, talksAboutTheStudy } from './secrets'
 import { capitalize, claimsAFeeling, praises, withoutPraise } from './tone'
 import { countWords, endsWithQuestion, similarity, splitSentences, unicode, wholeWords } from './words'
 
@@ -105,8 +105,9 @@ export function checkLine(line: string, context: LineContext): CheckedLine {
   const statements = (asksAt === -1 ? sentences : sentences.slice(0, asksAt)).filter((sentence) => {
     if (endsWithQuestion(sentence) || REQUEST.test(sentence)) return false
     if (kind === 'follow_up') return THEIR_WORDS.test(sentence)
+    if (claimsAFeeling(sentence) || explainsTheStudy(sentence, hidden)) return false
     // In a recap, "It's helpful to see the total" is what they said, not praise.
-    return !claimsAFeeling(sentence) && !explainsTheStudy(sentence, hidden) && (kind === 'recap' || !praises(sentence))
+    return kind === 'recap' || !(praises(sentence) || talksAboutTheStudy(sentence))
   })
 
   let text = [...statements, question].filter(Boolean).join(' ')
@@ -117,7 +118,13 @@ export function checkLine(line: string, context: LineContext): CheckedLine {
   if (isWrongLanguage(text, answers.at(-1) ?? '', context.language)) return refuse('wrong_language')
   if (hasLink(text, hidden.known)) return refuse('link')
   if (asksForASecret(text)) return refuse('private_data')
-  const problem = claimsAFeeling(question) ? 'feelings' : question && isLeading(question, heard) ? 'leading' : null
+  const problem = claimsAFeeling(question)
+    ? 'feelings'
+    : question && isLeading(question, heard)
+      ? 'leading'
+      : kind === 'clarification' && talksAboutTheStudy(question)
+        ? 'reveals_goal'
+        : null
   // The answer to their question stands on its own, because ours comes back anyway.
   if (problem && kind === 'clarification' && statements.length > 0) return checkLine(statements.join(' '), context)
   if (problem) return refuse(problem)
@@ -163,13 +170,14 @@ function withoutClaim(question: string, heard: readonly string[]): string {
   return claims && ASKS_FOR_MORE.test(rest) ? capitalize(rest) : question
 }
 
-/** Plain text on one line. Dashes read badly aloud, so they become commas. */
+/** Plain text on one line. Dashes read badly aloud, so they become commas. What stands around a semicolon is checked on its own. */
 function tidy(text: string): string {
   return text
     .normalize('NFC')
     .replace(/[*_`#]/g, '')
     .replace(/[\u2010\u2011]|(?<=\d)–(?=\d)/g, '-')
     .replace(/\s*[—–]\s*/g, ', ')
+    .replace(/\s*;\s+(\p{L})/gu, (_, letter: string) => `. ${letter.toUpperCase()}`)
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/^["'“‘](.*)["'”’]$/, '$1')

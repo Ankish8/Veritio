@@ -5,6 +5,7 @@ export const STATUSES = [
   'partial',
   'declined',
   'off_topic',
+  'about_study',
   'question',
   'repeat',
   'thinking',

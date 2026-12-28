@@ -22,6 +22,8 @@ interface Lines {
   askAgain: Record<Channel, string>
   /** When the model has no usable answer to the participant's question. */
   cannotSay: string
+  /** To every question about the study. Knowing what it is after would change their answers, and only the team can speak for itself. */
+  passedOn: string
   /** When the model has no usable follow-up. */
   followUps: readonly string[]
   timeNote: (minutes: number) => string
@@ -29,7 +31,6 @@ interface Lines {
   steppedAway: string
   recapCheck: string
   lastWord: string
-  passedOn: string
   /** Where to find help, unless the researcher wrote their own. */
   help: string
   /** Before it, when the interview ends there. */
@@ -54,6 +55,7 @@ export const LINES: Record<Language, Lines> = {
       text: "Sorry, I didn't understand that. Could you put it another way?",
     },
     cannotSay: "I can't say more about that. Whatever comes to mind is fine.",
+    passedOn: "I can't answer that here, but the research team will see your question.",
     followUps: ['Could you tell me a bit more about that?', 'Can you give me an example?', 'What makes you say that?'],
     timeNote: (minutes) =>
       `We have about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} left, so short answers are fine from here.`,
@@ -62,7 +64,6 @@ export const LINES: Record<Language, Lines> = {
       "It looks like you've stepped away, so let's pause here. Open the same link when you're ready to carry on.",
     recapCheck: 'Would you change or add anything?',
     lastWord: "Before we finish, is there anything you'd like to add?",
-    passedOn: "I can't answer that here, but the research team will see it.",
     help: "If you're in danger or need support right now, please call your local emergency number or someone you trust.",
     stopHere: "Let's stop the interview here. You don't have to answer anything else.",
     goOn: 'Would you like to go on with the interview?',
@@ -86,6 +87,7 @@ export const LINES: Record<Language, Lines> = {
       text: 'माफ़ कीजिए, यह समझ नहीं आया। क्या आप इसे दूसरे शब्दों में बता सकते हैं?',
     },
     cannotSay: 'इस बारे में और जानकारी नहीं है। जो भी मन में आए, वही बताइए।',
+    passedOn: 'इसका जवाब यहाँ नहीं मिल पाएगा, लेकिन रिसर्च टीम आपका सवाल देखेगी।',
     followUps: [
       'क्या आप इस बारे में थोड़ा और बता सकते हैं?',
       'क्या आप इसका कोई उदाहरण दे सकते हैं?',
@@ -97,7 +99,6 @@ export const LINES: Record<Language, Lines> = {
       'लगता है आप अभी यहाँ नहीं हैं, इसलिए यहीं रुकते हैं। जब तैयार हों, उसी लिंक से आगे बढ़ सकते हैं।',
     recapCheck: 'क्या आप इसमें कुछ बदलना या जोड़ना चाहेंगे?',
     lastWord: 'ख़त्म करने से पहले, क्या आप कुछ और जोड़ना चाहेंगे?',
-    passedOn: 'इसका जवाब यहाँ नहीं मिल पाएगा, लेकिन रिसर्च टीम इसे देखेगी।',
     help: 'अगर आप ख़तरे में हैं या अभी मदद चाहिए, तो कृपया अपने यहाँ के इमरजेंसी नंबर पर या किसी भरोसेमंद व्यक्ति को कॉल कीजिए।',
     stopHere: 'इंटरव्यू यहीं रोकते हैं। आपको और किसी सवाल का जवाब देने की ज़रूरत नहीं है।',
     goOn: 'क्या आप इंटरव्यू जारी रखना चाहेंगे?',

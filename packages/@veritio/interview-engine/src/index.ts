@@ -12,6 +12,7 @@ export {
   CLOSING_ID,
   guideQuestionSchema,
   interviewGuideSchema,
+  isWebAddress,
   LANGUAGES,
   MAX_FOLLOW_UPS,
   PROBING_LEVELS,

@@ -21,6 +21,23 @@ turns = [...turns, ...step.turns]
 later edits don't change an interview that has started. Refuse a step when
 `state.revision` is no longer the stored one.
 
+## While the guide is being written
+
+- `guideDraftSchema` accepts a guide with gaps, so it can be saved at any time.
+- `guideProblems(draft)` lists what stops a launch (`error`) and what could be
+  better (`warning`): leading or double questions, or too many for the time.
+- `readyGuide(draft)` is the guide to interview with, or null while it has gaps.
+- `questionMessages(brief)` asks the model for questions about a goal, and
+  `readQuestions(content, brief)` keeps the good ones: no leading or double
+  questions, the right language, and no more than fit in the time.
+
+## When they ask about the study
+
+What it is for, why we ask, or what happens with their answers: the interviewer
+always says the same line (`passedOn`). Knowing what a study is after changes what
+people tell, and an AI can't promise anything about their data. If the model
+explains the study anyway, `check-line.ts` takes that sentence out.
+
 ## When someone may need help
 
 - **Clear words** about suicide or violence at home end the interview at once

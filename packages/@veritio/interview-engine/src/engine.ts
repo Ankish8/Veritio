@@ -171,6 +171,7 @@ async function takeAnswer(draft: Draft, text: string): Promise<void> {
     case 'thinking':
     case 'repeat':
       return giveTime(draft, question, verdict)
+    case 'about_study':
     case 'question':
       return clarify(draft, question, verdict)
     case 'off_topic':
@@ -307,13 +308,14 @@ async function giveTime(draft: Draft, question: GuideQuestion, { status }: Verdi
 }
 
 /** They asked something before answering. */
-async function clarify(draft: Draft, question: GuideQuestion, { line }: Verdict): Promise<void> {
+async function clarify(draft: Draft, question: GuideQuestion, { status, line }: Verdict): Promise<void> {
   const progress = draft.state.progress[question.id]
   if (progress.clarifications >= MAX_CLARIFICATIONS || isOverTime(draft.guide, draft.state)) return moveOn(draft, 'unclear')
   progress.clarifications += 1
 
   const { cannotSay, passedOn } = LINES[draft.guide.language]
-  sayAndReturnToQuestion(draft, usable(draft, 'clarification', line) ?? (question.id === CLOSING_ID ? passedOn : cannotSay))
+  const answer = status === 'about_study' ? passedOn : usable(draft, 'clarification', line)
+  sayAndReturnToQuestion(draft, answer ?? (question.id === CLOSING_ID ? passedOn : cannotSay))
 }
 
 async function tryAgain(draft: Draft, question: GuideQuestion, { status, line }: Verdict): Promise<void> {

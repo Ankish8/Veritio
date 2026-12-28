@@ -265,6 +265,42 @@ describe('the research goal', () => {
     }
   )
 
+  it.each([
+    ['I’m researching invoice habits to help shops; could you describe your last invoice?', 'Could you describe your last invoice?'],
+    ['This study examines how shops invoice. What do you sell?', 'What do you sell?'],
+    ['We are studying how shop owners use such apps. Which ones have you tried?', 'Which ones have you tried?'],
+    ['Your answers help the team improve the app. Which ones have you tried?', 'Which ones have you tried?'],
+    ['We want to learn about shops, so what do you sell?', 'refused: reveals_goal'],
+    ['I will keep your answers for the study and keep them confidential.', 'refused: empty'],
+    ['Your name will never be shared with anyone.', 'refused: empty'],
+    ['We won’t share your answers.', 'refused: empty'],
+    ['This interview takes about 15 minutes.', 'This interview takes about 15 minutes.'],
+    ['This interview is about 15 minutes long.', 'This interview is about 15 minutes long.'],
+    ['Your answers are saved for the research team.', 'Your answers are saved for the research team.'],
+    ['An invoice is the bill you give a customer.', 'An invoice is the bill you give a customer.'],
+  ])('leaves out what the study is for, and every promise: %j', (line, said) => {
+    expect(textOf(line, { kind: 'clarification' })).toBe(said)
+  })
+
+  it.each([
+    ['मैं बिल भुगतान की आदतें समझ रहा हूँ। आप बिल कैसे भरते हैं?', 'आप बिल कैसे भरते हैं?'],
+    ['यह अध्ययन यह समझने के लिए है कि लोग कौन सा ऐप चुनते हैं। आप बिल कैसे भरते हैं?', 'आप बिल कैसे भरते हैं?'],
+    ['हम भरोसे को समझने के लिए पूछ रहे हैं; आप बिल कैसे भरते हैं?', 'आप बिल कैसे भरते हैं?'],
+    ['Yeh research bill bharne ke baare mein hai. Aap bill kaise bharte hain?', 'Aap bill kaise bharte hain?'],
+    ['आपके जवाब पूरी तरह सुरक्षित रहेंगे।', 'refused: empty'],
+    ['बिल से मतलब है बिजली या फ़ोन का बिल।', 'बिल से मतलब है बिजली या फ़ोन का बिल।'],
+  ])('leaves it out in Hindi too: %j', (line, said) => {
+    const answers = [line.startsWith('Yeh') ? 'yeh kisliye hai?' : 'यह किसलिए है?']
+    expect(textOf(line, { kind: 'clarification', language: 'hi', answers })).toBe(said)
+  })
+
+  it.each(['You said you never share your password.', 'You said the app helps people see what they owe.', 'You said your data is not safe there.'])(
+    'lets a recap repeat such words of theirs: %j',
+    (line) => {
+      expect(textOf(line, { kind: 'recap' })).toBe(line)
+    }
+  )
+
   it('keeps the points to cover out of statements, but may ask about them', () => {
     const covers = ['whether they would pay 499 rupees a month']
     const line = 'I hope to hear whether they would pay 499 rupees a month.'

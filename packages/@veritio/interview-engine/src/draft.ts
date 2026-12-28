@@ -2,7 +2,7 @@
 
 import { z } from 'zod'
 import { asksTwoThings } from './check-line'
-import { interviewGuideSchema, LANGUAGES, PROBING_LEVELS, type InterviewGuide } from './guide'
+import { interviewGuideSchema, isWebAddress, LANGUAGES, PROBING_LEVELS, type InterviewGuide } from './guide'
 import { isLeading } from './leading'
 import { estimateMinutes } from './time'
 
@@ -71,7 +71,7 @@ export function guideProblems(draft: GuideDraft): GuideProblem[] {
       if (asksTwoThings(ask)) add('warning', 'double', id, 'This asks two things at once. People often answer only one.')
       if (isLeading(ask, [])) add('warning', 'leading', id, 'This may suggest an answer. Try a more neutral wording.')
     }
-    if (show && !isWebAddress(show.url)) add('error', 'show', id, 'The address must start with https://')
+    if (show && !isWebAddress(show.url)) add('error', 'show', id, 'Enter a full web address, such as https://example.com.')
     else if (show && show.label.length === 0) add('error', 'show', id, 'Say what people are looking at.')
   }
 
@@ -96,8 +96,4 @@ function withoutBlanks(draft: GuideDraft): GuideDraft {
       show: question.show && { ...question.show, url: question.show.url.trim(), label: question.show.label.trim() },
     })),
   }
-}
-
-function isWebAddress(url: string): boolean {
-  return url.startsWith('https://') && URL.canParse(url)
 }

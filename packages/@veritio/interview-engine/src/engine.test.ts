@@ -201,6 +201,13 @@ describe('when they need something first', () => {
     expect(spoken(await interview().answer('What do you mean?', { status: 'question', line }))).toEqual([line])
   })
 
+  it('never explains the study, whatever the model suggests', async () => {
+    const line = 'It is about shops that give up on apps. What do you sell?'
+    const session = interview()
+    const step = await session.answer('Why do you ask?', { status: 'about_study', line })
+    expect(spoken(step)).toEqual([en.passedOn, 'Tell me about your shop.'])
+  })
+
   it('moves on after two rounds', async () => {
     const session = interview()
     const question = { status: 'question', line: '' }

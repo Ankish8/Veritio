@@ -27,10 +27,14 @@ describe('interviewGuideSchema', () => {
     ['a language it cannot speak', { language: 'fr' }, 'language'],
     ['two questions with one id', { questions: [{ id: 'a', ask: 'First one?' }, { id: 'a', ask: 'Second one?' }] }, 'questions.1.id'],
     ['the id of the closing question', { questions: [{ id: 'closing', ask: 'Anything else?' }] }, 'questions.0.id'],
-    ['an image that is not on https', { questions: [{ id: 'a', ask: 'See this?', show: { kind: 'image', url: 'http://x.com/a.png', label: 'A' } }] }, 'questions.0.show.url'],
+    ['an image that is not on the web', { questions: [{ id: 'a', ask: 'See this?', show: { kind: 'image', url: 'ftp://x.com/a.png', label: 'A' } }] }, 'questions.0.show.url'],
     ['a link that runs code', { questions: [{ id: 'a', ask: 'See this?', show: { kind: 'link', url: 'javascript:alert(1)', label: 'A' } }] }, 'questions.0.show.url'],
   ])('refuses %s', (_, over, path) => {
     expect(problems(guide(over))).toContain(path)
+  })
+
+  it('takes an image from self-hosted storage without https', () => {
+    expect(problems(guide({ questions: [{ id: 'a', ask: 'See this?', show: { kind: 'image', url: 'http://localhost:54321/a.png', label: 'A' } }] }))).toEqual([])
   })
 })
 

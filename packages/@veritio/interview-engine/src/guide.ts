@@ -14,13 +14,18 @@ export const MAX_FOLLOW_UPS: Record<Probing, number> = { none: 0, light: 1, deep
 /** The last question of every interview, "Would you change or add anything?", is not in the guide. */
 export const CLOSING_ID = 'closing'
 
+/** http too, because self-hosted storage and test sites often have no https. */
+export function isWebAddress(url: string): boolean {
+  return /^https?:\/\//i.test(url) && URL.canParse(url)
+}
+
 const showSchema = z.object({
   kind: z.enum(['image', 'link']),
   url: z
     .string()
     .url()
     .max(2000)
-    .refine((url) => url.startsWith('https://'), 'The address must start with https://'),
+    .refine(isWebAddress, 'Enter a full web address'),
   label: z.string().trim().min(1).max(120),
 })
 
