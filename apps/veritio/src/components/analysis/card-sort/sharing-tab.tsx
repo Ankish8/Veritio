@@ -165,7 +165,7 @@ export function SharingTab({ studyId, studyType }: SharingTabProps) {
       <div className="rounded-lg border p-4">
         <div className="flex-1 space-y-4">
           <div>
-            <h4 className="font-medium">Public Results</h4>
+            <h2 className="font-medium">Public Results</h2>
             <p className="text-sm text-muted-foreground mt-1">
               Share a read-only view of results with stakeholders.
             </p>
@@ -174,7 +174,7 @@ export function SharingTab({ studyId, studyType }: SharingTabProps) {
           {/* Shareable Link */}
           {token ? (
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between">
                 <Label className="text-sm font-medium">Shareable Link</Label>
                 {/* Regenerate + Embed */}
                 <div className="flex items-center gap-1">
@@ -228,7 +228,7 @@ export function SharingTab({ studyId, studyType }: SharingTabProps) {
                   <Eye className="h-3.5 w-3.5" />
                   Viewed {settings.viewCount} time{settings.viewCount !== 1 ? 's' : ''}
                   {settings.lastViewedAt && (
-                    <span className="text-muted-foreground/70">
+                    <span>
                       · Last viewed {new Date(settings.lastViewedAt).toLocaleDateString()}
                     </span>
                   )}
@@ -290,7 +290,7 @@ export function SharingTab({ studyId, studyType }: SharingTabProps) {
           <div className="space-y-3 pt-2 border-t">
             <Label className="text-sm font-medium">Access Controls</Label>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               {/* Password */}
               <div className="space-y-1.5">
                 <Label htmlFor="results-password" className="text-sm">

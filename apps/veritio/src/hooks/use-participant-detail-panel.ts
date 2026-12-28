@@ -97,6 +97,9 @@ export function useParticipantDetailPanel<T>(
       handlersRef.current = handlers
       const newRowId = getRowId(row)
 
+      // The list lets go of the participant while the panel closes. Without this, the next tap on them would do nothing.
+      if (isClosingRef.current && !row) prevRowIdRef.current = null
+
       // Only update state if the row actually changed
       if (newRowId !== prevRowIdRef.current && !isClosingRef.current) {
         prevRowIdRef.current = newRowId

@@ -173,7 +173,7 @@ export function QuestionnaireTab({
           onSectionChange?.(section as FlowSection)
         }
       }}>
-        <div className="sticky top-0 z-10 bg-background pb-4 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 border-b border-transparent [&:not(:first-child)]:border-border">
+        <div className="md:sticky md:top-[52px] z-10 bg-background pb-4 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 border-b border-transparent [&:not(:first-child)]:border-border">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <TabsList variant="underline" className="max-w-full overflow-x-auto">
               {sectionsWithQuestions.map(section => (

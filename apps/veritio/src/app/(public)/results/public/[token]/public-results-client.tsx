@@ -514,7 +514,7 @@ export function PublicResultsClient({
   return (
     <ThemeProvider themeMode={brandingSettings.themeMode}>
       <BrandingProvider branding={brandingSettings}>
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen bg-background text-foreground">
           {/* Header */}
           <header className="sticky top-0 z-50 bg-card border-b">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
@@ -534,11 +534,11 @@ export function PublicResultsClient({
           </header>
 
           {/* Content */}
-          <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+          <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
             {tabContent}
 
             {/* Footer */}
-            <footer className="mt-12 text-center text-sm text-muted-foreground/60">
+            <footer className="mt-12 text-center text-sm text-muted-foreground">
               <p>This is a read-only view of study results.</p>
             </footer>
           </main>

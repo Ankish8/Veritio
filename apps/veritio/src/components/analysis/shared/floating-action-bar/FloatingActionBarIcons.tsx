@@ -50,7 +50,7 @@ function ActionBadge({ badge }: { badge: number | boolean }) {
   }
 
   return (
-    <span className="absolute top-0.5 -right-1 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[12px] font-medium rounded-full flex items-center justify-center ring-2 ring-background">
+    <span className="absolute top-0.5 -right-1 min-w-[18px] h-[18px] px-1 bg-red-600 text-white text-[12px] font-medium rounded-full flex items-center justify-center ring-2 ring-background">
       {badge > 99 ? '99+' : badge}
     </span>
   )

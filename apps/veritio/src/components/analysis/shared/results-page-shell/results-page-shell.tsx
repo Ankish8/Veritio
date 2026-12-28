@@ -70,6 +70,7 @@ export interface QuestionnaireVariantComparison {
   comparePostTaskData: PostTaskData | null;
 }
 
+import { keepFocusInView } from "./keep-focus-in-view";
 import { ResultsPageHeader } from "./results-page-header";
 import { ResultsEmptyState } from "./results-empty-state";
 import { useResultsPageState } from "./use-results-page-state";
@@ -287,6 +288,7 @@ export function ResultsPageShell({
           <Tabs
             value={persistedState.activeMainTab}
             onValueChange={setActiveMainTab}
+            onFocus={keepFocusInView}
             className="space-y-2 flex flex-col flex-1 min-h-0"
           >
             {/* Variant filter above tabs */}

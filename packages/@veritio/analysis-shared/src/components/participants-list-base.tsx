@@ -618,7 +618,7 @@ export function ParticipantsListBase<T>({
               value={String(pagination.pageSize)}
               onValueChange={(v) => pagination.setPageSize(parseInt(v))}
             >
-              <SelectTrigger className="w-[70px] sm:w-[80px] h-7 sm:h-8 text-xs sm:text-sm">
+              <SelectTrigger aria-label={`${paginationLabel} per page`} className="w-[70px] sm:w-[80px] h-7 sm:h-8 text-xs sm:text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

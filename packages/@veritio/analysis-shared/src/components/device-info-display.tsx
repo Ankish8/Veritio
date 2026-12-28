@@ -143,7 +143,7 @@ export function DeviceInfoDisplay({ participants }: DeviceInfoDisplayProps) {
       {/* Device Types */}
       {stats.devices.items.length > 0 && (
         <div>
-          <h4 className="text-xs font-medium text-muted-foreground mb-2">Devices</h4>
+          <h3 className="text-xs font-medium text-muted-foreground mb-2">Devices</h3>
           <div className="space-y-1.5">
             {stats.devices.items.map((item, i) => (
               <div key={item.label} className="flex items-center justify-between">
@@ -161,7 +161,7 @@ export function DeviceInfoDisplay({ participants }: DeviceInfoDisplayProps) {
               </div>
             ))}
             {stats.devices.totalCount > stats.devices.items.length && (
-              <p className="text-xs text-muted-foreground/70">+{stats.devices.totalCount - stats.devices.items.length} more</p>
+              <p className="text-xs text-muted-foreground">+{stats.devices.totalCount - stats.devices.items.length} more</p>
             )}
           </div>
         </div>
@@ -170,7 +170,7 @@ export function DeviceInfoDisplay({ participants }: DeviceInfoDisplayProps) {
       {/* Browsers */}
       {stats.browsers.items.length > 0 && (
         <div>
-          <h4 className="text-xs font-medium text-muted-foreground mb-2">Browsers</h4>
+          <h3 className="text-xs font-medium text-muted-foreground mb-2">Browsers</h3>
           <div className="space-y-1.5">
             {stats.browsers.items.map((item, i) => (
               <div key={item.label} className="flex items-center justify-between">
@@ -186,7 +186,7 @@ export function DeviceInfoDisplay({ participants }: DeviceInfoDisplayProps) {
               </div>
             ))}
             {stats.browsers.totalCount > stats.browsers.items.length && (
-              <p className="text-xs text-muted-foreground/70">+{stats.browsers.totalCount - stats.browsers.items.length} more</p>
+              <p className="text-xs text-muted-foreground">+{stats.browsers.totalCount - stats.browsers.items.length} more</p>
             )}
           </div>
         </div>
@@ -195,7 +195,7 @@ export function DeviceInfoDisplay({ participants }: DeviceInfoDisplayProps) {
       {/* Operating Systems */}
       {stats.os.items.length > 0 && (
         <div>
-          <h4 className="text-xs font-medium text-muted-foreground mb-2">Operating Systems</h4>
+          <h3 className="text-xs font-medium text-muted-foreground mb-2">Operating Systems</h3>
           <div className="space-y-1.5">
             {stats.os.items.map((item, i) => (
               <div key={item.label} className="flex items-center justify-between">
@@ -211,7 +211,7 @@ export function DeviceInfoDisplay({ participants }: DeviceInfoDisplayProps) {
               </div>
             ))}
             {stats.os.totalCount > stats.os.items.length && (
-              <p className="text-xs text-muted-foreground/70">+{stats.os.totalCount - stats.os.items.length} more</p>
+              <p className="text-xs text-muted-foreground">+{stats.os.totalCount - stats.os.items.length} more</p>
             )}
           </div>
         </div>
@@ -220,7 +220,7 @@ export function DeviceInfoDisplay({ participants }: DeviceInfoDisplayProps) {
       {/* Locations */}
       {stats.locations.items.length > 0 && (
         <div>
-          <h4 className="text-xs font-medium text-muted-foreground mb-2">Locations</h4>
+          <h3 className="text-xs font-medium text-muted-foreground mb-2">Locations</h3>
           <div className="space-y-1.5">
             {stats.locations.items.map((item, i) => (
               <div key={item.label} className="flex items-center justify-between">
@@ -236,7 +236,7 @@ export function DeviceInfoDisplay({ participants }: DeviceInfoDisplayProps) {
               </div>
             ))}
             {stats.locations.totalCount > stats.locations.items.length && (
-              <p className="text-xs text-muted-foreground/70">+{stats.locations.totalCount - stats.locations.items.length} more</p>
+              <p className="text-xs text-muted-foreground">+{stats.locations.totalCount - stats.locations.items.length} more</p>
             )}
           </div>
         </div>

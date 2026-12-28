@@ -29,3 +29,23 @@ describe('excluding someone from the open panel', () => {
     unmount()
   })
 })
+
+describe('closing the panel', () => {
+  it('can open the same participant again', async () => {
+    const { result, unmount } = renderHook(() => useParticipantDetailPanel<{ id: string }>())
+    const list = (row: { id: string } | null) => result.current.renderDetailDialog(row, 0, { onClose: () => {}, onNavigate: () => {}, canNavigatePrev: false, canNavigateNext: false })
+
+    await act(async () => { list({ id: 'p1' }) })
+    // The list lets go of the participant in the same moment, and on a phone nothing draws it again afterwards
+    await act(async () => {
+      result.current.closePanel()
+      list(null)
+      await new Promise((resolve) => setTimeout(resolve, 5))
+    })
+    expect(result.current.panelState).toBeNull()
+
+    await act(async () => { list({ id: 'p1' }) })
+    expect(result.current.panelState?.row.id).toBe('p1')
+    unmount()
+  })
+})
