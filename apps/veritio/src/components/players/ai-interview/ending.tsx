@@ -9,6 +9,8 @@ import { KeyboardShortcutHint } from '@/components/ui/keyboard-shortcut-hint'
 interface EndingProps {
   /** The interview ended with the help message. */
   isDistress: boolean
+  /** There is a page with questions after the interview. */
+  questionsFollow: boolean
   helpRef: RefObject<HTMLDivElement | null>
   /** What they were still typing. */
   unsent: string
@@ -16,8 +18,9 @@ interface EndingProps {
 }
 
 /** Takes the place of the answer box. The last message stays until they leave it. */
-export function Ending({ isDistress, helpRef, unsent, onContinue }: EndingProps) {
+export function Ending({ isDistress, questionsFollow, helpRef, unsent, onContinue }: EndingProps) {
   const t = useTranslations()
+  const note = isDistress ? t('interview.staysOpen') : questionsFollow && t('interview.questionsFollow')
   const area = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -38,9 +41,9 @@ export function Ending({ isDistress, helpRef, unsent, onContinue }: EndingProps)
           </p>
         </div>
       )}
-      {isDistress && (
+      {note && (
         <p className="text-sm" style={{ color: 'var(--style-text-secondary)' }}>
-          {t('interview.staysOpen')}
+          {note}
         </p>
       )}
       <div className="flex sm:justify-end">

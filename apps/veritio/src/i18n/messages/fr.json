@@ -192,6 +192,7 @@
     "tryAgain": "Réessayer",
     "changeAnswer": "Modifier ma réponse",
     "startAgain": "Recommencer",
+    "questionsFollow": "Il y a encore quelques questions à la page suivante.",
     "staysOpen": "Prenez votre temps. Ce message reste affiché jusqu'à votre départ.",
     "leave": "Quitter cette page",
     "overBeforeSent": "L'entretien s'est terminé avant l'envoi de ce texte :",

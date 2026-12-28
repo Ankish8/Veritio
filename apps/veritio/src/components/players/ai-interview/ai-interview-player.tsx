@@ -7,7 +7,7 @@ import type { Language } from '@veritio/interview-engine'
 import { Button } from '@/components/ui/button'
 import { clearSavedProgress } from '@/hooks/use-progress-restoration'
 import type { InterviewTurn, InterviewView } from '@/lib/ai-interview/types'
-import { usePlayerActions } from '@/stores/study-flow-player'
+import { usePlayerActions, useStudyFlowPlayerStore } from '@/stores/study-flow-player'
 import { AnswerBox } from './answer-box'
 import { AskFirst } from './ask-first'
 import { CheckIn } from './check-in'
@@ -116,6 +116,8 @@ function OpenInterview({ interview, view, isPreview, onComplete, onStartAgain }:
   const { question, totalQuestions, checkingIn, endReason } = view
   const hasEnded = view.status === 'ended'
   const isDistress = endReason === 'distress'
+  const isQuiet = leavesQuietly(view)
+  const questionsFollow = useStudyFlowPlayerStore((state) => state.isStepEnabled('post_study')) && !isQuiet
   const canSend = !waiting && sent === null
   const title = hasEnded ? t('ended') : question ? t('question', { number: question.number, total: totalQuestions }) : t('lastQuestion')
 
@@ -183,9 +185,10 @@ function OpenInterview({ interview, view, isPreview, onComplete, onStartAgain }:
         {hasEnded ? (
           <Ending
             isDistress={isDistress}
+            questionsFollow={questionsFollow}
             helpRef={helpRef}
             unsent={draft.trim()}
-            onContinue={leavesQuietly(view) ? () => goToStep('thank_you') : onComplete}
+            onContinue={isQuiet ? () => goToStep('thank_you') : onComplete}
           />
         ) : (
           <>

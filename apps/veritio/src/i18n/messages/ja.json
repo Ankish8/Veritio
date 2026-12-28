@@ -192,6 +192,7 @@
     "tryAgain": "再試行",
     "changeAnswer": "回答を変更",
     "startAgain": "最初からやり直す",
+    "questionsFollow": "次のページに、もう少し質問があります。",
     "staysOpen": "ゆっくりで大丈夫です。このメッセージは、ページを離れるまでここに表示されます。",
     "leave": "このページを離れる",
     "overBeforeSent": "次の文章を送信する前に、インタビューが終了しました。",
