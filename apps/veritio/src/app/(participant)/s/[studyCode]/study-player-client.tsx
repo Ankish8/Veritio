@@ -50,6 +50,7 @@ import {
   FirstClickActivity,
   FirstImpressionActivity,
   LiveWebsiteActivity,
+  AiInterviewActivity,
   LiveWebsiteMobileBlocker,
   getHasPracticeRound,
   shouldBlockMobile,
@@ -122,6 +123,8 @@ export function StudyPlayerClient({
     currentStep,
     participantId,
     sessionToken,
+    startError,
+    startSession,
     assignedVariantId,
     restoredProgress,
     isRestorationComplete,
@@ -190,8 +193,9 @@ export function StudyPlayerClient({
     );
   }
 
-  // Loading states (only show if no error)
-  if (isLoading || (restoredProgress && !isRestorationComplete)) {
+  // Loading states (only show if no error). Without a study there is nothing to
+  // restore yet: a protected one has to ask for its password first.
+  if (isLoading || (study && restoredProgress && !isRestorationComplete)) {
     return (
       staticWelcome ?? (
         <ParticipantAppearance branding={availableBranding}>
@@ -516,6 +520,34 @@ export function StudyPlayerClient({
               <LiveWebsiteActivity
                 {...activityProps}
                 effectiveVariantId={effectiveVariantId}
+              />
+            </StudyFlowPlayer>
+          </StudyTranslationsProvider>
+        </IncentiveProvider>
+      );
+    }
+
+    // AI Interview Player
+    if (study.study_type === "ai_interview") {
+      return (
+        <IncentiveProvider
+          config={incentiveConfig ?? null}
+          isWidgetParticipant={isWidgetParticipant}
+        >
+          <StudyTranslationsProvider locale={locale} messages={messages}>
+            {previewBanner}
+            <StudyFlowPlayer
+              {...commonFlowProps}
+              studyType="ai_interview"
+              preStudyQuestions={study.pre_study_questions || []}
+              postStudyQuestions={study.post_study_questions || []}
+              restoredProgress={isPreviewMode ? null : restoredProgress}
+              interview={study.interview}
+            >
+              <AiInterviewActivity
+                {...activityProps}
+                sessionError={startError}
+                onStartSession={startSession}
               />
             </StudyFlowPlayer>
           </StudyTranslationsProvider>

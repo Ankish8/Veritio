@@ -59,7 +59,7 @@
     "selectDate": "Selecionar uma data",
     "enterEmail": "Introduza o seu e-mail...",
     "emailInvalid": "Introduza um endereço de correio eletrónico válido",
-    "fieldRequired": "{campo} é necessário",
+    "fieldRequired": "{field} é necessário",
     "completeAllFields": "Preencher todos os campos de localização",
     "aiFollowupPreparing": "A preparar uma pergunta de seguimento...",
     "aiFollowupSkip": "Saltar esta pergunta"
@@ -67,7 +67,7 @@
   "thankYou": {
     "title": "Obrigado!",
     "defaultMessage": "Obrigado por participar neste estudo. A sua resposta foi registada.",
-    "redirecting": "Redireccionamento em {segundos} segundo(s)...",
+    "redirecting": "Redireccionamento em {seconds} segundo(s)...",
     "continueNow": "Continuar agora"
   },
   "error": {
@@ -111,7 +111,7 @@
   },
   "cardSort": {
     "allDone": "Já está! Clique em \"{buttonText}\" quando estiver pronto.",
-    "cardsRemaining": "{restante} de {total} cartas restantes",
+    "cardsRemaining": "{remaining} de {total} cartas restantes",
     "cardsSorted": "{sorted} / {total} cartões selecionados",
     "unclearCategory": "Não tenho a certeza / Não é claro",
     "addCategory": "Adicionar categoria",
@@ -125,14 +125,14 @@
     "pleaseSortAllCards": "Antes de submeter os cartões, é necessário separá-los por categorias."
   },
   "treeTest": {
-    "taskProgress": "Tarefa {atual} de {total}",
+    "taskProgress": "Tarefa {current} de {total}",
     "instruction": "Clique nas pastas para expandir/recolher. Selecione o item onde encontra o que precisa.",
     "answerButton": "Eu encontrava-o aqui",
     "skipTaskConfirm": "Tem a certeza de que quer saltar esta tarefa?"
   },
   "prototypeTest": {
     "taskPanel": "Tarefa",
-    "taskProgress": "Tarefa {atual} de {total}",
+    "taskProgress": "Tarefa {current} de {total}",
     "startTask": "Iniciar tarefa",
     "nextTask": "Próxima tarefa",
     "finishStudy": "Estudo de acabamento",
@@ -142,10 +142,78 @@
     "skipTaskMessage": "Tem a certeza de que pretende saltar esta tarefa e passar à seguinte?"
   },
   "firstClick": {
-    "taskProgress": "Tarefa {atual} de {total}",
+    "taskProgress": "Tarefa {current} de {total}",
     "clickOnImage": "Clique na área onde pretende realizar esta tarefa",
     "taskComplete": "Tarefa concluída!",
     "taskCompleteMessage": "Ótimo! Concluiu esta tarefa."
+  },
+  "interview": {
+    "title": "Entrevista",
+    "start": {
+      "heading": "Antes de começar",
+      "interviewer": "Vai conversar por escrito com um entrevistador de IA.",
+      "duration": "Demora cerca de {minutes} minutos.",
+      "inEnglish": "A entrevista é em inglês.",
+      "inHindi": "A entrevista é em hindi.",
+      "saved": "As suas respostas são guardadas para a equipa de investigação.",
+      "processed": "Um serviço de IA processa-as.",
+      "choice": "Pode saltar uma pergunta ou parar a qualquer momento.",
+      "agree": "Aceito, começar a entrevista"
+    },
+    "question": "Pergunta {number} de {total}",
+    "lastQuestion": "Última pergunta",
+    "ended": "Entrevista terminada",
+    "interviewer": "Entrevistador de IA",
+    "you": "Você",
+    "conversation": "Conversa",
+    "opening": "A entrevista está a começar",
+    "writing": "O entrevistador de IA está a escrever",
+    "takesLonger": "Está a demorar um pouco mais do que o habitual.",
+    "goToQuestion": "Ir para a pergunta",
+    "answer": "A sua resposta",
+    "placeholder": "Escreva a sua resposta",
+    "send": "Enviar",
+    "keys": "<key>Enter</key> envia, <key>Shift</key> + <key>Enter</key> cria uma nova linha",
+    "charactersLeft": "{count, plural, one {Resta # carácter} other {Restam # caracteres}}",
+    "tooLong": "{count, plural, one {A sua resposta tem # carácter a mais.} other {A sua resposta tem # caracteres a mais.}}",
+    "returned": "A entrevista já tinha avançado, por isso a sua última resposta não foi enviada. Está de novo na caixa, caso ainda precise dela.",
+    "notSent": "Não enviada",
+    "skip": "Saltar pergunta",
+    "skipTitle": "Saltar esta pergunta?",
+    "skipMessage": "O texto que escreveu será apagado.",
+    "keepWriting": "Continuar a escrever",
+    "end": "Terminar entrevista",
+    "endTitle": "Terminar a entrevista?",
+    "endMessage": "O que enviou até agora está guardado. Depois não poderá voltar à entrevista.",
+    "endUnsent": "O texto na caixa não foi enviado.",
+    "goOn": "Continuar a entrevista",
+    "stopHere": "Parar aqui",
+    "tryAgain": "Tentar de novo",
+    "changeAnswer": "Alterar a minha resposta",
+    "startAgain": "Começar de novo",
+    "staysOpen": "Leve o tempo que precisar. Esta mensagem fica aqui até sair.",
+    "leave": "Sair desta página",
+    "overBeforeSent": "A entrevista terminou antes de enviar isto:",
+    "enlarge": "Ampliar a imagem",
+    "imageFailed": "Não é possível mostrar a imagem aqui.",
+    "newTab": "abre num novo separador",
+    "problems": {
+      "offline": "Está sem ligação. Tentaremos de novo assim que a ligação voltar.",
+      "unreachable": "Não conseguimos aceder à entrevista. Nada se perdeu. Verifique a sua ligação e tente de novo.",
+      "slow": "A resposta demorou demasiado. Nada se perdeu. Tente de novo.",
+      "tooMany": "Foram muitas mensagens em pouco tempo. Nada se perdeu. Espere um minuto e tente de novo.",
+      "closed": "O estudo foi colocado em pausa ou encerrado, por isso isto não foi enviado. O que enviou antes está guardado.",
+      "gone": "Esta entrevista não pode continuar, por isso isto não foi enviado. Pode recomeçar desde o início."
+    },
+    "cannotStart": {
+      "title": "A entrevista ainda não pode começar",
+      "connection": "Verifique a sua ligação à internet e tente de novo.",
+      "tooMany": "Há muitas pessoas a participar neste momento. Tente mais tarde.",
+      "closedTitle": "Este estudo está encerrado",
+      "closed": "De momento não aceita respostas. Se tiver dúvidas, fale com a pessoa que lhe enviou o link.",
+      "goneTitle": "Não encontrámos a sua entrevista",
+      "gone": "Pode recomeçar desde o início."
+    }
   },
   "autoAdvance": {
     "advancing": "Avançar...",

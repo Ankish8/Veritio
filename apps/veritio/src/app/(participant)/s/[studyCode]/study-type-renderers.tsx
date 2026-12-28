@@ -9,6 +9,7 @@ import {
   PrototypeTestPlayerSkeleton,
   FirstClickPlayerSkeleton,
 } from '@/components/dashboard/skeletons/player-skeletons'
+import { InterviewLoading } from '@/components/players/ai-interview/interview-frame'
 import type { ParticipantStudyData } from '@/hooks/use-participant-study'
 import type {
   TreeTestSettings,
@@ -71,6 +72,14 @@ const LiveWebsitePlayer = dynamic(
       default: mod.LiveWebsitePlayer,
     })),
   { loading: () => <FirstClickPlayerSkeleton />, ssr: false },
+)
+
+const AiInterviewPlayer = dynamic(
+  () =>
+    import('@/components/players/ai-interview').then((mod) => ({
+      default: mod.AiInterviewPlayer,
+    })),
+  { loading: () => <InterviewLoading />, ssr: false },
 )
 
 // Lightweight preloader for Figma (loads eagerly, not dynamically)
@@ -537,5 +546,40 @@ export function getEffectiveVariantId(
     (isPreviewMode && (rawSettings.abTestingEnabled as boolean) && study.live_website_variants?.length
       ? study.live_website_variants[0].id
       : null)
+  )
+}
+
+// ── AI Interview ───────────────────────────────────────────────
+
+export interface AiInterviewActivityProps extends StudyActivityRendererProps {
+  sessionError: number | null
+  onStartSession: () => void
+}
+
+export function AiInterviewActivity({
+  study,
+  studyCode,
+  currentStep,
+  sessionToken,
+  sessionError,
+  isPreviewMode,
+  preventionData,
+  participantDemographicData,
+  onStartSession,
+  onActivityComplete,
+}: AiInterviewActivityProps) {
+  if (currentStep !== 'activity') return null
+
+  return (
+    <AiInterviewPlayer
+      studyId={study.id}
+      studyCode={studyCode}
+      isPreview={isPreviewMode}
+      sessionToken={sessionToken}
+      sessionError={sessionError}
+      onStartSession={onStartSession}
+      participant={{ demographicData: participantDemographicData, preventionData }}
+      onComplete={onActivityComplete}
+    />
   )
 }

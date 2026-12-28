@@ -1,6 +1,6 @@
 {
   "common": {
-    "continue": "Continúe en",
+    "continue": "Continuar",
     "getStarted": "Comenzar",
     "skip": "Saltar",
     "skipTask": "Omitir esta tarea",
@@ -59,7 +59,7 @@
     "selectDate": "Seleccione una fecha",
     "enterEmail": "Introduce tu correo electrónico...",
     "emailInvalid": "Introduzca una dirección de correo electrónico válida",
-    "fieldRequired": "{campo} es obligatorio",
+    "fieldRequired": "{field} es obligatorio",
     "completeAllFields": "Rellene todos los campos de ubicación",
     "aiFollowupPreparing": "Preparando una pregunta de seguimiento...",
     "aiFollowupSkip": "Saltar esta pregunta"
@@ -67,7 +67,7 @@
   "thankYou": {
     "title": "Gracias.",
     "defaultMessage": "Gracias por participar en este estudio. Su respuesta ha quedado registrada.",
-    "redirecting": "Redirigiendo en {segundos} segundo(s)...",
+    "redirecting": "Redirigiendo en {seconds} segundo(s)...",
     "continueNow": "Continuar"
   },
   "error": {
@@ -111,8 +111,8 @@
   },
   "cardSort": {
     "allDone": "Ya está. Haz clic en \"{buttonText}\" cuando estés listo.",
-    "cardsRemaining": "{resto} de {total} cartas restantes",
-    "cardsSorted": "{clasificadas} / {total} tarjetas clasificadas",
+    "cardsRemaining": "{remaining} de {total} cartas restantes",
+    "cardsSorted": "{sorted} / {total} tarjetas clasificadas",
     "unclearCategory": "No estoy seguro / No lo tengo claro",
     "addCategory": "Añadir categoría",
     "categoryPlaceholder": "Nombre de la categoría",
@@ -125,14 +125,14 @@
     "pleaseSortAllCards": "Por favor, clasifique todas las tarjetas en categorías antes de enviarlas."
   },
   "treeTest": {
-    "taskProgress": "Tarea {actual} de {total}",
+    "taskProgress": "Tarea {current} de {total}",
     "instruction": "Haga clic en las carpetas para ampliarlas o contraerlas. Seleccione el elemento en el que encontrará lo que necesita.",
     "answerButton": "Lo encontraría aquí",
     "skipTaskConfirm": "¿Seguro que quieres saltarte esta tarea?"
   },
   "prototypeTest": {
     "taskPanel": "Tarea",
-    "taskProgress": "Tarea {actual} de {total}",
+    "taskProgress": "Tarea {current} de {total}",
     "startTask": "Iniciar tarea",
     "nextTask": "Próxima tarea",
     "finishStudy": "Terminar el estudio",
@@ -142,10 +142,78 @@
     "skipTaskMessage": "¿Estás seguro de que quieres saltarte esta tarea y pasar a la siguiente?"
   },
   "firstClick": {
-    "taskProgress": "Tarea {actual} de {total}",
+    "taskProgress": "Tarea {current} de {total}",
     "clickOnImage": "Haga clic en el área en la que desea completar esta tarea",
     "taskComplete": "Tarea cumplida.",
     "taskCompleteMessage": "Estupendo. Has completado esta tarea."
+  },
+  "interview": {
+    "title": "Entrevista",
+    "start": {
+      "heading": "Antes de empezar",
+      "interviewer": "Chateará con un entrevistador de IA.",
+      "duration": "Dura unos {minutes} minutos.",
+      "inEnglish": "La entrevista es en inglés.",
+      "inHindi": "La entrevista es en hindi.",
+      "saved": "Sus respuestas se guardan para el equipo de investigación.",
+      "processed": "Un servicio de IA las procesa.",
+      "choice": "Puede saltarse una pregunta o parar en cualquier momento.",
+      "agree": "Acepto, empezar la entrevista"
+    },
+    "question": "Pregunta {number} de {total}",
+    "lastQuestion": "Última pregunta",
+    "ended": "Entrevista terminada",
+    "interviewer": "Entrevistador de IA",
+    "you": "Usted",
+    "conversation": "Conversación",
+    "opening": "La entrevista está empezando",
+    "writing": "El entrevistador de IA está escribiendo",
+    "takesLonger": "Está tardando un poco más de lo normal.",
+    "goToQuestion": "Ir a la pregunta",
+    "answer": "Su respuesta",
+    "placeholder": "Escriba su respuesta",
+    "send": "Enviar",
+    "keys": "<key>Intro</key> envía, <key>Mayús</key> + <key>Intro</key> crea una línea nueva",
+    "charactersLeft": "{count, plural, one {Queda # carácter} other {Quedan # caracteres}}",
+    "tooLong": "{count, plural, one {A su respuesta le sobra # carácter.} other {A su respuesta le sobran # caracteres.}}",
+    "returned": "La entrevista ya había avanzado, así que su última respuesta no se envió. Está de nuevo en el cuadro, por si aún la necesita.",
+    "notSent": "No enviada",
+    "skip": "Saltar pregunta",
+    "skipTitle": "¿Saltar esta pregunta?",
+    "skipMessage": "Se borrará el texto que ha escrito.",
+    "keepWriting": "Seguir escribiendo",
+    "end": "Terminar entrevista",
+    "endTitle": "¿Terminar la entrevista?",
+    "endMessage": "Lo que ha enviado hasta ahora está guardado. Después no podrá volver a la entrevista.",
+    "endUnsent": "El texto del cuadro no se ha enviado.",
+    "goOn": "Seguir con la entrevista",
+    "stopHere": "Parar aquí",
+    "tryAgain": "Intentar de nuevo",
+    "changeAnswer": "Cambiar mi respuesta",
+    "startAgain": "Empezar de nuevo",
+    "staysOpen": "Tómese su tiempo. Este mensaje seguirá aquí hasta que salga.",
+    "leave": "Salir de esta página",
+    "overBeforeSent": "La entrevista terminó antes de que enviara esto:",
+    "enlarge": "Ampliar la imagen",
+    "imageFailed": "La imagen no se puede mostrar aquí.",
+    "newTab": "se abre en una pestaña nueva",
+    "problems": {
+      "offline": "No tiene conexión. Lo intentaremos de nuevo en cuanto la recupere.",
+      "unreachable": "No hemos podido conectar con la entrevista. No se ha perdido nada. Revise su conexión e inténtelo de nuevo.",
+      "slow": "La respuesta ha tardado demasiado. No se ha perdido nada. Inténtelo de nuevo.",
+      "tooMany": "Han sido muchos mensajes en poco tiempo. No se ha perdido nada. Espere un minuto e inténtelo de nuevo.",
+      "closed": "El estudio se ha pausado o cerrado, así que esto no se ha enviado. Lo que envió antes está guardado.",
+      "gone": "Esta entrevista no puede continuar, así que esto no se ha enviado. Puede empezar de nuevo desde el principio."
+    },
+    "cannotStart": {
+      "title": "La entrevista aún no puede empezar",
+      "connection": "Revise su conexión a internet e inténtelo de nuevo.",
+      "tooMany": "Hay muchas personas participando en este momento. Inténtelo más tarde.",
+      "closedTitle": "Este estudio está cerrado",
+      "closed": "Ahora mismo no acepta respuestas. Si tiene preguntas, hable con la persona que le envió el enlace.",
+      "goneTitle": "No encontramos su entrevista",
+      "gone": "Puede empezar de nuevo desde el principio."
+    }
   },
   "autoAdvance": {
     "advancing": "Avanzando...",

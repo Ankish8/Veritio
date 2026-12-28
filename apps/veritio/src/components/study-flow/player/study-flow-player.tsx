@@ -15,11 +15,15 @@ import {
   usePlayerActions,
 } from "@/stores/study-flow-player";
 import type {
+  FlowStep,
+  ResponseValue,
   StudyFlowSettings,
   StudyFlowQuestion,
 } from "@veritio/study-types/study-flow-types";
 import type { BrandingSettings } from "@/components/builders/shared/types";
 import type { SurveyRule } from "@/lib/supabase/survey-rules-types";
+import type { SavedProgress } from "@/hooks/use-progress-restoration";
+import type { InterviewSummary } from "@/lib/ai-interview/types";
 import { Button } from "@/components/ui/button";
 import { WelcomeStep } from "./steps/welcome-step";
 import { AgreementStep } from "./steps/agreement-step";
@@ -80,6 +84,10 @@ interface StudyFlowPlayerProps {
    *  must render without entrance animations so the swap is invisible. */
   welcomePrerendered?: boolean;
   previewFrom?: PreviewFromTarget | null;
+  /** Where someone left off before they reloaded the page. */
+  restoredProgress?: SavedProgress | null;
+  /** For the start screen of an AI interview. */
+  interview?: InterviewSummary;
 }
 
 // Page transition animations are handled by CSS via StepTransition component
@@ -105,6 +113,8 @@ export function StudyFlowPlayer({
   hasPracticeRound = false,
   welcomePrerendered = false,
   previewFrom = null,
+  restoredProgress = null,
+  interview,
 }: StudyFlowPlayerProps) {
   // PERFORMANCE: Use granular selectors - each only triggers re-renders when its value changes
   const currentStep = useCurrentStep();
@@ -118,6 +128,7 @@ export function StudyFlowPlayer({
 
   // Initialize still needs direct store access for the initialize function
   const initialize = useStudyFlowPlayerStore((s) => s.initialize);
+  const restoreFromSaved = useStudyFlowPlayerStore((s) => s.restoreFromSaved);
 
   // Save progress dialog state
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
@@ -143,6 +154,7 @@ export function StudyFlowPlayer({
 
     const progressData = {
       studyId,
+      studyType,
       participantId,
       sessionToken,
       currentStep,
@@ -158,6 +170,7 @@ export function StudyFlowPlayer({
     );
   }, [
     studyId,
+    studyType,
     studyCode,
     participantId,
     sessionToken,
@@ -247,6 +260,17 @@ export function StudyFlowPlayer({
         initialRules,
         previewFrom,
       });
+      // Initializing goes back to the first step, so this has to come after it.
+      if (restoredProgress) {
+        restoreFromSaved(
+          restoredProgress.currentStep as FlowStep,
+          restoredProgress.currentQuestionIndex,
+          restoredProgress.responses as Array<{
+            questionId: string;
+            value: ResponseValue;
+          }>,
+        );
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId, storedStudyId, previewFrom]); // Also depend on storedStudyId to detect resets
@@ -273,6 +297,7 @@ export function StudyFlowPlayer({
 
     const progressData = {
       studyId,
+      studyType,
       participantId,
       sessionToken,
       currentStep,
@@ -362,6 +387,7 @@ export function StudyFlowPlayer({
             key="instructions"
             studyType={studyType}
             hasPracticeRound={hasPracticeRound}
+            interview={interview}
           />
         );
       case "activity":

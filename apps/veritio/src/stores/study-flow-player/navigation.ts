@@ -40,7 +40,8 @@ export function determineStartStep(
     return 'pre_study'
   }
 
-  if (settings.activityInstructions.enabled) {
+  // An interview never starts without the consent on this step
+  if (settings.activityInstructions.enabled || studyType === 'ai_interview') {
     return 'instructions'
   }
 
@@ -139,8 +140,8 @@ export function isStepEnabled(
         !hiddenSections.has('pre_study')
 
     case 'instructions':
-      // Always show instructions for tree_test/card_sort
-      if (studyType === 'tree_test' || studyType === 'card_sort') {
+      // Always show instructions for tree_test/card_sort, and the consent of an interview
+      if (studyType === 'tree_test' || studyType === 'card_sort' || studyType === 'ai_interview') {
         return true
       }
       return studyType !== 'survey' && flowSettings.activityInstructions.enabled

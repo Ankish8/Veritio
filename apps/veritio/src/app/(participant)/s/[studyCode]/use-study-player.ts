@@ -79,7 +79,8 @@ export function useStudyPlayer({
 
   // Use server data initially, fall back to SWR data after password submission
   const study = submittedPassword ? swrStudy : initialStudy
-  const passwordRequired = submittedPassword ? swrPasswordRequired : initialPasswordRequired
+  // After a wrong password it is still required, so people can try again
+  const passwordRequired = submittedPassword && !isPasswordError ? swrPasswordRequired : initialPasswordRequired
   const error = submittedPassword ? swrError : initialError
 
   // Store access
@@ -104,6 +105,7 @@ export function useStudyPlayer({
     participantId,
     sessionToken,
     sessionStarted,
+    startError,
     assignedVariantId,
     isRestorationComplete,
     restoredProgress,
@@ -126,6 +128,9 @@ export function useStudyPlayer({
     hasRestoredProgress: !!restoredProgress,
     studyLoaded: !!study,
   })
+
+  // An interview is complete as soon as it ends, and people may still come back to its last screens.
+  const isBackInInterview = study?.study_type === 'ai_interview' && restoredProgress !== null
 
   // Start session only when the participant reaches the actual study activity.
   useEffect(() => {
@@ -226,12 +231,14 @@ export function useStudyPlayer({
     error,
     isLoading,
     isPasswordError,
-    isBlocked,
+    isBlocked: isBlocked && !isBackInInterview,
     blockMessage,
     preventionData,
     currentStep,
     participantId,
     sessionToken,
+    startError,
+    startSession,
     assignedVariantId,
     restoredProgress,
     isRestorationComplete,

@@ -40,6 +40,7 @@ const playerChunkLoaders: Partial<Record<StudyType, () => Promise<unknown>>> = {
   first_click: () => import('@/components/players/first-click'),
   first_impression: () => import('@/components/players/first-impression'),
   live_website_test: () => import('@/components/players/live-website'),
+  ai_interview: () => import('@/components/players/ai-interview'),
   // survey has no separate activity player — questions render inline
 }
 

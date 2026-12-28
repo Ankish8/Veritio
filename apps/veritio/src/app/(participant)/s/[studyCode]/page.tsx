@@ -316,6 +316,8 @@ async function StudyDataFetcher({
       null) as BrandingSettings | null;
   } else if (result.data) {
     if ("password_required" in result.data && result.data.password_required) {
+      // The texts are loaded once, so this also counts for the study behind the password
+      studyLanguage = result.data.language;
       initialPasswordRequired = {
         password_required: true,
         study_id: result.data.study_id,

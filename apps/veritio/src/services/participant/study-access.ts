@@ -84,6 +84,7 @@ export async function getStudyByShareCode(
           study_id: studyBasic.id,
           title: studyBasic.title,
           branding: studyBasic.branding || {},
+          language: studyBasic.language ?? null,
         } as StudyPasswordRequired,
         error: null,
       }
@@ -110,7 +111,10 @@ export async function getStudyByShareCode(
   if (studyType === 'ai_interview' && !interview) {
     return {
       data: null,
-      error: new Error(getStudyStatusErrorMessage('paused')),
+      // To participants it is paused. Whoever tries it out has to know why it does not open.
+      error: new Error(
+        preview ? 'The account that owns this study needs access to AI interviews first.' : getStudyStatusErrorMessage('paused')
+      ),
       failureContext: {
         studyId: studyBasic.id,
         title: studyBasic.title,

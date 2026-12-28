@@ -9,7 +9,7 @@ import type { ResponseValue } from '@veritio/study-types/study-flow-types'
 const PROGRESS_KEY_PREFIX = 'survey_progress_'
 
 // Progress data structure - matches ResumeData for compatibility
-export type SavedProgress = ResumeData
+export type SavedProgress = ResumeData & { studyType?: string }
 
 // Helper to restore progress from localStorage
 function getSavedProgress(studyCode: string): SavedProgress | null {
@@ -30,6 +30,7 @@ function getSavedProgress(studyCode: string): SavedProgress | null {
           currentStep: data.currentStep,
           currentQuestionIndex: data.currentQuestionIndex,
           responses: data.responses || [],
+          studyType: data.studyType,
         }
       }
     }
@@ -127,8 +128,9 @@ export function useProgressRestoration({
       return
     }
 
-    // Skip validation in preview mode — no real sessions to validate
-    if (isPreviewMode) {
+    // Skip validation in preview mode — no real sessions to validate.
+    // An interview is complete before its last screens, and it checks the session itself.
+    if (isPreviewMode || saved.studyType === 'ai_interview') {
       setRestoredProgress(saved)
       return
     }

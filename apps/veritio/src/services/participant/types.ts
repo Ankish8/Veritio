@@ -65,6 +65,7 @@ export interface StudyPasswordRequired {
   study_id: string
   title: string
   branding: Json
+  language: string | null
 }
 
 /**

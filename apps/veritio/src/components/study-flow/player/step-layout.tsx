@@ -3,6 +3,7 @@
 import DOMPurify from "dompurify";
 import { useMemo, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { useBranding } from "@/stores/study-flow-player";
 import { useBrandingContext } from "./branding-provider";
@@ -103,8 +104,8 @@ export function StepLayout({
                   : {}),
               }}
             >
-              <ArrowLeft className="h-4 w-4" />
-              Back
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+              <BackLabel />
             </button>
           )}
 
@@ -160,6 +161,11 @@ export function StepLayout({
       </div>
     </div>
   );
+}
+
+/** On its own, because the static welcome page has no translations and no way back. */
+function BackLabel() {
+  return useTranslations("common")("back");
 }
 
 interface BrandedButtonProps {

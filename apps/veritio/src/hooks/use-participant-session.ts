@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { useProgressRestoration, type SavedProgress } from './use-progress-restoration'
 import { getBrowserDataWithGeo, warmupGeoLookup } from '@/lib/browser-detection'
 
@@ -36,6 +36,9 @@ export function useParticipantSession({
   const [sessionToken, setSessionToken] = useState<string | null>(null)
   const [sessionStarted, setSessionStarted] = useState(false)
   const [assignedVariantId, setAssignedVariantId] = useState<string | null>(null)
+  // The HTTP status when the session could not be started, or 0 when no reply came
+  const [startError, setStartError] = useState<number | null>(null)
+  const isStarting = useRef(false)
 
   // Start geo lookup eagerly so it's ready by the time startSession is called
   // (user typically spends 3-10s reading welcome/instructions screens)
@@ -73,7 +76,8 @@ export function useParticipantSession({
 
   // Create participant session
   const startSession = useCallback(async () => {
-    if (sessionStarted || !studyLoaded) return
+    // With restored progress there is a session already. It only arrives one render after the step.
+    if (sessionStarted || restoredProgress || !studyLoaded) return
 
     if (isPreviewMode) {
       setParticipantId('preview-participant')
@@ -81,6 +85,12 @@ export function useParticipantSession({
       setSessionStarted(true)
       return
     }
+
+    // A second call while the first one is running would create a second participant
+    if (isStarting.current) return
+    isStarting.current = true
+    setStartError(null)
+    let status = 0
 
     try {
       // getBrowserDataWithGeo uses the cached geo promise started by warmupGeoLookup()
@@ -98,6 +108,7 @@ export function useParticipantSession({
         }),
       })
 
+      status = response.status
       if (!response.ok) {
         throw new Error('Failed to start session')
       }
@@ -109,14 +120,18 @@ export function useParticipantSession({
       setAssignedVariantId(newVariantId || null)
       setSessionStarted(true)
     } catch {
-      // Session start failed - continue without saving
+      // Most study types continue without saving. An interview shows the error and offers another try.
+      setStartError(status)
+    } finally {
+      isStarting.current = false
     }
-  }, [studyCode, studyLoaded, sessionStarted, identifierType, participantIdentifier, isPreviewMode, urlTags])
+  }, [studyCode, studyLoaded, sessionStarted, restoredProgress, identifierType, participantIdentifier, isPreviewMode, urlTags])
 
   return {
     participantId,
     sessionToken,
     sessionStarted,
+    startError,
     assignedVariantId,
     isCheckingProgress,
     isRestorationComplete,
