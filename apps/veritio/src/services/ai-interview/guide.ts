@@ -1,5 +1,6 @@
 import { emptyGuide, guideDraftSchema, interviewGuideSchema, readyGuide, type GuideDraft, type InterviewGuide } from '@veritio/interview-engine'
 import { canUseInterviews, requireInterviewStudy } from './access'
+import { reachedLimit } from './closing'
 import { InterviewError } from './errors'
 import { unfinishedGuide } from '../assistant/interview-setup'
 import { interviewTable, type Supabase } from './tables'
@@ -37,11 +38,11 @@ export async function copyGuide(supabase: Supabase, fromStudyId: string, toStudy
   return guide.questions.length
 }
 
-/** Stops a launch when nobody could take part: the owner was not let in, or the guide has gaps. */
+/** Stops a launch when nobody could take part: the owner was not let in, the guide has gaps, or a limit is reached. */
 export async function requireLaunchableInterview(supabase: Supabase, studyId: string): Promise<void> {
   await requireInterviewStudy(supabase, studyId)
-  const unfinished = unfinishedGuide(await getGuide(supabase, studyId))
-  if (unfinished) throw new InterviewError('not_ready', unfinished)
+  const problem = unfinishedGuide(await getGuide(supabase, studyId)) ?? (await reachedLimit(supabase, studyId))
+  if (problem) throw new InterviewError('not_ready', problem)
 }
 
 /**

@@ -18,6 +18,10 @@ export class InterviewError extends Error {
     super(message)
     this.name = 'InterviewError'
   }
+
+  get status(): number {
+    return ERRORS[this.code].status
+  }
 }
 
 type Reply = { status: number; body: unknown }
@@ -28,6 +32,6 @@ export async function reply(work: () => Promise<Reply>): Promise<Reply> {
     return await work()
   } catch (error) {
     if (!(error instanceof InterviewError)) throw error
-    return { status: ERRORS[error.code].status, body: { error: error.message, code: error.code } }
+    return { status: error.status, body: { error: error.message, code: error.code } }
   }
 }

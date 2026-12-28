@@ -134,7 +134,7 @@ export const handler = async (req: ApiRequest, { logger, enqueue }: ApiHandlerCo
 
   // Handle scheduled auto-close if closing_rule was updated
   if (validation.data.closing_rule !== undefined) {
-    const closingRule = validation.data.closing_rule as {
+    const closingRule = study!.closing_rule as {
       type?: 'none' | 'date' | 'participant_count' | 'both'
       closeDate?: string
       maxParticipants?: number

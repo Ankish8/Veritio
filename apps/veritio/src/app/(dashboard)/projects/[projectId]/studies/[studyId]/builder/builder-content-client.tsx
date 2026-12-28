@@ -6,6 +6,7 @@ import { useBuilderNavigation } from "@/hooks/use-builder-navigation";
 import { useStudyMetaStore } from "@/stores/study-meta-store";
 import { getAuthFetchInstance } from "@/lib/swr";
 import { ValidationModal } from "@/components/validation";
+import { closingNote } from "@/components/builders/ai-interview/closing-note";
 import { LaunchStudyDialog } from "@/components/ui/confirm-dialog";
 import { BuilderShell } from "@/components/builders/shared";
 import type { BuilderTabId } from "@/components/builders/shared";
@@ -623,6 +624,7 @@ export function BuilderContentClient({
   // Use store status for real-time updates (e.g. after launch), falling back to server prop
   const storeStatus = useStudyMetaStore((s) => s.meta.status);
   const storeStudyId = useStudyMetaStore((s) => s.studyId);
+  const closingRule = useStudyMetaStore((s) => s.meta.closingRule);
   const propStatus = (study.status || "draft") as
     "draft" | "active" | "paused" | "completed";
   const effectiveStatus =
@@ -684,6 +686,7 @@ export function BuilderContentClient({
         onOpenChange={validation.setLaunchDialogOpen}
         onConfirm={validation.handleConfirmLaunch}
         loading={validation.isLaunching}
+        note={studyType === "ai_interview" ? closingNote(closingRule) : undefined}
       />
     </>
   );

@@ -24,6 +24,7 @@ import { ensureLiveWebsiteSnippetId } from '../lib/live-website/snippet-id'
 import { getPostHogClient } from '../lib/posthog'
 import { GUIDE_LIMITS } from '../lib/ai-interview/guide-limits'
 import { canUseInterviews } from './ai-interview/access'
+import { keepClosingLimits } from './ai-interview/closing'
 import { requireLaunchableInterview, saveGuide } from './ai-interview/guide'
 import { InterviewError } from './ai-interview/errors'
 
@@ -660,7 +661,7 @@ export async function updateStudy(
     return { data: null, error: new Error(error.message) }
   }
 
-  return { data: study, error: null, firstPublished: firstPublishCandidate }
+  return { data: study && (await keepClosingLimits(supabase, study)), error: null, firstPublished: firstPublishCandidate }
 }
 
 export type StudyPublicationSource = 'dashboard' | 'rest_api' | 'mcp'

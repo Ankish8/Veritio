@@ -1,3 +1,4 @@
+import { InterviewError } from '../../services/ai-interview/errors'
 import type { MotiaLogger } from '../motia/types'
 
 export type ErrorResponse = {
@@ -39,7 +40,6 @@ const DEFAULT_RULES: ErrorRule[] = [
   { pattern: 'authorized', status: 403, message: 'Not authorized' },
   { pattern: 'Access denied', status: 403, message: 'Access denied' },
   { pattern: 'access denied', status: 403, message: 'Access denied' },
-  { pattern: 'not available for this account', status: 403 },
   { pattern: 'only author', status: 403, message: 'Permission denied' },
   { pattern: 'Only owners', status: 403, message: 'Permission denied' },
   { pattern: 'Cannot remove', status: 403, message: 'Permission denied' },
@@ -52,7 +52,6 @@ const DEFAULT_RULES: ErrorRule[] = [
   { pattern: 'Trial has ended', status: 403 },
 
   // 409 - Conflict
-  { pattern: 'interview guide is not finished', status: 409 },
   { pattern: 'already exists', status: 409, message: 'Resource already exists' },
   { pattern: 'already a member', status: 409, message: 'Already a member' },
   { pattern: 'already taken', status: 409, message: 'Already taken' },
@@ -93,6 +92,11 @@ export function classifyError(
       status: 403,
       body: { error: error.message, code: error.code, requiredPlan: error.requiredPlan },
     }
+  }
+
+  // Its text is written for the person who gets it.
+  if (error instanceof InterviewError) {
+    return { status: error.status, body: { error: error.message, code: error.code } }
   }
 
   const rules = options?.extraRules

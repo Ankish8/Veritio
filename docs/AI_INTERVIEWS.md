@@ -132,6 +132,9 @@ tokens, its interviews go on without the model: every question is asked, but not
 An answer can have up to 5,000 characters, and everything people tell about themselves before the
 interview up to 20,000.
 
+A launched study always closes by itself: after 100 participants or 30 days, unless its Settings say
+something else. Whoever wants to reopen one that reached a limit is told which.
+
 If the study has a password, the server asks for it again when someone joins, so nobody can start
 interviews without it.
 

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const capture = vi.hoisted(() => vi.fn())
 const requireLaunchableInterview = vi.hoisted(() => vi.fn())
+const keepClosingLimits = vi.hoisted(() => vi.fn(async (_: unknown, study: object) => ({ ...study, closing_rule: 'kept' })))
 
 vi.mock('../permission-service', () => ({
   checkStudyPermission: vi.fn(async () => ({ allowed: true, userRole: 'owner', error: null })),
@@ -19,6 +20,7 @@ vi.mock('../entitlements-service', () => ({
 }))
 
 vi.mock('../ai-interview/guide', () => ({ requireLaunchableInterview }))
+vi.mock('../ai-interview/closing', () => ({ keepClosingLimits }))
 
 vi.mock('../../lib/posthog', () => ({
   getPostHogClient: () => ({ capture }),
@@ -111,6 +113,7 @@ describe('study first publication', () => {
 
     const launched = await publishStudy(supabase as never, 'study-1', 'user-1', 'dashboard')
     expect(launched.error).toBeNull()
+    expect(launched.data).toMatchObject({ status: 'active', closing_rule: 'kept' })
 
     // Saving a live study again is not a launch.
     requireLaunchableInterview.mockClear()

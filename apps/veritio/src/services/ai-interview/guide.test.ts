@@ -5,9 +5,11 @@ const db = vi.hoisted(() => ({
   row: null as Record<string, unknown> | null,
   study: { user_id: 'owner', study_type: 'ai_interview' } as Record<string, unknown> | null,
   letIn: true,
+  reached: null as string | null,
 }))
 
 vi.mock('../feature-flag-service', () => ({ isFeatureEnabledFor: async () => db.letIn }))
+vi.mock('./closing', () => ({ reachedLimit: async () => db.reached }))
 vi.mock('./tables', () => ({
   interviewTable: () => {
     const query: any = { select: () => query, eq: () => query }
@@ -32,7 +34,7 @@ const supabase = {
 } as never
 const study = { id: 's1', ownerId: 'owner' }
 
-beforeEach(() => Object.assign(db, { row: null, study: { user_id: 'owner', study_type: 'ai_interview' }, letIn: true }))
+beforeEach(() => Object.assign(db, { row: null, study: { user_id: 'owner', study_type: 'ai_interview' }, letIn: true, reached: null }))
 
 describe('editing the guide of a live study', () => {
   it('keeps interviewing with the last finished version', async () => {
@@ -83,6 +85,12 @@ describe('launching', () => {
       code: 'not_ready',
       message: 'The interview guide is not finished. Question 2: Write the question.',
     })
+  })
+
+  it('is refused when it would close again right away', async () => {
+    await saveGuide(supabase, 's1', finished)
+    db.reached = 'The close date has passed.'
+    await expect(requireLaunchableInterview(supabase, 's1')).rejects.toMatchObject({ code: 'not_ready', message: 'The close date has passed.' })
   })
 
   it('is refused when the owner was not let in', async () => {
