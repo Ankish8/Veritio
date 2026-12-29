@@ -54,7 +54,8 @@ export function SharingTab({ studyId, studyType }: SharingTabProps) {
   useEffect(() => {
     if (!isLoading && !settings.enabled && !autoEnabledRef.current) {
       autoEnabledRef.current = true
-      updateSettings({ enabled: true })
+      // If it is refused, tokenError says why.
+      updateSettings({ enabled: true }).catch(() => {})
     }
   }, [isLoading, settings.enabled, updateSettings])
 

@@ -135,19 +135,21 @@ export function useExcludedParticipants(
     mutate({ excludedIds: [...optimisticIds] }, false)
     setInitialExcludedIdsForStudy(studyId, [...optimisticIds])
 
+    let status: number | undefined
     try {
       const res = await authFetch(`/api/studies/${studyId}/participants/${participantId}/toggle-exclude`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ exclude }),
       })
+      status = res.status
       if (!res.ok) throw new Error('Toggle exclude failed')
       await revalidateStudyListCounts()
     } catch {
       // Rollback on error
       mutate(previousData, false)
       setInitialExcludedIdsForStudy(studyId, previousData?.excludedIds ?? [])
-      toast.error(exclude ? 'Could not exclude. Please try again.' : 'Could not include. Please try again.')
+      toast.error(`${exclude ? 'Could not exclude.' : 'Could not include.'} ${status === 403 ? 'You can only view this study.' : 'Please try again.'}`)
     }
   }, [authFetch, studyId, data, mutate, revalidateStudyListCounts])
 
@@ -168,19 +170,21 @@ export function useExcludedParticipants(
     mutate({ excludedIds: [...optimisticIds] }, false)
     setInitialExcludedIdsForStudy(studyId, [...optimisticIds])
 
+    let status: number | undefined
     try {
       const res = await authFetch(`/api/studies/${studyId}/participants/bulk-toggle-exclude`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ participantIds, exclude }),
       })
+      status = res.status
       if (!res.ok) throw new Error('Bulk toggle failed')
       await revalidateStudyListCounts()
     } catch {
       // Rollback on error
       mutate(previousData, false)
       setInitialExcludedIdsForStudy(studyId, previousData?.excludedIds ?? [])
-      toast.error(exclude ? 'Could not exclude. Please try again.' : 'Could not include. Please try again.')
+      toast.error(`${exclude ? 'Could not exclude.' : 'Could not include.'} ${status === 403 ? 'You can only view this study.' : 'Please try again.'}`)
     }
   }, [authFetch, studyId, data, mutate, revalidateStudyListCounts])
 

@@ -44,6 +44,8 @@ const DEFAULT_SETTINGS: PublicResultsSettings = {
   },
 }
 
+const NOT_ALLOWED = 'You do not have permission to share this study'
+
 /**
  * Studies whose token this session already tried to auto-generate.
  *
@@ -131,6 +133,7 @@ export function usePublicResultsSettings(studyId: string | null): UsePublicResul
 
       if (!response.ok) {
         mutate()
+        if (response.status === 403) setTokenError({ studyId, message: NOT_ALLOWED })
         throw new Error('Failed to update public results settings')
       }
 
@@ -154,7 +157,7 @@ export function usePublicResultsSettings(studyId: string | null): UsePublicResul
         .catch(() => undefined)
       throw new Error(
         response.status === 403
-          ? serverError || 'You do not have permission to share this study'
+          ? serverError || NOT_ALLOWED
           : serverError || 'Failed to generate the shareable link',
       )
     }
