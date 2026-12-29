@@ -299,7 +299,10 @@ export function migrateToStudyFlowSettings(
   // Only override defaults with DB column values if they contain HTML
   // (meaning the user actually edited them). Plain-text default strings
   // from createStudy should NOT replace the HTML-formatted defaults.
-  const hasHtml = (s: string) => /<[a-z][\s\S]*>/i.test(s)
+  const hasHtml = (s: string) => {
+    const tag = s.search(/<[a-z]/i)
+    return tag >= 0 && s.lastIndexOf('>') > tag
+  }
 
   if (welcomeMessage && hasHtml(welcomeMessage) && !existingSettings?.welcome?.message) {
     settings.welcome.message = welcomeMessage

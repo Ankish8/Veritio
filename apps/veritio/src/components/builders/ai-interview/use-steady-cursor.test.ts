@@ -5,7 +5,8 @@ const text = 'Tell me about the last bill.'
 
 /** The cursor is where the "|" is. */
 function after(before: string, now: string): string {
-  const position = movedPosition(before.indexOf('|'), before.replace('|', ''), now)
+  const [left, right] = before.split('|')
+  const position = movedPosition(left.length, left + right, now)
   return `${now.slice(0, position)}|${now.slice(position)}`
 }
 

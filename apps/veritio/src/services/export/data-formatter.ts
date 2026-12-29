@@ -10,6 +10,7 @@
  */
 
 import { ANSWER_HEADERS, answerRows } from '../../lib/export/ai-interviews'
+import { plainText } from '../../lib/export/plain-text'
 import type { InterviewOverviewData } from '../results/ai-interview-overview'
 
 /**
@@ -84,10 +85,6 @@ function formatExportValue(value: any): string {
   return String(value)
 }
 
-function stripHtml(text: string): string {
-  return text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
-}
-
 // ---------------------------------------------------------------------------
 // Study-specific formatters
 // ---------------------------------------------------------------------------
@@ -117,7 +114,7 @@ function formatSurveyBatch(
   }
 
   const qLabels = sorted.map(
-    (q, i) => stripHtml(q.question_text || '').slice(0, 60) || `Q${i + 1}`,
+    (q, i) => plainText(q.question_text || '').slice(0, 60) || `Q${i + 1}`,
   )
   const headers = ['Participant ID', ...qLabels]
   const rows: (string | number)[][] = []
@@ -155,7 +152,7 @@ function formatFirstImpressionBatch(
     rows.push([
       r.participant_id ?? r.session_id ?? '',
       designName,
-      stripHtml(questionText),
+      plainText(questionText),
       formatExportValue(r.response_value ?? r.value),
       r.response_time_ms ?? '',
     ])

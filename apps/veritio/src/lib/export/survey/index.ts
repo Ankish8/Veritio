@@ -13,6 +13,7 @@ import type { ExportOptions, ColumnConfig } from '../types'
 import { createExportFilename } from '../utils'
 import { formatCSV, downloadCSV, formatDateForCSV } from '../csv/index'
 import { answerText } from '../answer-text'
+import { plainText } from '../plain-text'
 
 // ============================================================================
 // Types
@@ -65,12 +66,7 @@ export interface SurveyExportData {
  * Get a clean question label for column headers
  */
 function getQuestionLabel(question: SurveyQuestion, index: number): string {
-  const text = question.question_text
-    .replace(/<[^>]*>/g, '') // Strip HTML
-    .replace(/\s+/g, ' ')
-    .trim()
-
-  return text || `Question ${index + 1}`
+  return plainText(question.question_text) || `Question ${index + 1}`
 }
 
 const SECTIONS = ['screening', 'pre_study', 'survey', 'post_study']

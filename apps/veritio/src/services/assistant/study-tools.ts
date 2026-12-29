@@ -25,6 +25,7 @@ import {
 } from '../results/index'
 import { getInterviewOverview, type InterviewOverviewData } from '../results/ai-interview-overview'
 import { ANSWER_HEADERS, answerRows } from '../../lib/export/ai-interviews'
+import { plainText } from '../../lib/export/plain-text'
 import { INTERVIEW_REFUSALS } from './interview-setup'
 
 interface StudyToolContext {
@@ -700,10 +701,6 @@ function formatExportValue(value: any): string {
   return String(value)
 }
 
-function stripHtml(text: string): string {
-  return text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
-}
-
 async function fetchResultData(ctx: StudyToolContext): Promise<any> {
   const config = RESULT_HANDLERS[ctx.studyType]
   if (!config) return null
@@ -745,7 +742,7 @@ function formatSurveyResponses(data: any): ExportSheet {
     byParticipant.get(r.participant_id)!.set(r.question_id, r)
   }
 
-  const qLabels = sorted.map((q, i) => stripHtml(q.question_text || '').slice(0, 60) || `Q${i + 1}`)
+  const qLabels = sorted.map((q, i) => plainText(q.question_text || '').slice(0, 60) || `Q${i + 1}`)
   const headers = ['Participant ID', ...qLabels]
   const rows: (string | number)[][] = []
 
@@ -774,7 +771,7 @@ function formatFirstImpressionResponses(data: any): ExportSheet {
     rows.push([
       r.participant_id ?? r.session_id ?? '',
       designName,
-      stripHtml(questionText),
+      plainText(questionText),
       formatExportValue(r.response_value ?? r.value),
       r.response_time_ms ?? '',
     ])
@@ -967,7 +964,7 @@ function formatFlowResponsesSheet(data: any): ExportSheet | null {
 
   const qLabels = sorted.map((q: any, i: number) => {
     const section = q.section === 'pre_study' ? '[Pre] ' : q.section === 'post_study' ? '[Post] ' : q.section === 'screening' ? '[Screen] ' : ''
-    return section + (stripHtml(q.question_text || '').slice(0, 50) || `Q${i + 1}`)
+    return section + (plainText(q.question_text || '').slice(0, 50) || `Q${i + 1}`)
   })
   const headers = ['Participant ID', ...qLabels]
   const rows: (string | number)[][] = []
