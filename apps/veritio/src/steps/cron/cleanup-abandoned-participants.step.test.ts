@@ -4,8 +4,22 @@ import { createInMemorySupabase } from '../../test/in-memory-supabase'
 let tables: Record<string, Record<string, unknown>[]>
 let failures: Record<string, string>
 
+/** Runs once, just before the job marks the people it found. */
+let beforeMarking: (() => void) | null
+
 vi.mock('../../lib/supabase/motia-client', () => ({
-  getMotiaSupabaseClient: () => createInMemorySupabase(tables, failures),
+  getMotiaSupabaseClient: () => ({
+    from(table: string) {
+      const query = createInMemorySupabase(tables, failures).from(table)
+      const update = query.update.bind(query)
+      query.update = (changes) => {
+        beforeMarking?.()
+        beforeMarking = null
+        return update(changes)
+      }
+      return query
+    },
+  }),
 }))
 
 const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() }
@@ -37,6 +51,7 @@ describe('abandoned participants job', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     failures = {}
+    beforeMarking = null
     tables = { participants: [], recordings: [], panel_study_participations: [] }
   })
 
@@ -63,6 +78,23 @@ describe('abandoned participants job', () => {
     expect(statusOf('left')).toBe('abandoned')
     expect(statusOf('new')).toBe('in_progress')
     expect(tables.panel_study_participations.map((row) => row.status)).toEqual(['abandoned', 'started'])
+  })
+
+  it('leaves someone alone who finished just before being marked', async () => {
+    tables.participants = [participant('finished', 90), participant('left', 90)]
+    tables.panel_study_participations = [
+      { participant_id: 'finished', status: 'started' },
+      { participant_id: 'left', status: 'started' },
+    ]
+    beforeMarking = () => {
+      tables.participants[0].status = 'completed'
+    }
+
+    await run()
+
+    expect(statusOf('finished')).toBe('completed')
+    expect(statusOf('left')).toBe('abandoned')
+    expect(tables.panel_study_participations.map((row) => row.status)).toEqual(['started', 'abandoned'])
   })
 
   it('marks nobody when it cannot tell who is still recording', async () => {

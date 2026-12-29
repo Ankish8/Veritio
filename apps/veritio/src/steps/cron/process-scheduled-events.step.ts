@@ -49,11 +49,13 @@ export const handler = async (_input: unknown, { logger, enqueue }: EventHandler
   if (!candidates || candidates.length === 0) return
 
   // Atomic claim: only rows still pending change hands, and only those come
-  // back, so two overlapping ticks never deliver the same row.
+  // back, so two overlapping ticks never deliver the same row. The time is
+  // checked again because a study's closing date can move in between.
   const { data: due, error } = (await scheduledEvents()
     .update({ status: 'processing', updated_at: new Date().toISOString() })
     .in('id', candidates.map((row) => row.id))
     .eq('status', 'pending')
+    .lte('scheduled_for', new Date().toISOString())
     .select('id, job_id, topic, data, attempts')) as {
       data: DueRow[] | null
       error: { message: string } | null

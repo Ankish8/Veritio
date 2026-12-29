@@ -83,6 +83,19 @@ describe('scheduled events job', () => {
     expect(enqueue).toHaveBeenCalledWith({ topic: 'study-auto-close', data: { studyId: 'study-2' } })
   })
 
+  it('does not deliver an event that has just been moved to a later time', async () => {
+    tables.scheduled_events = [event(1, -5)]
+    const later = event(1, 60).scheduled_for
+    afterPick = () => {
+      tables.scheduled_events[0].scheduled_for = later
+    }
+
+    await run()
+
+    expect(enqueue).not.toHaveBeenCalled()
+    expect(tables.scheduled_events[0]).toMatchObject({ status: 'pending', scheduled_for: later })
+  })
+
   it('puts an event back when it cannot be delivered', async () => {
     tables.scheduled_events = [event(1, -5)]
     enqueue.mockRejectedValueOnce(new Error('queue is down'))
