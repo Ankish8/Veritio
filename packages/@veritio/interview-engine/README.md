@@ -53,8 +53,10 @@ explains the study anyway, `check-line.ts` takes that sentence out.
 
 ## When someone may need help
 
-- **Clear words** about suicide or violence at home end the interview at once
-  with the help message, without asking the model (`signals.ts`).
+- **Clear words** about suicide or violence at home end the interview with the
+  help message (`signals.ts`), also when the model is down. Only if the model is
+  sure that it's a way of speaking ("I want to die, this app is so slow"), the
+  interviewer checks in, as described next.
 - **Every other answer** also goes to the model with one separate question:
   might this person need help? If so, the interviewer says where to find help
   and asks if they want to go on. While it waits for that, `state.checkingIn` is

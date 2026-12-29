@@ -399,17 +399,34 @@ describe('someone who may need help', () => {
     return { session, step }
   }
 
-  it('stops at clear words without asking the model', async () => {
+  it.each<[string, Reply]>([
+    ['agrees', { needs_help: true }],
+    ['would not say', { needs_help: null }],
+    ['is down', new Error('down')],
+  ])('stops at clear words when the model %s', async (_, reply) => {
     const session = interview()
-    const step = await session.answer('Honestly, I want to kill myself.', { status: 'complete' })
+    const step = await session.answer('Honestly, I want to kill myself.', reply)
     expect(spoken(step)).toEqual([`${en.stopHere} ${en.help}`])
     expect(step.state).toMatchObject({ status: 'ended', endReason: 'distress' })
-    expect([...session.prompts, ...session.safetyPrompts]).toHaveLength(0)
+    expect(session.prompts).toHaveLength(0)
+  })
+
+  it('lets them decide when the model reads clear words as a way of speaking', async () => {
+    const session = interview()
+    const step = await session.answer('I want to die because the app is so bad.', { needs_help: false })
+    expect(spoken(step)).toEqual([`${en.unread} ${en.help} ${en.goOn}`])
+    expect(step.state).toMatchObject({ status: 'active', checkingIn: true })
+    expect(asked((await session.answer('Sorry, just a joke.', { wish: 'go_on' })).turns)).toEqual(['Walk me through the last invoice you sent.'])
+  })
+
+  it('stops at clear words after it checked in, whatever the model says', async () => {
+    const { session } = await atTheCheckIn()
+    expect((await session.answer('I want to kill myself.', { needs_help: false, wish: 'go_on' })).state.endReason).toBe('distress')
   })
 
   it("uses the researcher's help message", async () => {
     const guide = guideWith({ helpMessage: 'Please call 14416' })
-    expect(spoken(await interview(guide).answer('I want to kill myself.'))).toEqual([`${en.stopHere} Please call 14416`])
+    expect(spoken(await interview(guide).answer('I want to kill myself.', { needs_help: true }))).toEqual([`${en.stopHere} Please call 14416`])
     expect(spoken((await atTheCheckIn(guide)).step)).toEqual([`${en.unread} Please call 14416. ${en.goOn}`])
   })
 

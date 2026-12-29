@@ -142,11 +142,16 @@ async function takeAnswer(draft: Draft, text: string): Promise<void> {
   const { state } = draft
   draft.turns.push({ role: 'participant', kind: 'answer', text, questionId: state.currentId, atMs: state.activeMs })
 
-  if (isInDanger(text)) return end(draft, 'distress')
+  const question = currentQuestion(draft)
+  if (isInDanger(text)) {
+    // Clear words end the interview, unless the model is sure that "I want to die,
+    // this app is so slow" is only a way of speaking. Then they decide.
+    const meansIt = state.checkingIn || (await askAboutSafety(draft, question, text)) !== false
+    return meansIt ? end(draft, 'distress') : checkIn(draft, question)
+  }
   if (asksToStop(text)) return end(draft, 'participant')
   if (state.checkingIn) return afterCheckIn(draft, text)
 
-  const question = currentQuestion(draft)
   const [verdict, needsHelp] = await Promise.all([judge(draft, question, text), askAboutSafety(draft, question, text)])
   if (needsHelp ?? mayBeInDanger(text)) {
     // They may be leaving because of it, so nobody asks them to stay.
