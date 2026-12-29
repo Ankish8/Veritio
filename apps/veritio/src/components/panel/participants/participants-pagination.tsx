@@ -30,7 +30,7 @@ export function ParticipantsPagination({
   hasMore,
   onPageChange,
   onPageSizeChange,
-  itemName = 'participants',
+  itemName,
   className,
 }: ParticipantsPaginationProps) {
   const startIndex = (page - 1) * limit + 1
@@ -61,7 +61,7 @@ export function ParticipantsPagination({
 
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted-foreground">
-          Showing {startIndex} to {endIndex} of {total} {itemName}
+          Showing {startIndex} to {endIndex} of {total} {itemName ?? 'participants'}
         </span>
         <Button
           variant="outline"

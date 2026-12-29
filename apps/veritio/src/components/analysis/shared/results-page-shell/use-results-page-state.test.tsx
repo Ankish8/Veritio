@@ -32,11 +32,11 @@ function Bar() {
   return null
 }
 
-function ResultsPage({ status = 'active' }: { status?: 'active' | 'paused' }) {
+function ResultsPage({ status }: { status?: 'active' | 'paused' }) {
   useResultsPageState({
     studyId: 'study-1',
     studyType: 'ai_interview',
-    studyStatus: status,
+    studyStatus: status ?? 'active',
     studyDescription: null,
     createdAt: '2026-12-01T10:00:00Z',
     launchedAt: null,
