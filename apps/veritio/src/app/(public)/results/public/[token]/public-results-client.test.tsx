@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildPublicResultsPayload, resolveSharedSections } from '@/services/results/public-results-payload'
 import { PublicResultsClient } from './public-results-client'
 
+const accountSettings = vi.hoisted(() => vi.fn(() => ({ preferences: undefined, isLoading: false })))
+vi.mock('@/hooks/use-user-preferences', () => ({ useUserPreferences: accountSettings }))
+
 let root: Root
 let container: HTMLDivElement
 
@@ -58,4 +61,37 @@ describe('PublicResultsClient', () => {
 
     await vi.waitFor(() => expect(container.textContent).toContain('Bigger buttons'), { timeout: 10_000 })
   }, 15_000)
+
+  // Visitors have no account. Asking for their settings fails and sends them
+  // away to the sign-in page.
+  it('opens the Events Explorer without asking for account settings', async () => {
+    const sharedMetrics = resolveSharedSections({ analysis: true })
+    const results = { participants, study: { settings: { mode: 'snippet' } }, tasks: [], metrics: { taskMetrics: [] } }
+    await act(async () => {
+      root.render(
+        <PublicResultsClient
+          contentOnly
+          token="token"
+          data={{
+            study: { id: 'study-1', title: '', type: 'live_website_test' },
+            sharedMetrics,
+            fullResults: buildPublicResultsPayload('live_website_test', sharedMetrics, results),
+          }}
+        />
+      )
+    })
+
+    const tab = await vi.waitFor(() => {
+      const found = [...container.querySelectorAll('[role=tab]')].find((el) => el.textContent?.includes('Events Explorer'))
+      expect(found).toBeTruthy()
+      return found!
+    }, { timeout: 10_000 })
+    await act(async () => {
+      tab.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
+    })
+
+    await vi.waitFor(() => expect(container.textContent).toContain('Event Log'), { timeout: 10_000 })
+    expect(accountSettings).not.toHaveBeenCalled()
+    expect(container.querySelector('[aria-label="Regenerate AI labels"]')).toBeNull()
+  }, 25_000)
 })

@@ -38,6 +38,49 @@ interface EventsExplorerTabProps {
   onRegenerateLabels?: (participantId?: string) => void
 }
 
+/**
+ * AI labels run on OpenAI, which is bring-your-own-key, so this looks up the
+ * user's settings. Visitors of a shared page have none: leave it out there.
+ */
+function RegenerateLabelsButton({ isProcessing, onClick }: { isProcessing: boolean; onClick: () => void }) {
+  const { hasKey: hasOpenAiKey, isLoading: isLoadingAiKey } = useHasOpenAiKey()
+
+  if (!hasOpenAiKey && !isLoadingAiKey) {
+    return (
+      <TooltipProvider>
+        <OpenAiKeyGate>
+          {() => (
+            <Button variant="ghost" size="sm" disabled className="h-8 w-8 p-0" aria-label="Regenerate AI labels">
+              <RefreshCw className="h-4 w-4" />
+            </Button>
+          )}
+        </OpenAiKeyGate>
+      </TooltipProvider>
+    )
+  }
+
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onClick}
+            disabled={isProcessing || isLoadingAiKey}
+            className="h-8 w-8 p-0"
+          >
+            {isProcessing
+              ? <Loader2 className="h-4 w-4 animate-spin" />
+              : <RefreshCw className="h-4 w-4" />}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Regenerate AI labels</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  )
+}
+
 function EventsExplorerTabBase({
   events,
   tasks,
@@ -49,7 +92,6 @@ function EventsExplorerTabBase({
   semanticLabels,
   onRegenerateLabels,
 }: EventsExplorerTabProps) {
-  const { hasKey: hasOpenAiKey, isLoading: isLoadingAiKey } = useHasOpenAiKey()
   const [viewMode, setViewMode] = useState<ViewMode>('timeline')
   const [selectedParticipantId, setSelectedParticipantId] = useState<string>('')
 
@@ -85,37 +127,11 @@ function EventsExplorerTabBase({
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Events Explorer</h2>
         <div className="flex items-center gap-2">
-          {onRegenerateLabels && !hasOpenAiKey && !isLoadingAiKey && (
-            // AI labels run on OpenAI, which is bring-your-own-key.
-            <TooltipProvider>
-              <OpenAiKeyGate>
-                {() => (
-                  <Button variant="ghost" size="sm" disabled className="h-8 w-8 p-0" aria-label="Regenerate AI labels">
-                    <RefreshCw className="h-4 w-4" />
-                  </Button>
-                )}
-              </OpenAiKeyGate>
-            </TooltipProvider>
-          )}
-          {onRegenerateLabels && (hasOpenAiKey || isLoadingAiKey) && (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onRegenerateLabels?.(selectedParticipantId || undefined)}
-                    disabled={isProcessing || isLoadingAiKey}
-                    className="h-8 w-8 p-0"
-                  >
-                    {isProcessing
-                      ? <Loader2 className="h-4 w-4 animate-spin" />
-                      : <RefreshCw className="h-4 w-4" />}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Regenerate AI labels</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+          {onRegenerateLabels && (
+            <RegenerateLabelsButton
+              isProcessing={isProcessing}
+              onClick={() => onRegenerateLabels(selectedParticipantId || undefined)}
+            />
           )}
           <SegmentedControl
             options={VIEW_OPTIONS}
