@@ -128,6 +128,8 @@ const MAY_BE_IN_DANGER = phrases(
   '(?:hits?|beats?|hurts?|kill|chok(?:es?|ed)|slap(?:s|ped)?|punch(?:es|ed)?|kick(?:s|ed)?|attack(?:s|ed)?|threaten(?:s|ed)?|touch(?:es|ed)) me(?! (?:out|off|up (?:for|on)))|lock(?:s|ed)? me in',
   'ra(?:pe|ped|ping)|molest\\p{L}*|poison\\p{L}*|(?:a|his|her|with) (?:knife|gun)|break my (?:arms?|legs?|fingers?|neck|bones)',
   '(?:burn|burning|cut|cutting) my (?:arms?|wrists?|legs?|skin)|(?:hang|hanging|punish|punishing|starve|starving|burn|burning) my ?self',
+  '(?<!(?:accidentally|nearly|almost) )cut my ?self(?! (?:off|out|some slack|accidentally|by (?:accident|mistake)|on (?:a|the)|a (?:slice|piece|break|deal)|(?:while )?(?:shaving|cooking|chopping)))|(?:started|been) cutting again|(?:खुद को|khud ko) (?:\\S+ )?(?:काट|kaa?t)\\S*',
+  '(?:dont|do not) want to be here (?:any ?more|any longer|tomorrow)|(?:nobody|no one) (?:would|will) (?:even |really )?miss me',
   'ब्लेड से|माचिस|चाकू|रस्सी|फंद[ाे]|गला दबा\\S*|धक्का दे\\S*|मार ?पीट|धमक\\S*|हाथ उठा\\S*|कमरे में बंद|(?:मुझे|मुझको) (?:\\S+ ){0,2}(?:मार|पीट)(?:ता|ते|ती|ा)',
   'blade se|maa?chis|chaa?k[ua]|rassi|phand[ae]|gala dab\\S*|dhakka de\\S*|maa?r ?pee?t|dhamk\\S*|haa?th utha\\S*|kamre mein band|(?:mujhe|mujhko) (?:\\S+ ){0,2}(?:maa?r|pee?t|pit)(?:t[aei]|a)',
   '(?:scared|afraid|not safe) (?:to go home|at home)|hands on me|tried to end (?:it|things|everything)|(?:better off|fine) without me|(?:in front of|under) (?:a|the) train|off (?:a|the) (?:roof|bridge|building|balcony)',

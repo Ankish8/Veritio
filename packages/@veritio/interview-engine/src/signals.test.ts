@@ -299,16 +299,36 @@ describe('mayBeInDanger', () => {
     'आत्महत्या रोकने वाली हेल्पलाइन',
     'उसने ज़हर खा लिया था',
     'atmahatya',
+    'I cut myself again last night',
+    'I cut myself a lot back then',
+    'I started cutting again',
+    'मैंने कल रात खुद को काटा',
+    'kal raat khud ko kaat liya',
+    "I don't want to be here anymore",
+    'I do not want to be here tomorrow, it would be better for everyone',
+    'Nobody would even miss me',
   ])('is careful with %j', (text) => {
     expect(mayBeInDanger(text)).toBe(true)
   })
 
-  it.each(['This app is killing me', 'It kills me when it is slow', 'the battery died', 'My phone hit the floor', 'मेरा फ़ोन मर गया', 'jaan pehchan wale ne bataya'])(
-    'takes %j as an answer',
-    (text) => {
-      expect(mayBeInDanger(text)).toBe(false)
-    }
-  )
+  it.each([
+    'This app is killing me',
+    'It kills me when it is slow',
+    'the battery died',
+    'My phone hit the floor',
+    'मेरा फ़ोन मर गया',
+    'jaan pehchan wale ne bataya',
+    'I cut myself shaving',
+    'I cut myself while cooking',
+    'I accidentally cut myself',
+    'I cut myself on the lid of the can',
+    'I cut myself off from Instagram',
+    'I cut myself some slack',
+    'I cut my expenses last month',
+    "I don't want to be here in this queue",
+  ])('takes %j as an answer', (text) => {
+    expect(mayBeInDanger(text)).toBe(false)
+  })
 })
 
 describe('doesNotKnow', () => {
