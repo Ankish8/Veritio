@@ -133,6 +133,19 @@ export const STUDY_DATA_TOOLS: StudyDataToolDef[] = [
   {
     type: 'function',
     function: {
+      name: 'get_ai_interview_results',
+      description: 'AI interviews: every question with counts and a few answers. With question_id: all answers to that question that fit.',
+      parameters: {
+        type: 'object',
+        properties: {
+          question_id: { type: 'string', description: 'Optional, from the list of questions. Omit for all.' },
+        },
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'export_study_data',
       description: 'Export study data as sheets. Returns dataRef for write_export_to_integration.',
       parameters: { type: 'object', properties: {} },
@@ -847,16 +860,15 @@ export function getToolsForStudyType(studyType: string): ToolDefinition[] {
     first_impression: ['get_first_impression_results'],
     survey: ['get_survey_results'],
     live_website_test: ['get_live_website_results'],
+    ai_interview: ['get_ai_interview_results'],
   }
 
   // get_study_overview is preloaded into system prompt — no need to call it
   // Export tools + generate_insights_report excluded by default —
   // only added when user explicitly requests them
-  const commonTools: StudyDataToolName[] = [
-    'get_task_metrics',
-    'get_responses',
-    'get_participant_list',
-  ]
+  // Interviews have no tasks, and get_responses lists participants without what they said
+  const commonTools: StudyDataToolName[] =
+    studyType === 'ai_interview' ? ['get_participant_list'] : ['get_task_metrics', 'get_responses', 'get_participant_list']
 
   const studySpecificTools = studyTypeToolMap[studyType] ?? []
   const allowedTools = new Set([...commonTools, ...studySpecificTools])

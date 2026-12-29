@@ -22,6 +22,7 @@ export const studyTypeEnum = z.enum([
   'first_click',
   'first_impression',
   'live_website_test',
+  'ai_interview',
 ])
 
 export type StudyType = z.infer<typeof studyTypeEnum>

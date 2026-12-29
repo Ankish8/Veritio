@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import useSWR, { mutate as globalMutate } from 'swr'
 import { useRouter } from 'next/navigation'
+import { toast } from '@/components/ui/sonner'
 import { useAuthFetch } from '@/hooks/use-auth-fetch'
 
 interface ExcludedParticipantsResponse {
@@ -56,6 +57,8 @@ function isStudyScopedCacheKey(key: unknown, studyId: string): boolean {
   return false
 }
 
+export const excludedParticipantsKey = (studyId: string) => `/api/studies/${studyId}/excluded-participants`
+
 const initialExcludedIdsByStudyId = new Map<string, string[]>()
 
 function setInitialExcludedIdsForStudy(studyId: string | null, excludedIds?: string[]) {
@@ -82,7 +85,7 @@ export function useExcludedParticipants(
 ): UseExcludedParticipantsReturn {
   const authFetch = useAuthFetch()
   const router = useRouter()
-  const swrKey = studyId ? `/api/studies/${studyId}/excluded-participants` : null
+  const swrKey = studyId && excludedParticipantsKey(studyId)
   const fallbackExcludedIds = useMemo(() => {
     setInitialExcludedIdsForStudy(studyId, initialExcludedIds)
     return initialExcludedIds ?? getInitialExcludedIdsForStudy(studyId)
@@ -134,18 +137,21 @@ export function useExcludedParticipants(
     mutate({ excludedIds: [...optimisticIds] }, false)
     setInitialExcludedIdsForStudy(studyId, [...optimisticIds])
 
+    let status: number | undefined
     try {
       const res = await authFetch(`/api/studies/${studyId}/participants/${participantId}/toggle-exclude`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ exclude }),
       })
+      status = res.status
       if (!res.ok) throw new Error('Toggle exclude failed')
       await revalidateStudyListCounts()
     } catch {
       // Rollback on error
       mutate(previousData, false)
       setInitialExcludedIdsForStudy(studyId, previousData?.excludedIds ?? [])
+      toast.error(`${exclude ? 'Could not exclude.' : 'Could not include.'} ${status === 403 ? 'You can only view this study.' : 'Please try again.'}`)
     }
   }, [authFetch, studyId, data, mutate, revalidateStudyListCounts])
 
@@ -166,18 +172,21 @@ export function useExcludedParticipants(
     mutate({ excludedIds: [...optimisticIds] }, false)
     setInitialExcludedIdsForStudy(studyId, [...optimisticIds])
 
+    let status: number | undefined
     try {
       const res = await authFetch(`/api/studies/${studyId}/participants/bulk-toggle-exclude`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ participantIds, exclude }),
       })
+      status = res.status
       if (!res.ok) throw new Error('Bulk toggle failed')
       await revalidateStudyListCounts()
     } catch {
       // Rollback on error
       mutate(previousData, false)
       setInitialExcludedIdsForStudy(studyId, previousData?.excludedIds ?? [])
+      toast.error(`${exclude ? 'Could not exclude.' : 'Could not include.'} ${status === 403 ? 'You can only view this study.' : 'Please try again.'}`)
     }
   }, [authFetch, studyId, data, mutate, revalidateStudyListCounts])
 

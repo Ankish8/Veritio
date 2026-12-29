@@ -1,6 +1,7 @@
 'use client'
 
 import DOMPurify from 'dompurify'
+import { useTranslations } from 'next-intl'
 import { PreviewLayout, PreviewButton } from '../preview-layout'
 import { PreviewQuestionRenderer } from '../preview-question-renderer'
 import type { StudyFlowQuestion, StudyFlowSettings } from '@veritio/prototype-test/lib/supabase/study-flow-types'
@@ -20,6 +21,7 @@ export function QuestionsPreview({
   flowSettings,
   selectedQuestionId,
 }: QuestionsPreviewProps) {
+  const t = useTranslations('common')
   // Get section-specific settings
   const getSectionSettings = () => {
     switch (section) {
@@ -75,7 +77,7 @@ export function QuestionsPreview({
         subtitle={settings.introMessage}
         actions={
           <div className="flex justify-end">
-            <PreviewButton>Continue</PreviewButton>
+            <PreviewButton>{t('continue')}</PreviewButton>
           </div>
         }
       >
@@ -144,7 +146,7 @@ export function QuestionsPreview({
       <PreviewLayout
         actions={
           <div className="flex justify-end">
-            <PreviewButton>Continue</PreviewButton>
+            <PreviewButton>{t('continue')}</PreviewButton>
           </div>
         }
       >
@@ -178,7 +180,7 @@ export function QuestionsPreview({
       subtitle={showHeader ? settings.introMessage : undefined}
       actions={
         <div className="flex justify-end">
-          <PreviewButton>Continue</PreviewButton>
+          <PreviewButton>{t('continue')}</PreviewButton>
         </div>
       }
     >

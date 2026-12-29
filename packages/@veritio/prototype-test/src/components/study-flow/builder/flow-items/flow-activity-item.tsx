@@ -1,11 +1,11 @@
 'use client'
 
-import { Layers, GitBranch } from 'lucide-react'
+import { Layers, GitBranch, MessagesSquare } from 'lucide-react'
 import { cn } from '@veritio/ui'
 
 interface FlowActivityItemProps {
   title: string
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
   isActive: boolean
   onSelect: () => void
 }
@@ -18,7 +18,7 @@ export function FlowActivityItem({
   const isCardSort = studyType === 'card_sort'
   // Note: Survey type never uses FlowActivityItem (it uses FlowQuestionSection instead)
   // but we include 'survey' in the type for compile-time safety
-  const Icon = isCardSort ? Layers : GitBranch
+  const Icon = isCardSort ? Layers : studyType === 'ai_interview' ? MessagesSquare : GitBranch
 
   return (
     <div
@@ -65,7 +65,9 @@ export function FlowActivityItem({
                       ? 'Configure images and tasks'
                       : studyType === 'first_impression'
                         ? 'Configure design and questions'
-                        : 'Configure survey questions'}
+                        : studyType === 'ai_interview'
+                          ? 'Start page and interview'
+                          : 'Configure survey questions'}
           </p>
         </div>
       </div>

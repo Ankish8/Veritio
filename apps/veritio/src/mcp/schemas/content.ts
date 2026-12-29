@@ -14,6 +14,7 @@
  */
 
 import { z } from 'zod4'
+import { INTERVIEW_REFUSALS } from '../../services/assistant/interview-setup'
 
 /** Content types, and which study type each belongs to. */
 export const CONTENT_TYPES = {
@@ -28,13 +29,25 @@ export const CONTENT_TYPES = {
   first_click_tasks: 'first_click',
   first_impression_designs: 'first_impression',
   live_website_tasks: 'live_website_test',
+  interview_guide: 'ai_interview', // read only
   ab_tests: null, // valid on any study type
 } as const
 
 export type ContentType = keyof typeof CONTENT_TYPES
 
+/** An interview guide is written in the builder, so it can only be read here. */
+export type WritableContentType = Exclude<ContentType, 'interview_guide'>
+
+const ALL_CONTENT_TYPES = Object.keys(CONTENT_TYPES) as [ContentType, ...ContentType[]]
+
+export const contentTypeSchema = z.enum(ALL_CONTENT_TYPES)
+
+export const writableContentTypeSchema = z.enum(ALL_CONTENT_TYPES).exclude(['interview_guide'], {
+  error: ({ input }) => (input === 'interview_guide' ? INTERVIEW_REFUSALS.content : undefined),
+})
+
 /** The assistant handler each content type routes to. */
-export const CONTENT_TOOL: Record<ContentType, string> = {
+export const CONTENT_TOOL: Record<WritableContentType, string> = {
   cards: 'manage_cards',
   categories: 'manage_categories',
   tree_nodes: 'manage_tree_nodes',
@@ -187,6 +200,25 @@ export const CONTENT_ITEM_SCHEMAS: Record<ContentType, z.ZodType> = {
     time_limit_seconds: z.number().int().positive().optional(),
     post_task_questions: z.array(z.record(z.string(), z.unknown())).max(MAX_QUESTIONS).optional(),
   }),
+  interview_guide: z
+    .object({
+      goal: z.string().describe('What the team wants to learn. Never shown to participants.'),
+      language: z.enum(['en', 'hi']),
+      minutes: z.number().int().min(10).max(45).describe('How long the interview may take.'),
+      welcome: z.string().describe('Said after the standard welcome.'),
+      helpMessage: z.string().describe('Shown to someone who may be in danger. Empty means the standard message.'),
+      questions: z.array(
+        z.object({
+          id: z.string(),
+          ask: z.string().describe('Said word for word.'),
+          covers: z.array(z.string()).describe('What a good answer covers. Never shown to participants.'),
+          required: z.boolean().describe('Optional questions are dropped first when time is short.'),
+          probing: z.enum(['none', 'light', 'deep']).describe('How far the AI interviewer follows up.'),
+          show: z.object({ kind: z.enum(['image', 'link']), url: z.string(), label: z.string() }).nullable(),
+        }),
+      ),
+    })
+    .describe('Read only: the guide is written in the builder. A study has one guide.'),
   ab_tests: z.object({
     id: z.string().optional(),
     question_id: z.string().optional(),

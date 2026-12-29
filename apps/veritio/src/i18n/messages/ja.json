@@ -62,7 +62,8 @@
     "fieldRequired": "{field}は必須です",
     "completeAllFields": "すべての住所欄を入力してください",
     "aiFollowupPreparing": "フォローアップの質問を準備しています...",
-    "aiFollowupSkip": "この質問をスキップ"
+    "aiFollowupSkip": "この質問をスキップ",
+    "keysToContinue": "{keys}を押して続行"
   },
   "thankYou": {
     "title": "ありがとうございます！",
@@ -147,6 +148,75 @@
     "taskComplete": "タスク完了！",
     "taskCompleteMessage": "素晴らしい！このタスクを完了しました。"
   },
+  "interview": {
+    "title": "インタビュー",
+    "start": {
+      "heading": "始める前に",
+      "interviewer": "AIインタビュアーとチャットで話します。",
+      "duration": "所要時間は約{minutes}分です。",
+      "inEnglish": "インタビューは英語で行います。",
+      "inHindi": "インタビューはヒンディー語で行います。",
+      "saved": "回答は研究チームのために保存されます。",
+      "processed": "回答はAIサービスが処理します。",
+      "choice": "質問のスキップや途中での終了は、いつでもできます。",
+      "agree": "同意してインタビューを始める"
+    },
+    "question": "質問 {number}/{total}",
+    "lastQuestion": "最後の質問",
+    "ended": "インタビュー終了",
+    "interviewer": "AIインタビュアー",
+    "you": "あなた",
+    "conversation": "会話",
+    "opening": "インタビューを準備しています",
+    "writing": "AIインタビュアーが入力しています",
+    "takesLonger": "いつもより少し時間がかかっています。",
+    "goToQuestion": "質問に移動",
+    "answer": "あなたの回答",
+    "placeholder": "回答を入力",
+    "send": "送信",
+    "keys": "<key>Enter</key>で送信、<key>Shift</key> + <key>Enter</key>で改行",
+    "charactersLeft": "残り{count}文字",
+    "tooLong": "回答が{count}文字超過しています。",
+    "returned": "インタビューが先に進んでいたため、最後の回答は送信されませんでした。必要なときに使えるよう、入力欄に戻してあります。",
+    "notSent": "未送信",
+    "skip": "質問をスキップ",
+    "skipTitle": "この質問をスキップしますか？",
+    "skipMessage": "入力した文章は削除されます。",
+    "keepWriting": "入力を続ける",
+    "end": "インタビューを終了",
+    "endTitle": "インタビューを終了しますか？",
+    "endMessage": "これまでに送信した内容は保存されています。終了すると、インタビューには戻れません。",
+    "endUnsent": "入力欄の文章は送信されていません。",
+    "goOn": "インタビューを続ける",
+    "stopHere": "ここでやめる",
+    "tryAgain": "再試行",
+    "changeAnswer": "回答を変更",
+    "startAgain": "最初からやり直す",
+    "questionsFollow": "次のページに、もう少し質問があります。",
+    "staysOpen": "ゆっくりで大丈夫です。このメッセージは、ページを離れるまでここに表示されます。",
+    "leave": "このページを離れる",
+    "overBeforeSent": "次の文章を送信する前に、インタビューが終了しました。",
+    "enlarge": "画像を拡大",
+    "imageFailed": "ここでは画像を表示できません。",
+    "newTab": "新しいタブで開きます",
+    "problems": {
+      "offline": "オフラインです。接続が戻り次第、もう一度試します。",
+      "unreachable": "インタビューに接続できませんでした。内容は失われていません。接続を確認して、もう一度お試しください。",
+      "slow": "返信に時間がかかりすぎました。内容は失われていません。もう一度お試しください。",
+      "tooMany": "短い時間に多くのメッセージが送信されました。内容は失われていません。1分ほど待ってから、もう一度お試しください。",
+      "closed": "研究が一時停止または終了したため、送信できませんでした。それまでに送信した内容は保存されています。",
+      "gone": "このインタビューは続けられないため、送信できませんでした。最初からやり直すことができます。"
+    },
+    "cannotStart": {
+      "title": "まだインタビューを始められません",
+      "connection": "インターネット接続を確認して、もう一度お試しください。",
+      "tooMany": "現在、多くの方が参加しています。しばらくしてからもう一度お試しください。",
+      "closedTitle": "この研究は現在受け付けていません",
+      "closed": "ご不明な点は、リンクを送った方にお問い合わせください。",
+      "goneTitle": "インタビューが見つかりません",
+      "gone": "最初からやり直すことができます。"
+    }
+  },
   "autoAdvance": {
     "advancing": "進行中...",
     "cancel": "キャンセル"
@@ -155,5 +225,50 @@
     "space": "スペース",
     "enter": "Enter",
     "escape": "Esc"
+  },
+  "defaults": {
+    "welcome": {
+      "title": "ようこそ",
+      "message": "<p>この研究にご参加いただきありがとうございます。</p><p>いただいたご意見は、今後の改善に役立てます。</p>",
+      "incentiveMessage": "この研究を完了すると{incentive}を受け取れます"
+    },
+    "participantAgreement": {
+      "title": "参加への同意",
+      "message": "始める前に、以下の内容をお読みいただき、同意してください。",
+      "agreementText": "<p>この研究に参加するにあたり、以下の内容を理解しています。</p><ul><li>回答は匿名で扱われ、研究の目的にのみ使用されます。</li><li>いつでも参加をやめることができます。</li><li>データは安全に保存され、データ保護に関する規則に従って取り扱われます。</li></ul>",
+      "rejectionTitle": "ありがとうございます",
+      "rejectionMessage": "ご判断を尊重します。お時間をいただきありがとうございました。"
+    },
+    "screening": {
+      "introTitle": "簡単な質問",
+      "introMessage": "この研究の対象となるかどうかを確認するため、以下の質問にお答えください。",
+      "rejectionTitle": "ご関心をお寄せいただきありがとうございます",
+      "rejectionMessage": "申し訳ありませんが、今回の研究の条件に該当しませんでした。ご参加のお気持ちに感謝いたします。"
+    },
+    "preStudyQuestions": {
+      "introTitle": "始める前に",
+      "introMessage": "あなたについて知るために、いくつかの質問にお答えください。"
+    },
+    "activityInstructions": {
+      "title": "このインタビューについて",
+      "part1": "<p>これから、あなたのご経験について短い会話をしていただきます。</p>\n<p>正しい答えも間違った答えもありません。ご自身の言葉で、好きなだけお答えください。</p>"
+    },
+    "surveyQuestionnaire": {
+      "introTitle": "アンケート",
+      "introMessage": "以下の質問にお答えください。皆さまのご意見は大変貴重です。"
+    },
+    "postStudyQuestions": {
+      "introTitle": "もうすぐ完了",
+      "introMessage": "最後に、ご体験についていくつかの質問にお答えください。"
+    },
+    "thankYou": {
+      "title": "ありがとうございます！",
+      "message": "<p>回答が記録されました。</p><p>この研究へのご協力に心より感謝いたします。</p>",
+      "incentiveMessage": "{incentive}をまもなくお送りします"
+    },
+    "closedStudy": {
+      "title": "この研究は終了しました",
+      "message": "この研究は現在、回答を受け付けていません。ご関心をお寄せいただきありがとうございます。"
+    }
   }
 }

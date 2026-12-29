@@ -54,6 +54,7 @@ e2e/
 | `E2E_CARD_SORT_CODE` | `test-card-sort` | Test study code |
 | `E2E_TREE_TEST_CODE` | `test-tree-test` | Test study code |
 | `E2E_SURVEY_CODE` | `test-survey` | Test study code |
+| `E2E_AI_INTERVIEW_CODE` | none | Test study code. Without it, the AI interview tests don't run |
 
 ### Headed Mode
 

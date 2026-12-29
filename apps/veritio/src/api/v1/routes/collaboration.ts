@@ -19,6 +19,7 @@ import {
   setStudyTags,
 } from "@/services/study-tags-service";
 import { listClipsByRecording } from "@/services/recording/recording-clip-service";
+import { listStudyRecordings } from "@/services/recording/study-recordings";
 import { markUntrusted } from "@/mcp/schemas/common";
 import { ApiError } from "../../http/errors";
 import type { RouteDefinition } from "../define-route";
@@ -298,30 +299,16 @@ export const listRecordings: RouteDefinition = {
   response: listOf(recordingSchema, "recordings"),
   handler: async ({ path, query }, ctx) => {
     const { offset, limit } = window(query);
-    const { data, error, count } = await ctx.supabase
-      .from("session_recordings")
-      .select(
-        "id, study_id, participant_id, status, duration_ms, has_transcript, created_at",
-        { count: "exact" },
-      )
-      .eq("study_id", path.study_id)
-      .order("created_at", { ascending: false })
-      .range(offset, offset + limit - 1);
-
+    const { recordings, total, error } = await listStudyRecordings(
+      ctx.supabase,
+      path.study_id as string,
+      { offset, limit },
+    );
     if (error) throw new ApiError("upstream_error", error.message);
 
     return page(
-      ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
-        object: "recording",
-        id: row.id,
-        study_id: row.study_id,
-        participant_id: (row.participant_id as string | null) ?? null,
-        status: row.status,
-        duration_ms: (row.duration_ms as number | null) ?? null,
-        has_transcript: (row.has_transcript as boolean | null) ?? null,
-        created_at: (row.created_at as string | null) ?? null,
-      })),
-      { offset, limit, total: count ?? null },
+      recordings.map((recording) => ({ object: "recording", ...recording })),
+      { offset, limit, total },
     );
   },
 };
@@ -348,7 +335,7 @@ export const listRecordingClips: RouteDefinition = {
     // this check, access to any one study would grant clips from every
     // recording in the system.
     const { data: owner } = await ctx.supabase
-      .from("session_recordings")
+      .from("recordings")
       .select("study_id")
       .eq("id", path.recording_id)
       .single();

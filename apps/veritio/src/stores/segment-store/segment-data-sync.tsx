@@ -58,7 +58,11 @@ export function SegmentDataSync({
 }: SegmentDataSyncProps) {
   const applyFilters = useSegmentStore((state) => state.applyFilters)
   const setSavedSegments = useSegmentStore((state) => state.setSavedSegments)
+  const clearSegment = useSegmentStore((state) => state.clearSegment)
   const conditionsV2 = useSegmentStore((state) => state.conditionsV2)
+
+  // The store outlives the page. A segment of the last study must not filter this one.
+  useEffect(() => clearSegment(), [clearSegment])
 
   // Initialize saved segments from props
   useEffect(() => {

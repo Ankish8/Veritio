@@ -61,7 +61,8 @@ export const TAG_DESCRIPTIONS: Record<string, string> = {
   Organizations: "Workspaces and their members.",
   Projects: "The containers studies live in.",
   Studies:
-    "Create, configure, validate, launch and close studies of any of the seven methodologies.",
+    "Create, configure, validate, launch and close studies of any of the seven methodologies. " +
+    "AI interviews are created in the dashboard, and can be read, launched and duplicated here.",
   Content:
     "The material participants interact with: cards, categories, tree nodes, tasks, questions and designs.",
   "Participant flow":

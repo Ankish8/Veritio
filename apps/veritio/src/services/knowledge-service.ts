@@ -62,6 +62,13 @@ export async function getKnowledgeArticleById(
   return { data: data as unknown as KnowledgeArticle, error: null }
 }
 
+/** AI interviews stay invisible to people who can't use them yet, and so does the help about them. */
+export function withoutInterviewArticles(articles: KnowledgeArticle[]): KnowledgeArticle[] {
+  return articles.filter(
+    ({ contexts }) => contexts.length === 0 || contexts.some((context) => !context.startsWith('ai-interview.'))
+  )
+}
+
 /** Scoring: exact match=100, broader article=50+depth, narrower article=25+depth, no match=0 */
 export function calculateContextRelevance(
   articleContexts: string[],

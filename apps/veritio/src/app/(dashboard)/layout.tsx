@@ -40,7 +40,7 @@ export default async function DashboardLayout({
       <SidebarController />
       <RealtimeDashboardBridge />
       <AppSidebar isAdmin={isAdmin} />
-      <SidebarInset className="bg-app-background min-h-dvh overflow-x-hidden">
+      <SidebarInset id="main-content" className="bg-app-background min-h-dvh overflow-x-hidden">
         <KeyboardShortcutsProvider>
           <div className="flex h-dvh flex-col overflow-hidden p-0 md:p-3">
             {/* Content card - right margin (44px) aligns with fixed icon bar */}

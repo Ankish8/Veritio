@@ -5,7 +5,7 @@
 /** Study types that require the builder UI for content — created empty via AI chat */
 export const BUILDER_ONLY_TYPES = new Set(['prototype_test', 'first_click', 'first_impression'])
 
-/** All valid study types, derived from STUDY_TYPE_INFO */
+/** What the assistant can create. The guide of an AI interview is written in the builder, so that type is left out. */
 export const VALID_STUDY_TYPES = [
   'card_sort',
   'tree_test',

@@ -22,6 +22,7 @@ import { getPrototypeTestOverview } from '@/services/results/prototype-test-over
 import { getFirstClickOverview } from '@/services/results/first-click-overview'
 import { getFirstImpressionOverview } from '@/services/results/first-impression-overview'
 import { getLiveWebsiteOverview } from '@/services/results/live-website-overview'
+import { getInterviewOverview } from '@/services/results/ai-interview-overview'
 import type { ResultsData } from './types'
 
 // Client component
@@ -126,6 +127,9 @@ async function fetchResultsByType(
     case 'live_website_test':
       return getLiveWebsiteOverview(serviceClient, studyId)
 
+    case 'ai_interview':
+      return getInterviewOverview(serviceClient, studyId)
+
     default:
       // Fallback to card sort for unknown types
       return getCardSortOverview(serviceClient, studyId)
@@ -172,6 +176,11 @@ function calculateHasResponses(results: ResultsData): boolean {
   if (study.study_type === 'live_website_test') {
     const metrics = (results as any).metrics
     return metrics?.completedParticipants > 0
+  }
+
+  // AI Interview: someone may need help before anyone has finished
+  if (study.study_type === 'ai_interview') {
+    return (results as any).interviews.length > 0
   }
 
   // Card Sort (default)

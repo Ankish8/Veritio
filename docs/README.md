@@ -11,6 +11,7 @@ Technical documentation for the Veritio UX Research Platform.
 - **[BASE_RESULTS_SERVICE_GUIDE.md](./BASE_RESULTS_SERVICE_GUIDE.md)** -- Template for building results analysis services
 - **[TESTING_GUIDE.md](./TESTING_GUIDE.md)** -- Testing conventions and patterns
 - **[V3-PATHWAY-DETECTION.md](./V3-PATHWAY-DETECTION.md)** -- Prototype test pathway detection algorithm
+- **[AI_INTERVIEWS.md](./AI_INTERVIEWS.md)** -- How AI interviews work, setup, access, endpoints
 
 ## Deployment
 

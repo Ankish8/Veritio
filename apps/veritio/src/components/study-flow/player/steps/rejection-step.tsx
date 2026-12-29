@@ -3,6 +3,7 @@
 import DOMPurify from 'dompurify'
 import { useEffect, useCallback, useMemo } from 'react'
 import { XCircle } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { normalizeParticipantRedirect } from '@veritio/core/participant-redirect'
 import { KeyboardShortcutHint } from '@/components/ui/keyboard-shortcut-hint'
 import { useFlowSettings } from '@/stores/study-flow-player'
@@ -10,6 +11,7 @@ import { useGlobalKeyboardShortcuts } from '../use-global-keyboard-shortcuts'
 import { StepLayout, BrandedButton } from '../step-layout'
 
 export function RejectionStep() {
+  const t = useTranslations()
   const flowSettings = useFlowSettings()
   const { rejectionTitle, rejectionMessage, redirectImmediately } = flowSettings.screening
   // Unusable values become null so we fall back to "Close" rather than
@@ -51,7 +53,7 @@ export function RejectionStep() {
       actions={
         <div className="flex justify-center">
           <BrandedButton onClick={handleContinue}>
-            {redirectUrl ? 'Continue' : 'Close'}
+            {redirectUrl ? t('common.continue') : t('common.close')}
             <KeyboardShortcutHint shortcut="enter" variant="dark" />
           </BrandedButton>
         </div>

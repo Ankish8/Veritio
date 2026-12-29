@@ -2,11 +2,12 @@ import type { StepConfig } from '@/lib/motia/types'
 import { z } from 'zod'
 import { getMotiaSupabaseClient } from '../../lib/supabase/motia-client'
 import { getLiveWebsiteStudyLabel } from '../../lib/live-website/study-label'
+import { studyTypeEnum, type StudyType } from '../../lib/events/schemas'
 import type { EventHandlerContext } from '../../lib/motia/types'
 
 const inputSchema = z.object({
   studyId: z.string().uuid(),
-  studyType: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test']),
+  studyType: studyTypeEnum,
   userId: z.string(),
 })
 
@@ -32,19 +33,20 @@ export const handler = async (input: z.infer<typeof inputSchema>, { logger, enqu
     .eq('id', data.studyId)
     .single()
 
-  const studyTypeNames: Record<string, string> = {
+  const studyTypeNames: Record<Exclude<StudyType, 'live_website_test'>, string> = {
     card_sort: 'Card Sort',
     tree_test: 'Tree Test',
     prototype_test: 'Figma Prototype Test',
     first_click: 'First Click',
     first_impression: 'First Impression',
     survey: 'Survey',
+    ai_interview: 'AI Interview',
   }
   // live_website_test is two products; the tracking mode in settings says which.
   const studyTypeName =
     data.studyType === 'live_website_test'
       ? getLiveWebsiteStudyLabel((study as { settings?: unknown } | null)?.settings)
-      : studyTypeNames[data.studyType] || 'Study'
+      : studyTypeNames[data.studyType]
 
   logger.info(`Sending creation notification for study: ${data.studyId}`)
 

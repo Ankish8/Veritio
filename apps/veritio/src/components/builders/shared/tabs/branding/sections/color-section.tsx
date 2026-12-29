@@ -63,14 +63,16 @@ export function ColorSection({ studyId: _studyId, isReadOnly }: ColorSectionProp
       </p>
 
       {/* Color Swatches */}
-      <div className="flex flex-wrap gap-1.5">
-        {COLOR_PRESETS.map((color) => {
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Brand color">
+        {COLOR_PRESETS.map(({ color, name }) => {
           const isSelected = meta.branding.primaryColor === color
           const swatchPalette = generateBrandPalette(color)
           return (
             <button
               key={color}
               type="button"
+              aria-label={name}
+              aria-pressed={isSelected}
               className={cn(
                 'relative h-7 w-7 rounded-md transition-all hover:scale-110',
                 isSelected
@@ -105,6 +107,7 @@ export function ColorSection({ studyId: _studyId, isReadOnly }: ColorSectionProp
           <input
             id="custom-color"
             type="color"
+            aria-label="Brand color"
             value={meta.branding.primaryColor || '#007A66'}
             onChange={(e) => {
               const color = e.target.value.toUpperCase()
@@ -117,6 +120,7 @@ export function ColorSection({ studyId: _studyId, isReadOnly }: ColorSectionProp
         </label>
         <Input
           type="text"
+          aria-label="Brand hex color"
           value={customHexInput}
           onChange={(e) => {
             const val = e.target.value.toUpperCase()
@@ -133,7 +137,7 @@ export function ColorSection({ studyId: _studyId, isReadOnly }: ColorSectionProp
             }
           }}
           disabled={isReadOnly}
-          className="w-24 h-8 font-mono text-xs uppercase"
+          className="w-28 h-8 font-mono text-xs uppercase"
           placeholder="#007A66"
         />
       </div>

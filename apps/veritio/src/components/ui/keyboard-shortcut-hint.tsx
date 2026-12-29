@@ -120,7 +120,7 @@ export function EscapeHint({
   }
 
   return (
-    <kbd className={cn('ml-2 hidden sm:inline-flex', kbdStyles[variant], className)}>
+    <kbd className={cn(kbdStyles[variant], 'ml-2 hidden sm:inline-flex', className)}>
       Esc
     </kbd>
   )

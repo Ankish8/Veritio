@@ -40,6 +40,7 @@ const SECTION_ORDER: ValidationSectionId[] = [
   'first_click_content',
   'first_impression_content',
   'live_website_content',
+  'ai_interview_content',
 ]
 
 export function ValidationModal({

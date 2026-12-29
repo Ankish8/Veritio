@@ -63,7 +63,10 @@ export const handler = async (
         body: { error: error.message },
       };
     }
-    if (error.message.startsWith("Invalid card sort submission")) {
+    if (
+      error.message === "This endpoint is only for card_sort studies" ||
+      error.message.startsWith("Invalid card sort submission")
+    ) {
       return {
         status: 400,
         body: { error: error.message },

@@ -64,6 +64,20 @@ describe('calculateTimeEstimate', () => {
     expect(result.max).toBe(0)
   })
 
+  it('adds the length of an interview as it was set', () => {
+    const result = calculateTimeEstimate(emptyCounts({
+      studyType: 'ai_interview',
+      interviewMinutes: 20,
+      hasWelcome: true,
+      hasInstructions: true,
+      hasThankYou: true,
+    }))
+
+    // 75s around it: min 56, max 98
+    expect(result).toEqual({ min: 1256, max: 1298 })
+    expect(formatTimeEstimate(result)).toBe('About 20 minutes')
+  })
+
   it('calculates time for card sort study', () => {
     const result = calculateTimeEstimate(emptyCounts({
       studyType: 'card_sort',

@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const capture = vi.hoisted(() => vi.fn())
+const requireLaunchableInterview = vi.hoisted(() => vi.fn())
+const publishGuide = vi.hoisted(() => vi.fn())
+const keepClosingLimits = vi.hoisted(() => vi.fn(async (_: unknown, study: object) => ({ ...study, closing_rule: 'kept' })))
 
 vi.mock('../permission-service', () => ({
   checkStudyPermission: vi.fn(async () => ({ allowed: true, userRole: 'owner', error: null })),
@@ -17,19 +20,22 @@ vi.mock('../entitlements-service', () => ({
   assertCanActivateStudy: vi.fn(async () => undefined),
 }))
 
+vi.mock('../ai-interview/guide', () => ({ publishGuide, requireLaunchableInterview }))
+vi.mock('../ai-interview/closing', () => ({ keepClosingLimits, withStoredLimits: async () => 'as stored' }))
+
 vi.mock('../../lib/posthog', () => ({
   getPostHogClient: () => ({ capture }),
 }))
 
 import { publishStudy, updateStudy, type StudyPublicationSource } from '../study-service'
 
-function createSupabase() {
+function createSupabase(studyType = 'survey') {
   const row: Record<string, unknown> = {
     id: 'study-1',
     project_id: 'project-1',
     organization_id: null,
     user_id: 'user-1',
-    study_type: 'survey',
+    study_type: studyType,
     title: 'First study',
     status: 'draft',
     launched_at: null,
@@ -98,6 +104,31 @@ describe('study first publication', () => {
       expect(supabase.row.launched_at).toEqual(expect.any(String))
     },
   )
+
+  it('does not launch or resume an AI interview nobody could take part in', async () => {
+    const supabase = createSupabase('ai_interview')
+    requireLaunchableInterview.mockRejectedValueOnce(new Error('The interview guide is not finished.'))
+    const refused = await publishStudy(supabase as never, 'study-1', 'user-1', 'dashboard')
+    expect(refused.error?.message).toBe('The interview guide is not finished.')
+    expect(supabase.row.status).toBe('draft')
+    expect(publishGuide).not.toHaveBeenCalled()
+
+    const launched = await publishStudy(supabase as never, 'study-1', 'user-1', 'dashboard')
+    expect(launched.error).toBeNull()
+    expect(launched.data).toMatchObject({ status: 'active', closing_rule: 'kept' })
+
+    // Saving a live study again is not a launch.
+    requireLaunchableInterview.mockClear()
+    await publishStudy(supabase as never, 'study-1', 'user-1', 'dashboard')
+    expect(requireLaunchableInterview).not.toHaveBeenCalled()
+    expect(publishGuide).toHaveBeenCalledTimes(1)
+  })
+
+  it('stores the closing rule that the limits of an interview allow', async () => {
+    const supabase = createSupabase()
+    await updateStudy(supabase as never, 'study-1', 'user-1', { closing_rule: { type: 'none' } })
+    expect(supabase.row.closing_rule).toBe('as stored')
+  })
 
   it('routes each external launch transport through the publication operation', async () => {
     const sourceRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')

@@ -19,7 +19,7 @@ const responseSchema = z.object({
   id: z.string().uuid(),
   project_id: z.string().uuid(),
   user_id: z.string(),
-  study_type: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test']),
+  study_type: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test', 'ai_interview']),
   title: z.string(),
   description: z.string().nullable(),
   status: z.enum(['draft', 'active', 'paused', 'completed']),
@@ -134,7 +134,7 @@ export const handler = async (req: ApiRequest, { logger, enqueue }: ApiHandlerCo
 
   // Handle scheduled auto-close if closing_rule was updated
   if (validation.data.closing_rule !== undefined) {
-    const closingRule = validation.data.closing_rule as {
+    const closingRule = study!.closing_rule as {
       type?: 'none' | 'date' | 'participant_count' | 'both'
       closeDate?: string
       maxParticipants?: number

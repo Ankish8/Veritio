@@ -10,7 +10,7 @@ interface AdminPageHeaderProps {
 
 export function AdminPageHeader({ title, description, actions }: AdminPageHeaderProps) {
   return (
-    <div className="flex items-center justify-between mb-6">
+    <div className="flex items-center justify-between gap-4 mb-6">
       <div>
         <h1 className="text-2xl font-bold text-foreground">{title}</h1>
         {description && (

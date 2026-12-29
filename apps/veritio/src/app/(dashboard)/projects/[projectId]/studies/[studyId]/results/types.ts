@@ -300,7 +300,7 @@ export interface LiveWebsiteRrwebSession {
 /**
  * Union type for all results data
  */
-export type ResultsData = CardSortResultsData | TreeTestResultsData | SurveyResultsData | PrototypeTestResultsData | LiveWebsiteResultsData | import('@/services/results/first-click').FirstClickResultsResponse | import('@/services/results/first-impression').FirstImpressionResultsResponse
+export type ResultsData = CardSortResultsData | TreeTestResultsData | SurveyResultsData | PrototypeTestResultsData | LiveWebsiteResultsData | import('@/services/results/first-click').FirstClickResultsResponse | import('@/services/results/first-impression').FirstImpressionResultsResponse | import('@/services/results/ai-interview-overview').InterviewOverviewData
 
 /**
  * Type guard for Tree Test results
@@ -351,3 +351,9 @@ export function isFirstImpressionResults(data: ResultsData): data is import('@/s
   return (data.study as any).study_type === 'first_impression'
 }
 
+/**
+ * Type guard for AI Interview results
+ */
+export function isAiInterviewResults(data: ResultsData): data is import('@/services/results/ai-interview-overview').InterviewOverviewData {
+  return (data.study as any).study_type === 'ai_interview'
+}

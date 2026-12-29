@@ -21,9 +21,11 @@ import {
   getSurveyResults,
   getTreeTestResults,
 } from "../../services/results";
+import { getInterviewOverview } from "../../services/results/ai-interview-overview";
 import { getLiveWebsiteOverview } from "../../services/results/live-website-overview";
+import { markParticipant, markParticipantText } from "../../lib/untrusted-text";
 import type { ToolDefinition } from "../authz/define-tool";
-import { uuid, responseFormat, untrusted } from "../schemas/common";
+import { uuid, responseFormat } from "../schemas/common";
 import { resolveStudyType } from "./_shared";
 
 /** Per-study-type results handler in the assistant layer. */
@@ -35,6 +37,7 @@ const RESULTS_TOOL: Record<string, StudyDataToolName> = {
   first_click: "get_first_click_results",
   first_impression: "get_first_impression_results",
   live_website_test: "get_live_website_results",
+  ai_interview: "get_ai_interview_results",
 };
 
 async function runStudyTool(
@@ -59,6 +62,7 @@ const DETAILED_RESULTS: Record<string, ResultService> = {
   first_click: getFirstClickResults as ResultService,
   first_impression: getFirstImpressionResults as ResultService,
   live_website_test: getLiveWebsiteOverview as ResultService,
+  ai_interview: getInterviewOverview as ResultService,
 };
 
 async function detailedResults(
@@ -233,13 +237,13 @@ export const responsesList: ToolDefinition = {
       ]),
     );
 
-    return markParticipantText({
+    return {
       study_id: a.study_id,
       study_type: studyType,
       count: participants.length,
-      participants,
-      ...responseData,
-    });
+      participants: participants.map(markParticipant),
+      ...(markParticipantText(responseData) as Record<string, unknown>),
+    };
   },
 };
 
@@ -279,59 +283,6 @@ export const participantsList: ToolDefinition = {
   },
 };
 
-/**
- * Wrap the free-text fields of a results payload.
- *
- * Participant-authored text is the one input to an agent that a stranger
- * controls. Marking it explicitly is cheap and makes an injection attempt in a
- * survey answer read as quoted data rather than as a new instruction.
- */
-const PARTICIPANT_TEXT_FIELDS = new Set([
-  "answer",
-  "comment",
-  "company",
-  "custom_categories",
-  "feedback",
-  "job_title",
-  "label",
-  "name",
-  "notes",
-  "response",
-  "response_value",
-  "sampleResponses",
-  "text",
-  "transcript",
-  "value",
-]);
-
-/** Recursively mark participant-authored fields, including nested JSON. */
-export function markParticipantText(raw: unknown, field?: string): unknown {
-  return markParticipantTextInternal(
-    raw,
-    Boolean(field && PARTICIPANT_TEXT_FIELDS.has(field)),
-  );
-}
-
-function markParticipantTextInternal(
-  raw: unknown,
-  inheritedTaint: boolean,
-  field?: string,
-): unknown {
-  const tainted =
-    inheritedTaint || Boolean(field && PARTICIPANT_TEXT_FIELDS.has(field));
-  if (typeof raw === "string") return tainted ? untrusted(raw) : raw;
-  if (Array.isArray(raw))
-    return raw.map((value) => markParticipantTextInternal(value, tainted));
-  if (!raw || typeof raw !== "object") return raw;
-
-  return Object.fromEntries(
-    Object.entries(raw as Record<string, unknown>).map(([key, value]) => [
-      key,
-      markParticipantTextInternal(value, tainted, key),
-    ]),
-  );
-}
-
 function rows(value: unknown): Array<Record<string, unknown>> {
   return Array.isArray(value)
     ? value.filter((row): row is Record<string, unknown> =>
@@ -360,6 +311,7 @@ const RESPONSE_FIELDS: Record<string, string[]> = {
     "flowResponses",
     "participantVariants",
   ],
+  ai_interview: ["interviews", "flowResponses"],
 };
 
 export const RESULTS_TOOLS: ToolDefinition[] = [

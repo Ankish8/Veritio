@@ -25,10 +25,12 @@ export const handler = async (req: ApiRequest, { logger }: ApiHandlerContext) =>
   const rawLimit = parseInt(String(req.queryParams.limit ?? '25'), 10)
   const limit = Number.isNaN(rawLimit) || rawLimit < 1 ? 25 : Math.min(rawLimit, 100)
 
+  const search = String(req.queryParams.search ?? '').trim()
+
   logger.info('Listing organizations', { page, limit })
 
   const supabase = getMotiaSupabaseClient()
-  const result = await listOrganizations(supabase, page, limit, logger)
+  const result = await listOrganizations(supabase, page, limit, logger, search)
 
   return {
     status: 200,

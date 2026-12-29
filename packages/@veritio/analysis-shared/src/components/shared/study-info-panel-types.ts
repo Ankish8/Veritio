@@ -44,6 +44,12 @@ export interface SurveyDisplaySettings {
   allowSkipQuestions?: boolean
 }
 
+export interface AiInterviewDisplaySettings {
+  language: string
+  minutes: number
+  questions: number
+}
+
 export type TestDisplaySettings =
   | { type: 'first_impression'; settings: FirstImpressionDisplaySettings }
   | { type: 'card_sort'; settings: CardSortDisplaySettings }
@@ -51,6 +57,7 @@ export type TestDisplaySettings =
   | { type: 'first_click'; settings: FirstClickDisplaySettings }
   | { type: 'prototype_test'; settings: PrototypeTestDisplaySettings }
   | { type: 'survey'; settings: SurveyDisplaySettings }
+  | { type: 'ai_interview'; settings: AiInterviewDisplaySettings }
 
 /**
  * Response metrics for the panel's Responses section.

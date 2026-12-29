@@ -18,6 +18,7 @@ export type StudyType =
   | 'first_impression'
   | 'preference_test'
   | 'live_website_test'
+  | 'ai_interview'
 
 export type StudyStatus = 'draft' | 'active' | 'paused' | 'completed'
 
@@ -650,6 +651,7 @@ export type BuilderTabId =
   | 'first-impression-questions'
   | 'live-website-tasks'
   | 'live-website-setup'
+  | 'interview-guide'
   | 'study-flow'
   | 'settings'
   | 'branding'

@@ -58,6 +58,9 @@ export function useGlobalKeyboardShortcuts({
     (e: KeyboardEvent) => {
       if (!enabled) return
 
+      // Holding a key down must not run through several steps, least of all a consent
+      if (e.repeat) return
+
       // Skip if modifier keys are pressed (allows cmd+enter, ctrl+enter for other actions)
       if (e.metaKey || e.ctrlKey || e.altKey) return
 

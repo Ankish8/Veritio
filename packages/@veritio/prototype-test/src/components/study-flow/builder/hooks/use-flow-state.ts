@@ -9,7 +9,7 @@ import { useYjsFlowSync } from '@veritio/prototype-test/hooks'
 
 interface UseFlowStateProps {
   studyId: string
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
 }
 export function useFlowState({ studyId, studyType }: UseFlowStateProps) {
   const mainStore = useStudyFlowBuilderStore()

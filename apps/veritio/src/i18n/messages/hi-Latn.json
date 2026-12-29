@@ -62,7 +62,8 @@
     "fieldRequired": "{field} zaroori hai",
     "completeAllFields": "Please saare location fields complete karein",
     "aiFollowupPreparing": "Ek follow-up sawaal taiyaar kiya ja raha hai...",
-    "aiFollowupSkip": "Yeh sawaal skip karein"
+    "aiFollowupSkip": "Yeh sawaal skip karein",
+    "keysToContinue": "Continue karne ke liye {keys} dabayein"
   },
   "thankYou": {
     "title": "Shukriya!",
@@ -147,6 +148,75 @@
     "taskComplete": "Task Complete!",
     "taskCompleteMessage": "Bahut badhiya! Aapne yeh task complete kar liya hai."
   },
+  "interview": {
+    "title": "Interview",
+    "start": {
+      "heading": "Shuru karne se pehle",
+      "interviewer": "Aap ek AI interviewer se chat karenge.",
+      "duration": "Isme lagbhag {minutes} minute lagenge.",
+      "inEnglish": "Interview English mein hoga.",
+      "inHindi": "Interview Hindi mein hoga.",
+      "saved": "Aapke jawab research team ke liye save kiye jaate hain.",
+      "processed": "Ek AI service unhe process karti hai.",
+      "choice": "Aap kabhi bhi koi sawaal skip kar sakte hain ya ruk sakte hain.",
+      "agree": "Main agree hoon, interview shuru karein"
+    },
+    "question": "Sawaal {number} / {total}",
+    "lastQuestion": "Aakhri sawaal",
+    "ended": "Interview khatam",
+    "interviewer": "AI interviewer",
+    "you": "Aap",
+    "conversation": "Baatcheet",
+    "opening": "Interview shuru ho raha hai",
+    "writing": "AI interviewer likh raha hai",
+    "takesLonger": "Isme aam taur se thoda zyada time lag raha hai.",
+    "goToQuestion": "Sawaal par jaayein",
+    "answer": "Aapka jawab",
+    "placeholder": "Apna jawab likhein",
+    "send": "Bhejein",
+    "keys": "Bhejne ke liye <key>Enter</key>, nayi line ke liye <key>Shift</key> + <key>Enter</key>",
+    "charactersLeft": "{count} characters baaki",
+    "tooLong": "Aapka jawab {count} characters zyada lamba hai.",
+    "returned": "Interview aage badh chuka tha, isliye aapka pichhla jawab nahi bheja gaya. Woh phir se box mein hai, taaki zaroorat ho to aap use kar sakein.",
+    "notSent": "Nahi bheja gaya",
+    "skip": "Sawaal skip karein",
+    "skipTitle": "Yeh sawaal skip karein?",
+    "skipMessage": "Aapne jo likha hai, woh delete ho jaayega.",
+    "keepWriting": "Likhna jaari rakhein",
+    "end": "Interview khatam karein",
+    "endTitle": "Interview khatam karein?",
+    "endMessage": "Aapne ab tak jo bheja hai, woh save ho chuka hai. Iske baad aap interview mein wapas nahi aa sakenge.",
+    "endUnsent": "Box mein likha hua abhi bheja nahi gaya hai.",
+    "goOn": "Interview jaari rakhein",
+    "stopHere": "Yahin rukein",
+    "tryAgain": "Phir se try karein",
+    "changeAnswer": "Apna jawab badlein",
+    "startAgain": "Phir se shuru karein",
+    "questionsFollow": "Agle page par kuch aur sawaal hain.",
+    "staysOpen": "Aaram se time lein. Jab tak aap yahan se nahi jaate, yeh message yahin rahega.",
+    "leave": "Yeh page chhodein",
+    "overBeforeSent": "Yeh bhejne se pehle hi interview khatam ho gaya tha:",
+    "enlarge": "Image badi karein",
+    "imageFailed": "Image yahan nahi dikhayi ja sakti.",
+    "newTab": "naye tab mein khulta hai",
+    "problems": {
+      "offline": "Aap offline hain. Connection wapas aate hi hum phir se try karenge.",
+      "unreachable": "Interview se connect nahi ho paaya. Kuch bhi khoya nahi hai. Apna connection check karein aur phir se try karein.",
+      "slow": "Jawab aane mein bahut time laga. Kuch bhi khoya nahi hai. Phir se try karein.",
+      "tooMany": "Kam time mein bahut saare messages bheje gaye. Kuch bhi khoya nahi hai. Ek minute ruk kar phir se try karein.",
+      "closed": "Study pause ya band kar di gayi hai, isliye yeh nahi bheja gaya. Aapne pehle jo bheja tha, woh save hai.",
+      "gone": "Yeh interview aage nahi badh sakta, isliye yeh nahi bheja gaya. Aap shuruaat se dobara shuru kar sakte hain."
+    },
+    "cannotStart": {
+      "title": "Interview abhi shuru nahi ho sakta",
+      "connection": "Apna internet connection check karein aur phir se try karein.",
+      "tooMany": "Abhi bahut se log hissa le rahe hain. Thodi der baad try karein.",
+      "closedTitle": "Yeh study band hai",
+      "closed": "Abhi isme jawab nahi liye ja rahe hain. Koi sawaal ho, to us person se poochhein jisne aapko link bheja tha.",
+      "goneTitle": "Aapka interview nahi mila",
+      "gone": "Aap shuruaat se dobara shuru kar sakte hain."
+    }
+  },
   "autoAdvance": {
     "advancing": "Aage badh raha hai...",
     "cancel": "Cancel karein"
@@ -155,5 +225,50 @@
     "space": "Space",
     "enter": "Enter",
     "escape": "Esc"
+  },
+  "defaults": {
+    "welcome": {
+      "title": "Swagat hai",
+      "message": "<p>Is study mein participate karne ke liye time nikaalne ka shukriya.</p><p>Aapke feedback se hume improve karne mein madad milegi.</p>",
+      "incentiveMessage": "Yeh study poori karein aur {incentive} paayein"
+    },
+    "participantAgreement": {
+      "title": "Participant agreement",
+      "message": "Shuru karne se pehle, please yeh agreement padhein aur accept karein:",
+      "agreementText": "<p>Is study mein participate karte hue mujhe pata hai ki:</p><ul><li>Mere jawab anonymous rahenge aur sirf research ke liye use honge.</li><li>Mujhe kabhi bhi study chhodne ki azaadi hai.</li><li>Mera data safe rakha jaayega aur data protection ke niyamon ke hisaab se use hoga.</li></ul>",
+      "rejectionTitle": "Shukriya",
+      "rejectionMessage": "Hum aapke faisle ki izzat karte hain. Aapke time ke liye shukriya."
+    },
+    "screening": {
+      "introTitle": "Kuch chhote sawaal",
+      "introMessage": "Please in sawaalon ke jawab dein, taaki hum dekh sakein ki yeh study aapke liye sahi hai ya nahi.",
+      "rejectionTitle": "Aapke interest ke liye shukriya",
+      "rejectionMessage": "Maaf kijiye, yeh study jin logon ke liye hai, aapke jawab unse match nahi karte. Participate karne ki ichchha ke liye shukriya."
+    },
+    "preStudyQuestions": {
+      "introTitle": "Shuru karne se pehle",
+      "introMessage": "Please kuch sawaalon ke jawab dein, taaki hum aapke baare mein thoda jaan sakein."
+    },
+    "activityInstructions": {
+      "title": "Is interview ke baare mein",
+      "part1": "<p>Ab aapke experiences ke baare mein ek chhoti si baatcheet hogi.</p>\n<p>Koi jawab sahi ya galat nahi hai. Apne shabdon mein jawab dein aur jitna chaahein utna bataayein.</p>"
+    },
+    "surveyQuestionnaire": {
+      "introTitle": "Survey",
+      "introMessage": "Please neeche diye gaye sawaalon ke jawab dein. Aapka feedback hamare liye bahut valuable hai."
+    },
+    "postStudyQuestions": {
+      "introTitle": "Lagbhag ho gaya",
+      "introMessage": "Please apne experience ke baare mein kuch aakhri sawaalon ke jawab dein."
+    },
+    "thankYou": {
+      "title": "Shukriya!",
+      "message": "<p>Aapke jawab save ho gaye hain.</p><p>Is study mein participate karne ke liye hum aapke bahut aabhaari hain.</p>",
+      "incentiveMessage": "{incentive} aapko jald hi bheja jaayega"
+    },
+    "closedStudy": {
+      "title": "Study band hai",
+      "message": "Is study mein ab jawab nahi liye ja rahe hain. Aapke interest ke liye shukriya."
+    }
   }
 }

@@ -147,6 +147,7 @@ export function QuestionDisplay({
                     size="sm"
                     className="h-8 w-8 p-0"
                     onClick={() => setIsStatsOpen(!isStatsOpen)}
+                    aria-label={isStatsOpen ? 'Hide statistics' : 'Show statistics'}
                   >
                     <BarChart3 className="h-4 w-4" />
                   </Button>

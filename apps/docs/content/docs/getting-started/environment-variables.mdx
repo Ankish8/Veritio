@@ -50,6 +50,18 @@ Powers the "Build with AI" feature, chat assistant, insights reports, and text r
 | `INCEPTION_API_KEY`            | Mercury 2 for text refinement, knowledge Q&A, and title generation | [Mercury AI](https://mercury.ai)                        |
 | `ASSISTANT_RATE_LIMIT_PER_DAY` | Maximum AI assistant calls per user per day                        | Default: `1000`                                         |
 
+### AI interviews
+
+The AI interviewer uses its own model, from any provider with an OpenAI-compatible chat API. Set all three or none: without them it asks every question but never follows up.
+
+| Variable                | Description                                      | Where to Get It                                               |
+| ----------------------- | ------------------------------------------------ | ------------------------------------------------------------- |
+| `INTERVIEW_AI_BASE_URL` | The API address, up to and including the version | Your provider's docs, for example `https://ai.example.com/v1` |
+| `INTERVIEW_AI_API_KEY`  | The key for it                                   | Your provider                                                 |
+| `INTERVIEW_AI_MODEL`    | The name of the model                            | Your provider's model list                                    |
+
+Who can use AI interviews is a separate setting. See the [AI interviews guide](https://github.com/Ankish8/Veritio/blob/main/docs/AI_INTERVIEWS.md).
+
 ## Figma Integration (Optional)
 
 Required for prototype testing with Figma files:
@@ -75,15 +87,14 @@ For storing screen, webcam, and audio recordings:
 
 ## Other Optional Integrations
 
-| Variable                       | Feature                                                   | Where to Get It                                                  |
-| ------------------------------ | --------------------------------------------------------- | ---------------------------------------------------------------- |
-| `DEEPGRAM_API_KEY`             | Audio transcription (speech-to-text)                      | [Deepgram Console](https://console.deepgram.com/)                |
-| `DEEPGRAM_VOICE_AGENT_API_KEY` | AI Interview voice conversations                          | Same console (separate key)                                      |
-| `DEEPL_API_KEY`                | Auto-translate study content (500k chars/month free tier) | [DeepL Pro API](https://www.deepl.com/pro-api)                   |
-| `COMPOSIO_API_KEY`             | Third-party integrations (Google Sheets, Slack)           | [Composio](https://composio.dev)                                 |
-| `RESEND_API_KEY`               | Email notifications (study completion, invitations)       | [Resend](https://resend.com/api-keys)                            |
-| `PDF_RENDER_SECRET`            | Secret for signing PDF render tokens (32+ chars)          | Generate with: `openssl rand -base64 32`                         |
-| `SUPERADMIN_USER_ID`           | User ID with admin panel access at `/admin`               | Find in the `user` table in Supabase after creating your account |
+| Variable             | Feature                                                   | Where to Get It                                                  |
+| -------------------- | --------------------------------------------------------- | ---------------------------------------------------------------- |
+| `DEEPGRAM_API_KEY`   | Audio transcription (speech-to-text)                      | [Deepgram Console](https://console.deepgram.com/)                |
+| `DEEPL_API_KEY`      | Auto-translate study content (500k chars/month free tier) | [DeepL Pro API](https://www.deepl.com/pro-api)                   |
+| `COMPOSIO_API_KEY`   | Third-party integrations (Google Sheets, Slack)           | [Composio](https://composio.dev)                                 |
+| `RESEND_API_KEY`     | Email notifications (study completion, invitations)       | [Resend](https://resend.com/api-keys)                            |
+| `PDF_RENDER_SECRET`  | Secret for signing PDF render tokens (32+ chars)          | Generate with: `openssl rand -base64 32`                         |
+| `SUPERADMIN_USER_ID` | User ID with admin panel access at `/admin`               | Find in the `user` table in Supabase after creating your account |
 
 ## Real-time Collaboration
 

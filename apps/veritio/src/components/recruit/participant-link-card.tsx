@@ -10,18 +10,23 @@ import { useLocalInputSync } from '@/hooks/use-local-input-sync'
 import { cn } from '@/lib/utils'
 
 interface ParticipantLinkCardProps {
-  participantUrl?: string
+  /** The saved address, or the share code */
   studyCode: string
+  shareCode: string
   urlSlug: string | null
   onUrlSlugChange: (slug: string | null) => void
+  /** Saves an address that was just typed, and answers with the study code */
+  onSave: () => Promise<string>
   isDraft: boolean
   isReadOnly?: boolean
 }
 
 export const ParticipantLinkCard = memo(function ParticipantLinkCard({
   studyCode,
+  shareCode,
   urlSlug,
   onUrlSlugChange,
+  onSave,
   isDraft,
   isReadOnly = false,
 }: ParticipantLinkCardProps) {
@@ -53,23 +58,17 @@ export const ParticipantLinkCard = memo(function ParticipantLinkCard({
     return null
   }, [localUrlSlug])
 
-  // Compute the actual URL to display and copy (reactive to slug changes)
-  const displayUrl = useMemo(() => {
-    const slug = localUrlSlug || studyCode
-    return `${baseUrl}/s/${slug}`
-  }, [localUrlSlug, studyCode, baseUrl])
-
   const handleCopy = useCallback(async () => {
-    if (!displayUrl || isDraft) return
+    if (isDraft) return
 
     try {
-      await navigator.clipboard.writeText(displayUrl)
+      await navigator.clipboard.writeText(`${baseUrl}/s/${await onSave()}`)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
       // Clipboard API may fail in some contexts - silently ignore
     }
-  }, [displayUrl, isDraft])
+  }, [baseUrl, isDraft, onSave])
 
   const handleInputChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -96,10 +95,10 @@ export const ParticipantLinkCard = memo(function ParticipantLinkCard({
           </div>
         ) : (
           <>
-            {/* Main URL Display with Copy Button - reactive to slug changes */}
+            {/* Main URL Display with Copy Button */}
             <div className="flex items-center gap-2">
               <div className="flex-1 px-3 py-2.5 bg-muted rounded-md font-mono text-sm truncate border">
-                {displayUrl}
+                {baseUrl}/s/{studyCode}
               </div>
               <Button
                 variant={copied ? 'default' : 'outline'}
@@ -140,7 +139,7 @@ export const ParticipantLinkCard = memo(function ParticipantLinkCard({
                     value={localUrlSlug}
                     onChange={handleInputChange}
                     onBlur={handleBlur}
-                    placeholder={studyCode}
+                    placeholder={shareCode}
                     className={cn(
                       'font-mono text-sm flex-1',
                       slugError && 'border-destructive focus-visible:ring-destructive'
@@ -160,9 +159,9 @@ export const ParticipantLinkCard = memo(function ParticipantLinkCard({
                 {!slugError && (
                   <p className="text-xs text-muted-foreground">
                     {localUrlSlug ? (
-                      <>Your link will be: <span className="font-mono">{displayUrl}</span></>
+                      <>Your link will be: <span className="font-mono">{baseUrl}/s/{localUrlSlug}</span></>
                     ) : (
-                      <>Leave empty to use default: <span className="font-mono">/s/{studyCode}</span></>
+                      <>Leave empty to use default: <span className="font-mono">/s/{shareCode}</span></>
                     )}
                   </p>
                 )}

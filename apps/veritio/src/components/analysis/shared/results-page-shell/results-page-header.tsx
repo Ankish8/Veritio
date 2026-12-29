@@ -176,7 +176,7 @@ export function ResultsPageHeader({
           <MobilePanelToggle panelId="study-info" label="Open study info" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm">
+              <Button variant="ghost" size="icon-sm" aria-label="More actions">
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -201,8 +201,8 @@ export function ResultsPageHeader({
           </DropdownMenu>
         </div>
 
-        {/* Tablet: Icon-only buttons */}
-        <div className="hidden sm:flex lg:hidden items-center gap-1">
+        {/* Tablet, or next to an open side panel: Icon-only buttons */}
+        <div className="hidden sm:flex @3xl/header:hidden items-center gap-1">
           {/* Real-time presence indicators */}
           <div className="flex items-center gap-1 mr-1">
             <SyncStatusIndicator size="sm" showUserCount={false} />
@@ -247,7 +247,7 @@ export function ResultsPageHeader({
         </div>
 
         {/* Desktop: Subtle icon buttons */}
-        <div className="hidden lg:flex items-center gap-2">
+        <div className="hidden @3xl/header:flex items-center gap-2">
           {/* Real-time presence indicators */}
           <div className="flex items-center gap-2 mr-2">
             <SyncStatusIndicator size="sm" showUserCount={false} />

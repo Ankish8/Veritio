@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import { Clock } from 'lucide-react'
+import { calculateBoxPlotStats } from '../lib/algorithms/statistics'
 
 interface TimeDisplayProps {
   avgMs: number
@@ -32,9 +33,8 @@ export function TimeDisplay({ avgMs, times }: TimeDisplayProps) {
 
     if (sortedTimes.length === 0) return { median: avgMs, min: 0, max: 0, hasRange: false, count: 0 }
 
-    const median = sortedTimes[Math.floor(sortedTimes.length / 2)]
     return {
-      median,
+      median: calculateBoxPlotStats(sortedTimes).median,
       min: sortedTimes[0],
       max: sortedTimes[sortedTimes.length - 1],
       hasRange: sortedTimes.length > 1,
@@ -81,12 +81,17 @@ export function TimeDisplay({ avgMs, times }: TimeDisplayProps) {
           {/* Track */}
           <div className="h-3 bg-gradient-to-r from-emerald-100 via-blue-100 to-amber-100 rounded-full" />
 
-          {/* Median marker */}
+          {/* Median marker. Its label stays within the track. */}
           <div
-            className="absolute top-0 flex flex-col items-center"
-            style={{ left: `${medianPosition}%`, transform: 'translateX(-50%)' }}
+            className="absolute top-0 -translate-x-1/2 text-xs font-medium text-primary"
+            style={{ left: `clamp(1.3rem, ${medianPosition}%, 100% - 1.3rem)` }}
           >
-            <div className="text-xs font-medium text-primary mb-1">median</div>
+            median
+          </div>
+          <div
+            className="absolute top-5 flex -translate-x-1/2 flex-col items-center"
+            style={{ left: `${medianPosition}%` }}
+          >
             <div className="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-primary" />
             <div className="w-1 h-3 bg-primary -mt-0.5" />
           </div>
@@ -99,8 +104,8 @@ export function TimeDisplay({ avgMs, times }: TimeDisplayProps) {
 
           {/* Labels */}
           <div className="flex justify-between mt-1">
-            <span className="text-xs font-medium text-emerald-600">{formatTime(timeStats.min)}</span>
-            <span className="text-xs font-medium text-amber-600">{formatTime(timeStats.max)}</span>
+            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{formatTime(timeStats.min)}</span>
+            <span className="text-xs font-medium text-amber-700 dark:text-amber-400">{formatTime(timeStats.max)}</span>
           </div>
         </div>
       )}

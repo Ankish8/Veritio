@@ -31,6 +31,7 @@ import {
   defaultActivityInstructionsSettings,
   OLD_CARD_SORT_DEFAULTS,
 } from "@/lib/study-flow/defaults";
+import { translateDefaults } from "@/lib/study-flow/translate-defaults";
 import type { PrototypeTestSettings } from "@veritio/study-types";
 import type { StudyFlowSettings } from "@veritio/study-types/study-flow-types";
 import type { BrandingSettings } from "@/components/builders/shared/types";
@@ -50,6 +51,7 @@ import {
   FirstClickActivity,
   FirstImpressionActivity,
   LiveWebsiteActivity,
+  AiInterviewActivity,
   LiveWebsiteMobileBlocker,
   getHasPracticeRound,
   shouldBlockMobile,
@@ -122,6 +124,8 @@ export function StudyPlayerClient({
     currentStep,
     participantId,
     sessionToken,
+    startError,
+    startSession,
     assignedVariantId,
     restoredProgress,
     isRestorationComplete,
@@ -168,11 +172,14 @@ export function StudyPlayerClient({
     initialPasswordRequired?.branding ||
     initialBranding) as BrandingSettings | null | undefined;
 
+  // It closed while they were on the first pages. An interview says so itself.
+  const hasClosed = startError === 403 && study?.study_type !== "ai_interview";
+
   // Error state - check BEFORE loading to ensure errors are shown immediately
-  if (error && !isPasswordError) {
+  if ((error && !isPasswordError) || hasClosed) {
     return (
       <ParticipantAppearance branding={availableBranding}>
-        <StudyErrorState message={error} />
+        <StudyErrorState message={error ?? undefined} />
       </ParticipantAppearance>
     );
   }
@@ -190,8 +197,9 @@ export function StudyPlayerClient({
     );
   }
 
-  // Loading states (only show if no error)
-  if (isLoading || (restoredProgress && !isRestorationComplete)) {
+  // Loading states (only show if no error). Without a study there is nothing to
+  // restore yet: a protected one has to ask for its password first.
+  if (isLoading || (study && restoredProgress && !isRestorationComplete)) {
     return (
       staticWelcome ?? (
         <ParticipantAppearance branding={availableBranding}>
@@ -243,18 +251,14 @@ export function StudyPlayerClient({
       ? (study.settings as Record<string, unknown>)
       : {};
 
-  const flowSettings = migrateToStudyFlowSettings(
-    study.welcome_message,
-    study.thank_you_message,
-    rawSettings.studyFlow as Partial<StudyFlowSettings> | undefined,
-    study.study_type as
-      | "card_sort"
-      | "tree_test"
-      | "survey"
-      | "prototype_test"
-      | "first_click"
-      | "first_impression"
-      | "live_website_test",
+  const flowSettings = translateDefaults(
+    migrateToStudyFlowSettings(
+      study.welcome_message,
+      study.thank_you_message,
+      rawSettings.studyFlow as Partial<StudyFlowSettings> | undefined,
+      study.study_type as Parameters<typeof migrateToStudyFlowSettings>[3],
+    ),
+    messages,
   );
 
   // Force instructions for activity-based study types (not survey)
@@ -310,6 +314,7 @@ export function StudyPlayerClient({
     isPreviewMode,
     welcomePrerendered: !!ssrWelcome,
     previewFrom,
+    restoredProgress: isPreviewMode ? null : restoredProgress,
   };
 
   // Inside the device-emulation iframe the banner is rendered by the outer
@@ -522,6 +527,33 @@ export function StudyPlayerClient({
       );
     }
 
+    // AI Interview Player
+    if (study.study_type === "ai_interview") {
+      return (
+        <IncentiveProvider
+          config={incentiveConfig ?? null}
+          isWidgetParticipant={isWidgetParticipant}
+        >
+          <StudyTranslationsProvider locale={locale} messages={messages}>
+            {previewBanner}
+            <StudyFlowPlayer
+              {...commonFlowProps}
+              studyType="ai_interview"
+              preStudyQuestions={study.pre_study_questions || []}
+              postStudyQuestions={study.post_study_questions || []}
+              interview={study.interview}
+            >
+              <AiInterviewActivity
+                {...activityProps}
+                sessionError={startError}
+                onStartSession={startSession}
+              />
+            </StudyFlowPlayer>
+          </StudyTranslationsProvider>
+        </IncentiveProvider>
+      );
+    }
+
     // Unknown study type fallback
     return (
       <StudyTranslationsProvider locale={locale} messages={messages}>
@@ -574,6 +606,7 @@ export function StudyPlayerClient({
       "first_click",
       "first_impression",
       "live_website_test",
+      "ai_interview",
     ].includes(study.study_type) &&
     !(
       study.study_type === "live_website_test" && shouldBlockMobile(rawSettings)

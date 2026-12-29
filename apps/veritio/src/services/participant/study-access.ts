@@ -1,8 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@veritio/study-types'
+import { withoutPrivateNotes } from '../../lib/ai-interview/private-notes'
 import { getMotiaSupabaseClient } from '../../lib/supabase/motia-client'
 import { assignVariant, getABTestsForStudy } from '../ab-test-service'
 import { sanitizeLiveWebsiteTasks } from '../snippet/sanitize-task-instructions'
+import { getInterviewSummary } from '../ai-interview/guide'
 import type { StudyForParticipation, StudyPasswordRequired, ServiceResult, StudyStatusForError } from './types'
 import { getStudyStatusErrorMessage } from './types'
 
@@ -51,6 +53,7 @@ export async function getStudyByShareCode(
       language,
       response_prevention_settings,
       session_recording_settings,
+      user_id,
       password
     `.replace(/\s+/g, '')
     )
@@ -82,6 +85,7 @@ export async function getStudyByShareCode(
           study_id: studyBasic.id,
           title: studyBasic.title,
           branding: studyBasic.branding || {},
+          language: studyBasic.language ?? null,
         } as StudyPasswordRequired,
         error: null,
       }
@@ -99,7 +103,26 @@ export async function getStudyByShareCode(
     }
   }
 
-  const studyType = studyBasic.study_type as 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  const studyType = studyBasic.study_type as 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
+
+  // Only the length and the language. The guide itself never leaves the server.
+  const interview = studyType === 'ai_interview'
+    ? await getInterviewSummary(supabase, { id: studyBasic.id, ownerId: studyBasic.user_id }, preview)
+    : null
+  if (studyType === 'ai_interview' && !interview) {
+    return {
+      data: null,
+      // To participants it is paused. Whoever tries it out has to know why it does not open.
+      error: new Error(
+        preview ? 'The account that owns this study needs access to AI interviews first.' : getStudyStatusErrorMessage('paused')
+      ),
+      failureContext: {
+        studyId: studyBasic.id,
+        title: studyBasic.title,
+        branding: studyBasic.branding || {},
+      },
+    }
+  }
 
   // These came back as nested selects (`cards(*)`, `tree_nodes(*)`, …) on the
   // removed second studies query. They are plain study_id lookups, so they now
@@ -263,10 +286,11 @@ export async function getStudyByShareCode(
 
   const liveWebsiteTasks = sanitizeLiveWebsiteTasks(liveWebsiteTasksResult.data || [])
 
-  // SECURITY: drop `password` — everything below is serialized to the client.
-  const { password: _studyPassword, ...studyColumns } = studyBasic
+  // SECURITY: drop `password` and the owner — everything below is serialized to the client.
+  const { password: _studyPassword, user_id: _ownerId, ...studyColumns } = studyBasic
   const study = {
-    ...studyColumns,
+    ...withoutPrivateNotes({ ...studyColumns, study_type: studyType }),
+    ...(interview && { interview }),
     cards: cardsResult.data || [],
     categories: categoriesResult.data || [],
     tree_nodes: treeNodesResult.data || [],

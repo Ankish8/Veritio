@@ -68,29 +68,35 @@ export const handler = async (input: StudyCreatedEvent, { logger, enqueue }: Eve
             widgetPosition: 'bottom-right',
             blockBeforeStart: true,
           }
+        case 'first_click':
+        case 'first_impression':
+        case 'ai_interview':
+          return null
       }
     }
 
     const defaultSettings = getDefaultSettings()
 
-    // Fetch existing settings (may include initial_settings from creation)
-    const { data: existingStudy } = await supabase
-      .from('studies')
-      .select('settings')
-      .eq('id', data.studyId)
-      .single()
+    if (defaultSettings) {
+      // Fetch existing settings (may include initial_settings from creation)
+      const { data: existingStudy } = await supabase
+        .from('studies')
+        .select('settings')
+        .eq('id', data.studyId)
+        .single()
 
-    const existingSettings = (existingStudy?.settings as Record<string, unknown>) || {}
-    // Merge: event defaults as base, existing creation-time overrides persist
-    const mergedSettings = { ...defaultSettings, ...existingSettings }
-    const canonicalSettings = data.studyType === 'live_website_test'
-      ? ensureLiveWebsiteSnippetId(mergedSettings)
-      : mergedSettings
+      const existingSettings = (existingStudy?.settings as Record<string, unknown>) || {}
+      // Merge: event defaults as base, existing creation-time overrides persist
+      const mergedSettings = { ...defaultSettings, ...existingSettings }
+      const canonicalSettings = data.studyType === 'live_website_test'
+        ? ensureLiveWebsiteSnippetId(mergedSettings)
+        : mergedSettings
 
-    await supabase
-      .from('studies')
-      .update({ settings: canonicalSettings })
-      .eq('id', data.studyId)
+      await supabase
+        .from('studies')
+        .update({ settings: canonicalSettings })
+        .eq('id', data.studyId)
+    }
 
     logger.info(`Study ${data.studyId} initialized with ${data.studyType} defaults`)
 

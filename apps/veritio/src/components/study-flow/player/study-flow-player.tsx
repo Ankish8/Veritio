@@ -11,15 +11,23 @@ import {
   useStudyId,
   useResponses,
   useCurrentQuestionIndex,
+  useActivityComplete,
   useEarlyEndConfig,
   usePlayerActions,
 } from "@/stores/study-flow-player";
 import type {
+  FlowStep,
+  ResponseValue,
   StudyFlowSettings,
   StudyFlowQuestion,
 } from "@veritio/study-types/study-flow-types";
 import type { BrandingSettings } from "@/components/builders/shared/types";
 import type { SurveyRule } from "@/lib/supabase/survey-rules-types";
+import {
+  clearSavedProgress,
+  type SavedProgress,
+} from "@/hooks/use-progress-restoration";
+import type { InterviewSummary } from "@/lib/ai-interview/types";
 import { Button } from "@/components/ui/button";
 import { WelcomeStep } from "./steps/welcome-step";
 import { AgreementStep } from "./steps/agreement-step";
@@ -34,6 +42,7 @@ import { ClosedStep } from "./steps/closed-step";
 import { EarlySurveyEndStep } from "./steps/early-survey-end-step";
 import { SaveProgressDialog } from "./save-progress-dialog";
 import type { PreviewFromTarget } from "@/lib/study-flow/preview-from";
+import { safeStorage } from "@/lib/utils/safe-storage";
 
 // LocalStorage key for saving progress
 const PROGRESS_KEY_PREFIX = "survey_progress_";
@@ -56,7 +65,8 @@ interface StudyFlowPlayerProps {
     | "prototype_test"
     | "first_click"
     | "first_impression"
-    | "live_website_test";
+    | "live_website_test"
+    | "ai_interview";
   settings: StudyFlowSettings;
   screeningQuestions: StudyFlowQuestion[];
   preStudyQuestions: StudyFlowQuestion[];
@@ -79,6 +89,10 @@ interface StudyFlowPlayerProps {
    *  must render without entrance animations so the swap is invisible. */
   welcomePrerendered?: boolean;
   previewFrom?: PreviewFromTarget | null;
+  /** Where someone left off before they reloaded the page. */
+  restoredProgress?: SavedProgress | null;
+  /** For the start screen of an AI interview. */
+  interview?: InterviewSummary;
 }
 
 // Page transition animations are handled by CSS via StepTransition component
@@ -104,19 +118,26 @@ export function StudyFlowPlayer({
   hasPracticeRound = false,
   welcomePrerendered = false,
   previewFrom = null,
+  restoredProgress = null,
+  interview,
 }: StudyFlowPlayerProps) {
   // PERFORMANCE: Use granular selectors - each only triggers re-renders when its value changes
   const currentStep = useCurrentStep();
   const storedStudyId = useStudyId();
   const responses = useResponses();
   const currentQuestionIndex = useCurrentQuestionIndex();
+  const activityComplete = useActivityComplete();
   const earlyEndConfig = useEarlyEndConfig();
+  const demographicData = useStudyFlowPlayerStore(
+    (s) => s.participantDemographicData,
+  );
 
   // Actions are stable references (don't cause re-renders)
   const { nextStep: _nextStep, getResponsesForSubmission } = usePlayerActions();
 
   // Initialize still needs direct store access for the initialize function
   const initialize = useStudyFlowPlayerStore((s) => s.initialize);
+  const restoreFromSaved = useStudyFlowPlayerStore((s) => s.restoreFromSaved);
 
   // Save progress dialog state
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
@@ -142,11 +163,13 @@ export function StudyFlowPlayer({
 
     const progressData = {
       studyId,
+      studyType,
       participantId,
       sessionToken,
       currentStep,
       currentQuestionIndex,
       responses: responsesArray,
+      demographicData,
       lastSaved: Date.now(),
       expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
     };
@@ -157,12 +180,14 @@ export function StudyFlowPlayer({
     );
   }, [
     studyId,
+    studyType,
     studyCode,
     participantId,
     sessionToken,
     currentStep,
     currentQuestionIndex,
     responses,
+    demographicData,
   ]);
 
   // Get resume link via API (saves progress to server for cross-device resume)
@@ -189,6 +214,7 @@ export function StudyFlowPlayer({
       currentStep,
       currentQuestionIndex,
       responses: responsesArray,
+      demographicData,
     };
 
     const response = await fetch(`/api/participate/${studyCode}/resume-token`, {
@@ -211,6 +237,7 @@ export function StudyFlowPlayer({
     currentStep,
     currentQuestionIndex,
     responses,
+    demographicData,
   ]);
 
   // Track if we've initialized for this study
@@ -246,6 +273,18 @@ export function StudyFlowPlayer({
         initialRules,
         previewFrom,
       });
+      // Initializing goes back to the first step, so this has to come after it.
+      if (restoredProgress) {
+        restoreFromSaved(
+          restoredProgress.currentStep as FlowStep,
+          restoredProgress.currentQuestionIndex,
+          restoredProgress.responses as Array<{
+            questionId: string;
+            value: ResponseValue;
+          }>,
+          restoredProgress.demographicData,
+        );
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyId, storedStudyId, previewFrom]); // Also depend on storedStudyId to detect resets
@@ -272,17 +311,19 @@ export function StudyFlowPlayer({
 
     const progressData = {
       studyId,
+      studyType,
       participantId,
       sessionToken,
       currentStep,
       currentQuestionIndex,
       responses: responsesArray,
+      demographicData,
       lastSaved: Date.now(),
       expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
     };
 
     // Save to localStorage
-    localStorage.setItem(
+    safeStorage.setItem(
       `${PROGRESS_KEY_PREFIX}${studyCode}_${participantId}`,
       JSON.stringify(progressData),
     );
@@ -295,44 +336,69 @@ export function StudyFlowPlayer({
     currentStep,
     currentQuestionIndex,
     responses,
+    demographicData,
   ]);
 
-  // Submit responses when leaving question steps
-  const submitResponses = async () => {
-    const responses = getResponsesForSubmission();
-    if (responses.length === 0 || isPreviewMode) return true;
-
+  // Submit responses when leaving question steps. False means it may still work later.
+  const submitResponses = async (): Promise<boolean> => {
+    if (isPreviewMode) return true;
     if (!sessionToken) return false;
 
+    const responses = getResponsesForSubmission();
+    if (responses.length === 0) return true;
+
+    const body = JSON.stringify({ responses });
     try {
-      const response = await fetch(`/api/studies/${studyId}/flow-responses`, {
+      const { status } = await fetch(`/api/studies/${studyId}/flow-responses`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "X-Session-Token": sessionToken,
         },
-        body: JSON.stringify({ responses }),
+        body,
+        // Goes through even if they close the page. Browsers allow 64 KB for this.
+        keepalive: body.length < 20_000,
+        signal: AbortSignal.timeout(15_000),
       });
-      return response.ok;
+      // What the server turns down once, it turns down again. But while it restarts, every address gives a 404.
+      return status < 500 && ![404, 408, 429].includes(status);
     } catch {
-      // Keep the participant uncompleted rather than recording completion without answers.
       return false;
     }
   };
 
-  // Handle flow completion
-  const handleFlowComplete = async () => {
+  const submitWithRetries = async (): Promise<boolean> => {
+    for (const pause of [1_000, 3_000]) {
+      if (await submitResponses()) return true;
+      await new Promise((resolve) => setTimeout(resolve, pause));
+    }
+    return submitResponses();
+  };
+
+  // People count as soon as the activity is over, and some leave right there.
+  // The thank-you page sends the answers itself.
+  useEffect(() => {
+    if (activityComplete && currentStep !== "thank_you")
+      void submitWithRetries();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activityComplete]);
+
+  // Handle flow completion. False when the answers could not be saved.
+  const handleFlowComplete = async (): Promise<boolean> => {
     if (studyType === "survey") {
-      const completed = await onFlowComplete();
-      if (completed === false) {
-        await submitResponses();
+      if ((await onFlowComplete()) === false) {
+        if (!(await submitWithRetries())) return false;
+        // The server may only have been away for a moment. A refusal stays one.
+        await onFlowComplete();
       }
-      return;
+    } else {
+      if (!(await submitWithRetries())) return false;
+      await onFlowComplete();
     }
 
-    await submitResponses();
-    const completed = await onFlowComplete();
-    if (completed === false) return;
+    // Also after a refusal, so the next person on this device starts fresh.
+    if (studyCode && !isPreviewMode) clearSavedProgress(studyCode);
+    return true;
   };
 
   // Render current step
@@ -361,6 +427,7 @@ export function StudyFlowPlayer({
             key="instructions"
             studyType={studyType}
             hasPracticeRound={hasPracticeRound}
+            interview={interview}
           />
         );
       case "activity":
@@ -377,7 +444,8 @@ export function StudyFlowPlayer({
       case "post_study":
         return <QuestionsStep key="post_study" section="post_study" />;
       case "thank_you":
-        return <ThankYouStep key="thank_you" onComplete={handleFlowComplete} />;
+        // The session can arrive late, after a bad connection at the start. Then it saves again.
+        return <ThankYouStep key={`thank_you ${sessionToken}`} onComplete={handleFlowComplete} />;
       case "rejected":
         return <RejectionStep key="rejected" />;
       case "closed":
@@ -416,7 +484,7 @@ export function StudyFlowPlayer({
             onClick={() => setSaveDialogOpen(true)}
             aria-label="Save progress"
             title="Save progress"
-            className="bg-background/90 backdrop-blur-sm shadow-sm hover:bg-background max-sm:size-8 max-sm:px-0"
+            className="bg-background/90 backdrop-blur-sm shadow-sm hover:bg-background focus-visible:border-foreground max-sm:size-8 max-sm:px-0"
           >
             <Bookmark className="h-4 w-4 sm:mr-2" />
             <span className="max-sm:sr-only">Save Progress</span>

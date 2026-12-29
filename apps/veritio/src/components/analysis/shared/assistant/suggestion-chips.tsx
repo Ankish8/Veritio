@@ -62,6 +62,14 @@ const RESULTS_SUGGESTIONS: Record<string, string[]> = {
     'Are there any notable correlations?',
     'Which questions had the lowest completion rate?',
   ],
+  ai_interview: [
+    'What did people have in common?',
+    'Where did people disagree?',
+    'Which question got the richest answers?',
+    'Show me quotes about what is hard',
+    'What came up that I did not ask about?',
+    'Did anyone skip a question?',
+  ],
   _common: [
     'Summarize the key findings',
     'How many participants completed the study?',
@@ -121,6 +129,15 @@ const BUILDER_SUGGESTIONS: Record<string, string[]> = {
     'Help me reduce survey length',
     'Are my questions biased?',
     'Suggest better answer options',
+  ],
+  // The assistant can't write the interview guide yet
+  ai_interview: [
+    'How do I ask open questions?',
+    'How many interviews do I need?',
+    'Help me find the right participants',
+    'What should I ask before the interview?',
+    'Help me write the welcome message',
+    'What should I check before I launch?',
   ],
   _common: [
     'Review my study configuration',
@@ -280,6 +297,8 @@ function getBuilderSuggestionsForTab(studyType: string, activeTab: string, activ
         'Help me pick rating scales',
         'Should I randomize design order?',
       ]
+    case 'interview-guide':
+      return BUILDER_SUGGESTIONS.ai_interview
     case 'study-flow':
       return [
         'Help me set up the participant flow',

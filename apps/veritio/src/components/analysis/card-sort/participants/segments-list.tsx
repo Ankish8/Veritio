@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { useAuthFetch } from '@/hooks'
+import { useExcludedParticipants } from '@/hooks/analysis'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -83,7 +84,13 @@ export function SegmentsList({
     setSavedSegments,
     applySegment,
     clearSegment,
+    participantsIn,
   } = useSegment()
+  const { excludedIds } = useExcludedParticipants(studyId)
+  const members = useMemo(
+    () => new Map(savedSegments.map((segment) => [segment.id, [...participantsIn(segment)]])),
+    [savedSegments, participantsIn]
+  )
 
   const [createModalOpen, setCreateModalOpen] = useState(false)
   const [editingSegment, setEditingSegment] = useState<StudySegment | null>(null)
@@ -132,8 +139,9 @@ export function SegmentsList({
 
     const segment = await response.json()
     setSavedSegments(savedSegments.map((s) => (s.id === segment.id ? segment : s)))
+    if (activeSegmentId === segment.id) applySegment(segment.id)
     setEditingSegment(null)
-  }, [studyId, editingSegment, savedSegments, setSavedSegments, authFetch])
+  }, [studyId, editingSegment, savedSegments, setSavedSegments, activeSegmentId, applySegment, authFetch])
 
   const handleDeleteSegment = useCallback(async () => {
     if (!deletingSegment) return
@@ -220,7 +228,7 @@ export function SegmentsList({
         ) : (
           <>
             {/* Header with create button - only when segments exist */}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4">
               <p className="text-sm text-muted-foreground">
                 Create and manage saved participant segments for quick filtering.
               </p>
@@ -229,6 +237,7 @@ export function SegmentsList({
                 Create segment
               </Button>
             </div>
+          <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -260,14 +269,14 @@ export function SegmentsList({
                       </p>
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="min-w-48 whitespace-normal wrap-anywhere">
                     <span className="text-sm text-muted-foreground">
                       {formatConditions(segment)}
                     </span>
                   </TableCell>
                   <TableCell className="text-center">
                     <Badge variant="outline">
-                      {segment.participant_count ?? '-'}
+                      {members.get(segment.id)!.filter((id) => !excludedIds.has(id)).length}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -311,6 +320,7 @@ export function SegmentsList({
               ))}
             </TableBody>
           </Table>
+          </div>
           </>
         )}
       </div>

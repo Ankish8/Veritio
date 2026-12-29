@@ -49,7 +49,8 @@ export interface InitializeConfig {
     | "prototype_test"
     | "first_click"
     | "first_impression"
-    | "live_website_test";
+    | "live_website_test"
+    | "ai_interview";
   settings: StudyFlowSettings;
   screeningQuestions: StudyFlowQuestion[];
   preStudyQuestions: StudyFlowQuestion[];
@@ -76,6 +77,7 @@ export interface StudyFlowPlayerState {
     | "first_click"
     | "first_impression"
     | "live_website_test"
+    | "ai_interview"
     | null;
 
   // Flow configuration
@@ -132,6 +134,7 @@ export interface StudyFlowPlayerState {
     currentStep: FlowStep,
     currentQuestionIndex: number,
     responses: Array<{ questionId: string; value: ResponseValue }>,
+    demographicData?: ParticipantDemographicData | null,
   ) => void;
   initialize: (config: InitializeConfig) => void;
   reset: () => void;
@@ -263,6 +266,7 @@ export function getStepOrder(
     | "first_click"
     | "first_impression"
     | "live_website_test"
+    | "ai_interview"
     | null,
 ): FlowStep[] {
   if (studyType === "survey") return SURVEY_STEP_ORDER;

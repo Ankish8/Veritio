@@ -101,6 +101,7 @@ vi.mock('@veritio/ui/components/alert-dialog', () => {
 
 import {
   ParticipantsListBase,
+  type DialogHandlers,
   type RowHandlers,
 } from '@veritio/analysis-shared'
 
@@ -222,5 +223,87 @@ describe('ParticipantsListBase permanent deletion', () => {
       'Participants could not be deleted',
       { description: 'R2 unavailable' },
     )
+  })
+})
+
+describe('ParticipantsListBase with a list that changes', () => {
+  const people = ['Ada', 'Ben', 'Cleo', 'Dora'].map((name) => ({ id: name, name }))
+  let container: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    container = document.createElement('div')
+    document.body.appendChild(container)
+    root = createRoot(container)
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    document.body.innerHTML = ''
+  })
+
+  async function show(items: TestParticipant[], onBulkExclusionChange = vi.fn()) {
+    await act(async () => {
+      root.render(
+        <ParticipantsListBase<TestParticipant>
+          items={items}
+          getParticipantId={({ id }) => id}
+          isExcluded={() => false}
+          onBulkExclusionChange={onBulkExclusionChange}
+          renderColumns={() => <div>Participant</div>}
+          renderRow={({ name }: TestParticipant, _index: number, { onClick, onToggleSelect }: RowHandlers) => (
+            <div>
+              <button onClick={onClick}>Open {name}</button>
+              <button onClick={onToggleSelect}>Tick {name}</button>
+            </div>
+          )}
+          renderDetailDialog={(item: TestParticipant | null, _index: number, { onNavigate, canNavigateNext }: DialogHandlers) =>
+            item && (
+              <aside>
+                <p>{item.name}</p>
+                <button disabled={!canNavigateNext} onClick={() => onNavigate('next')}>Next person</button>
+              </aside>
+            )
+          }
+        />
+      )
+    })
+  }
+
+  async function press(name: string) {
+    await act(async () => [...container.querySelectorAll('button')].find(({ textContent }) => textContent?.trim() === name)!.click())
+  }
+
+  const openPerson = () => container.querySelector('aside p')?.textContent
+
+  it('goes on with the next person after the open one left the list', async () => {
+    await show(people)
+    await press('Open Ben')
+    await show(people.filter(({ name }) => name !== 'Ben'))
+    expect(openPerson()).toBe('Ben')
+
+    await press('Next person')
+    expect(openPerson()).toBe('Cleo')
+  })
+
+  it('goes on with the next person after someone new came in above', async () => {
+    await show(people)
+    await press('Open Ben')
+    await show([{ id: 'Zoe', name: 'Zoe' }, ...people])
+
+    await press('Next person')
+    expect(openPerson()).toBe('Cleo')
+  })
+
+  it('does not exclude people who are ticked but hidden by a filter', async () => {
+    const exclude = vi.fn()
+    await show(people, exclude)
+    await press('Tick Ada')
+    await press('Tick Cleo')
+    await show(people.filter(({ name }) => name !== 'Ada'), exclude)
+    expect(container.textContent).toContain('1 selected')
+
+    await press('Exclude')
+    expect(exclude).toHaveBeenCalledWith(['Cleo'], true)
   })
 })

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useCallback, ReactNode } from 'react'
+import { useState, useRef, useCallback, useEffect, ReactNode } from 'react'
 import { useFloatingActionBar } from '@/components/analysis/shared/floating-action-bar/FloatingActionBarContext'
 import type { DialogHandlers } from '@/components/analysis/shared'
 
@@ -29,7 +29,7 @@ export function useParticipantDetailPanel<T>(
   options: UseParticipantDetailPanelOptions = {}
 ): UseParticipantDetailPanelReturn<T> {
   const { onPanelClosed } = options
-  const { openDynamicPanel, closePanel: closeFabPanel } = useFloatingActionBar()
+  const { activePanel, openDynamicPanel, closePanel: closeFabPanel } = useFloatingActionBar()
 
   // Track the selected participant for panel updates
   const [panelState, setPanelState] = useState<PanelRenderState<T> | null>(null)
@@ -39,6 +39,17 @@ export function useParticipantDetailPanel<T>(
 
   // Track previous row ID to detect actual changes (not just re-renders)
   const prevRowIdRef = useRef<string | null>(null)
+
+  // The handlers in the panel are from when it was opened. By now other people may be excluded.
+  const handlersRef = useRef<DialogHandlers | null>(null)
+
+  // On a phone, tapping next to the sheet closes it without the list knowing.
+  // The next tap on the same participant would then only deselect them.
+  const wasOpenRef = useRef(false)
+  useEffect(() => {
+    if (wasOpenRef.current && activePanel === null) panelState?.handlers.onClose()
+    wasOpenRef.current = activePanel === 'participant-detail'
+  }, [activePanel, panelState])
 
   // Close handler - stable reference that coordinates all state
   const closePanel = useCallback(() => {
@@ -83,7 +94,11 @@ export function useParticipantDetailPanel<T>(
         return null
       }
 
+      handlersRef.current = handlers
       const newRowId = getRowId(row)
+
+      // The list lets go of the participant while the panel closes. Without this, the next tap on them would do nothing.
+      if (isClosingRef.current && !row) prevRowIdRef.current = null
 
       // Only update state if the row actually changed
       if (newRowId !== prevRowIdRef.current && !isClosingRef.current) {
@@ -92,7 +107,11 @@ export function useParticipantDetailPanel<T>(
         // Use microtask to batch with React's updates
         queueMicrotask(() => {
           if (row) {
-            setPanelState({ row, handlers })
+            const onToggleExclude = handlers.onToggleExclude && ((participantId: string, exclude: boolean) => {
+              handlersRef.current?.onToggleExclude?.(participantId, exclude)
+              setPanelState((open) => open && { ...open, row: { ...open.row, isExcluded: exclude } })
+            })
+            setPanelState({ row, handlers: { ...handlers, onToggleExclude } })
           } else {
             // Row is null - close the panel entirely
             setPanelState(null)

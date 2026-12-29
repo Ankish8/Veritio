@@ -19,7 +19,8 @@
     "EMAIL_*",
     "R2_*",
     "DEEPGRAM_*",
-    "DEEPL_*"
+    "DEEPL_*",
+    "INTERVIEW_AI_*"
   ],
   "tasks": {
     "build": {

@@ -42,6 +42,8 @@ export interface ClosingRuleCardProps {
   onDateChange: (date: string | undefined) => void
   onMaxParticipantsChange: (max: number | undefined) => void
   isReadOnly: boolean
+  /** False for study types that can't be recorded */
+  hasRecordings: boolean
 }
 
 /** Both close date and participant limit are mandatory to prevent abandoned studies. */
@@ -51,6 +53,7 @@ export const ClosingRuleCard = memo(function ClosingRuleCard({
   onDateChange,
   onMaxParticipantsChange,
   isReadOnly,
+  hasRecordings,
 }: ClosingRuleCardProps) {
   // Ensure type is always 'both' (mandatory)
   // This migrates legacy studies with 'none', 'date', or 'participant_count'
@@ -154,21 +157,23 @@ export const ClosingRuleCard = memo(function ClosingRuleCard({
             className="w-full"
           />
           <p className="text-xs text-muted-foreground">
-            Study closes in {daysUntilClose} day{daysUntilClose !== 1 ? 's' : ''} (max {MAX_CLOSE_DATE_DAYS} days from launch)
+            {daysUntilClose > 0 ? `Study closes in ${daysUntilClose} day${daysUntilClose !== 1 ? 's' : ''}` : 'This date has passed'} (max {MAX_CLOSE_DATE_DAYS} days from launch)
           </p>
         </div>
 
         {/* Info about retention */}
-        <div className="flex items-start gap-2 rounded-md bg-muted/50 p-3 text-xs text-muted-foreground">
-          <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-          <div>
-            <p className="font-medium text-foreground">Recording Retention</p>
-            <p className="mt-1">
-              Session recordings are automatically deleted {RECORDING_RETENTION_DAYS} days after a study becomes inactive
-              ({INACTIVE_NO_RESPONSE_DAYS} days without responses + {INACTIVE_NOT_VIEWED_DAYS} days without being viewed). Study data and analytics are preserved.
-            </p>
+        {hasRecordings && (
+          <div className="flex items-start gap-2 rounded-md bg-muted/50 p-3 text-xs text-muted-foreground">
+            <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+            <div>
+              <p className="font-medium text-foreground">Recording Retention</p>
+              <p className="mt-1">
+                Session recordings are automatically deleted {RECORDING_RETENTION_DAYS} days after a study becomes inactive
+                ({INACTIVE_NO_RESPONSE_DAYS} days without responses + {INACTIVE_NOT_VIEWED_DAYS} days without being viewed). Study data and analytics are preserved.
+              </p>
+            </div>
           </div>
-        </div>
+        )}
       </CardContent>
     </Card>
   )

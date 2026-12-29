@@ -83,28 +83,28 @@ export function StudyNavigationHeader({
   ]
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex min-w-0 items-center gap-4">
       {/* Left: Back button + Study name + Status */}
       <div className="flex items-center gap-3 min-w-0">
         <Button
           asChild
           variant="ghost"
           size="icon-sm"
-          className="flex-shrink-0"
+          className="flex-shrink-0 focus-visible:bg-accent"
         >
-          <Link href={`/projects/${projectId}`}>
+          <Link href={`/projects/${projectId}`} aria-label="Back to project">
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
-        <span className="font-medium text-foreground truncate max-w-[15ch] sm:max-w-[20ch] lg:max-w-[30ch]">
+        <h1 className="font-medium text-foreground truncate max-w-[15ch] sm:max-w-[20ch] lg:max-w-[30ch]">
           {studyTitle}
-        </span>
+        </h1>
         <StatusIndicator status={effectiveStatus} />
       </div>
 
-      {/* Center: Step navigation - absolutely positioned to center in header */}
+      {/* Step navigation: in the middle of a wide header, next to the title when a side panel or a small screen leaves less room */}
       <nav
-        className="hidden md:flex items-center gap-2 absolute left-1/2 -translate-x-1/2"
+        className="hidden shrink-0 items-center gap-2 @max-5xl/header:ml-2 md:@xl/header:flex @5xl/header:absolute @5xl/header:left-1/2 @5xl/header:-translate-x-1/2"
         aria-label="Study workflow steps"
       >
         {steps.map((step, index) => {
@@ -119,7 +119,7 @@ export function StudyNavigationHeader({
                   href={step.href}
                   className={cn(
                     'text-sm font-medium transition-colors',
-                    'hover:text-foreground',
+                    'hover:text-foreground focus-visible:text-foreground',
                     'text-muted-foreground'
                   )}
                 >
@@ -155,18 +155,18 @@ export function StudyNavigationHeader({
 function StatusIndicator({ status }: { status: string }) {
   if (status === 'active') {
     return (
-      <span className="ml-2 inline-flex items-center gap-1 text-xs text-green-600 font-medium flex-shrink-0">
+      <span className="ml-2 inline-flex items-center gap-1 text-xs text-green-700 font-medium flex-shrink-0">
         <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-        <span className="hidden sm:inline">Live</span>
+        <span className="@max-3xl/header:sr-only">Live</span>
       </span>
     )
   }
 
   if (status === 'paused') {
     return (
-      <span className="ml-2 inline-flex items-center gap-1 text-xs text-yellow-600 font-medium flex-shrink-0">
+      <span className="ml-2 inline-flex items-center gap-1 text-xs text-yellow-700 font-medium flex-shrink-0">
         <span className="h-1.5 w-1.5 rounded-full bg-yellow-500" />
-        <span className="hidden sm:inline">Paused</span>
+        <span className="@max-3xl/header:sr-only">Paused</span>
       </span>
     )
   }

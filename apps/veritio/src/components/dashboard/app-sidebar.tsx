@@ -184,7 +184,7 @@ export function AppSidebar({ isAdmin = false }: AppSidebarProps) {
         </div>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent role="navigation" aria-label="Main">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -234,37 +234,39 @@ export function AppSidebar({ isAdmin = false }: AppSidebarProps) {
 
               {/* Panel section — always expanded */}
               {!isExpanded ? (
-                <div className="relative mt-2 py-1.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.06] ring-1 ring-black/[0.06] dark:ring-white/[0.08]">
-                  {panelSubItems.map((subItem) => (
-                    <SidebarMenuItem key={subItem.title} className="relative">
-                      <SidebarMenuButton
-                        asChild
-                        isActive={isActive(subItem.url)}
-                        tooltip={
-                          subItem.title === "Participants" &&
-                          recentParticipantsCount > 0
-                            ? `${subItem.title} (${recentParticipantsCount} new)`
-                            : subItem.title
-                        }
-                      >
-                        <Link
-                          href={subItem.url}
-                          prefetch={true}
-                          onClick={closeMobileSidebar}
+                <li className="relative mt-2 py-1.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.06] ring-1 ring-black/[0.06] dark:ring-white/[0.08]">
+                  <ul role="list" aria-label="Panel">
+                    {panelSubItems.map((subItem) => (
+                      <SidebarMenuItem key={subItem.title} className="relative">
+                        <SidebarMenuButton
+                          asChild
+                          isActive={isActive(subItem.url)}
+                          tooltip={
+                            subItem.title === "Participants" &&
+                            recentParticipantsCount > 0
+                              ? `${subItem.title} (${recentParticipantsCount} new)`
+                              : subItem.title
+                          }
                         >
-                          <subItem.icon />
-                          <span>{subItem.title}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                      {subItem.title === "Participants" &&
-                        recentParticipantsCount > 0 && (
-                          <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] text-[12px] font-medium bg-sidebar-primary text-sidebar-primary-foreground rounded-full px-1">
-                            {formatBadgeCount(recentParticipantsCount)}
-                          </span>
-                        )}
-                    </SidebarMenuItem>
-                  ))}
-                </div>
+                          <Link
+                            href={subItem.url}
+                            prefetch={true}
+                            onClick={closeMobileSidebar}
+                          >
+                            <subItem.icon />
+                            <span>{subItem.title}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                        {subItem.title === "Participants" &&
+                          recentParticipantsCount > 0 && (
+                            <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] text-[12px] font-medium bg-sidebar-primary text-sidebar-primary-foreground rounded-full px-1">
+                              {formatBadgeCount(recentParticipantsCount)}
+                            </span>
+                          )}
+                      </SidebarMenuItem>
+                    ))}
+                  </ul>
+                </li>
               ) : (
                 <SidebarMenuItem>
                   <Collapsible defaultOpen className="group/collapsible">

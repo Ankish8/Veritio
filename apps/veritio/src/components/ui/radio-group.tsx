@@ -53,7 +53,7 @@ function RadioGroupItem({
         className
       )}
       style={{
-        borderColor: 'var(--style-border-muted, var(--border))',
+        borderColor: 'var(--style-text-secondary, var(--border))',
         backgroundColor: 'var(--style-input-bg, transparent)',
         ...style,
       }}

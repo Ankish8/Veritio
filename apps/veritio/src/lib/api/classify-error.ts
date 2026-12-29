@@ -1,3 +1,4 @@
+import { InterviewError } from '../../services/ai-interview/errors'
 import type { MotiaLogger } from '../motia/types'
 
 export type ErrorResponse = {
@@ -91,6 +92,11 @@ export function classifyError(
       status: 403,
       body: { error: error.message, code: error.code, requiredPlan: error.requiredPlan },
     }
+  }
+
+  // Its text is written for the person who gets it.
+  if (error instanceof InterviewError) {
+    return { status: error.status, body: { error: error.message, code: error.code } }
   }
 
   const rules = options?.extraRules

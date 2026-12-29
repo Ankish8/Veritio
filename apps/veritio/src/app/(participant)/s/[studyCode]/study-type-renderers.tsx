@@ -9,6 +9,7 @@ import {
   PrototypeTestPlayerSkeleton,
   FirstClickPlayerSkeleton,
 } from '@/components/dashboard/skeletons/player-skeletons'
+import { InterviewLoading } from '@/components/players/ai-interview/interview-frame'
 import type { ParticipantStudyData } from '@/hooks/use-participant-study'
 import type {
   TreeTestSettings,
@@ -23,11 +24,12 @@ import type { StudyFlowSettings } from '@veritio/study-types/study-flow-types'
 import type { ResponsePreventionData } from '@/hooks/use-response-prevention'
 import { getBrowserData } from '@/lib/browser-detection'
 import { PostTaskQuestionsScreen as RealPostTaskQuestionsScreen } from '@/components/players/shared/post-task-questions-screen'
+import { loadPlayer, playerChunkLoaders } from './use-chunk-preload'
 
 // PERFORMANCE: Dynamic imports for heavy player components
 const CardSortPlayer = dynamic(
   () =>
-    import('@/components/players/card-sort').then((mod) => ({
+    loadPlayer(playerChunkLoaders.card_sort).then((mod) => ({
       default: mod.CardSortPlayer,
     })),
   { loading: () => <CardSortPlayerSkeleton />, ssr: false },
@@ -35,7 +37,7 @@ const CardSortPlayer = dynamic(
 
 const TreeTestPlayer = dynamic(
   () =>
-    import('@/components/players/tree-test').then((mod) => ({
+    loadPlayer(playerChunkLoaders.tree_test).then((mod) => ({
       default: mod.TreeTestPlayer,
     })),
   { loading: () => <TreeTestPlayerSkeleton />, ssr: false },
@@ -43,7 +45,7 @@ const TreeTestPlayer = dynamic(
 
 const PrototypeTestPlayer = dynamic(
   () =>
-    import('@veritio/prototype-test/player').then((mod) => ({
+    loadPlayer(playerChunkLoaders.prototype_test).then((mod) => ({
       default: mod.PrototypeTestPlayer,
     })),
   { loading: () => <PrototypeTestPlayerSkeleton />, ssr: false },
@@ -51,7 +53,7 @@ const PrototypeTestPlayer = dynamic(
 
 const FirstClickPlayer = dynamic(
   () =>
-    import('@/components/players/first-click').then((mod) => ({
+    loadPlayer(playerChunkLoaders.first_click).then((mod) => ({
       default: mod.FirstClickPlayer,
     })),
   { loading: () => <FirstClickPlayerSkeleton />, ssr: false },
@@ -59,7 +61,7 @@ const FirstClickPlayer = dynamic(
 
 const FirstImpressionPlayer = dynamic(
   () =>
-    import('@/components/players/first-impression').then((mod) => ({
+    loadPlayer(playerChunkLoaders.first_impression).then((mod) => ({
       default: mod.FirstImpressionPlayer,
     })),
   { loading: () => <FirstClickPlayerSkeleton />, ssr: false }, // Reuse skeleton
@@ -67,10 +69,18 @@ const FirstImpressionPlayer = dynamic(
 
 const LiveWebsitePlayer = dynamic(
   () =>
-    import('@/components/players/live-website').then((mod) => ({
+    loadPlayer(playerChunkLoaders.live_website_test).then((mod) => ({
       default: mod.LiveWebsitePlayer,
     })),
   { loading: () => <FirstClickPlayerSkeleton />, ssr: false },
+)
+
+const AiInterviewPlayer = dynamic(
+  () =>
+    loadPlayer(playerChunkLoaders.ai_interview).then((mod) => ({
+      default: mod.AiInterviewPlayer,
+    })),
+  { loading: () => <InterviewLoading />, ssr: false },
 )
 
 // Lightweight preloader for Figma (loads eagerly, not dynamically)
@@ -537,5 +547,40 @@ export function getEffectiveVariantId(
     (isPreviewMode && (rawSettings.abTestingEnabled as boolean) && study.live_website_variants?.length
       ? study.live_website_variants[0].id
       : null)
+  )
+}
+
+// ── AI Interview ───────────────────────────────────────────────
+
+export interface AiInterviewActivityProps extends StudyActivityRendererProps {
+  sessionError: number | null
+  onStartSession: () => void
+}
+
+export function AiInterviewActivity({
+  study,
+  studyCode,
+  currentStep,
+  sessionToken,
+  sessionError,
+  isPreviewMode,
+  preventionData,
+  participantDemographicData,
+  onStartSession,
+  onActivityComplete,
+}: AiInterviewActivityProps) {
+  if (currentStep !== 'activity') return null
+
+  return (
+    <AiInterviewPlayer
+      studyId={study.id}
+      studyCode={studyCode}
+      isPreview={isPreviewMode}
+      sessionToken={sessionToken}
+      sessionError={sessionError}
+      onStartSession={onStartSession}
+      participant={{ demographicData: participantDemographicData, preventionData }}
+      onComplete={onActivityComplete}
+    />
   )
 }

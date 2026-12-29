@@ -6,6 +6,7 @@ import { errorHandlerMiddleware } from '../../../middlewares/error-handler.middl
 import { getMotiaSupabaseClient } from '../../../lib/supabase/motia-client'
 import { getUserAiOverrides } from '../../../services/user-ai-config-service'
 import { hasOwnOpenAiKey, openAiKeyRequiredResponse } from '../../../services/assistant/byok'
+import { INTERVIEW_REFUSALS } from '../../../services/assistant/interview-setup'
 import { classifyError } from '../../../lib/api/classify-error'
 import { getOrgIdForStudy, assertFeature } from '../../../services/entitlements-service'
 import type { ApiRequest, ApiHandlerContext } from '../../../lib/motia/types'
@@ -39,6 +40,19 @@ export const handler = async (
 
   const supabase = getMotiaSupabaseClient()
 
+  const { data: study, error: studyError } = await supabase
+    .from('studies')
+    .select('id, study_type, title')
+    .eq('id', studyId)
+    .single()
+
+  if (studyError || !study) {
+    return { status: 404, body: { error: 'Study not found' } }
+  }
+  if (study.study_type === 'ai_interview') {
+    return { status: 400, body: { error: INTERVIEW_REFUSALS.insights } }
+  }
+
   // Insights reports run on OpenAI with the requesting user's own key.
   if (!hasOwnOpenAiKey(await getUserAiOverrides(supabase, userId))) return openAiKeyRequiredResponse()
 
@@ -59,17 +73,6 @@ export const handler = async (
         body: { reportId: (existing as any).id, status: 'processing', progress: (existing as any).progress },
       }
     }
-  }
-
-  // Get study type and current participant count
-  const { data: study, error: studyError } = await supabase
-    .from('studies')
-    .select('id, study_type, title')
-    .eq('id', studyId)
-    .single()
-
-  if (studyError || !study) {
-    return { status: 404, body: { error: 'Study not found' } }
   }
 
   // Plan gate: AI insights require Pro or Team.

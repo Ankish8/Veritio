@@ -26,7 +26,8 @@ import { executeBuilderTool } from '../../services/assistant/builder-tools'
 import { EntitlementError } from '../../lib/api/classify-error'
 import { invalidInput, planRequired, noAccess, ToolError } from '../authz/errors'
 import type { ToolDefinition } from '../authz/define-tool'
-import { studyTypeSchema, uuid, responseFormat } from '../schemas/common'
+import { newStudyTypeSchema, uuid, responseFormat } from '../schemas/common'
+import { assertInterviewCanLaunch, mapEntitlement } from './_shared'
 
 /** Services signal failure by returning `{ error }`; translate to a ToolError. */
 function rethrow(error: Error | null, resource = 'study'): void {
@@ -53,7 +54,7 @@ export const studyCreate: ToolDefinition = {
   inputSchema: z.object({
     project_id: uuid('project'),
     title: z.string().min(1).max(255).describe('Human-readable study name.'),
-    study_type: studyTypeSchema,
+    study_type: newStudyTypeSchema,
     description: z.string().max(2000).nullish().describe('Optional internal description.'),
   }),
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -201,6 +202,7 @@ export const studyLaunch: ToolDefinition = {
      * user ends up with a live study participants cannot complete. So the check
      * runs here, and skipping it has to be asked for explicitly.
      */
+    await assertInterviewCanLaunch(ctx.supabase, a.study_id)
     if (!a.override_validation) {
       const readiness = await executeBuilderTool('check_launch_readiness', {}, {
         supabase: ctx.supabase,
@@ -286,7 +288,7 @@ export const studyDuplicate: ToolDefinition = {
   name: 'study_duplicate',
   title: 'Duplicate a study',
   description:
-    'Copy a study`s whole setup - cards, categories, tree, tasks, flow questions, settings and branding - ' +
+    'Copy a study`s whole setup - cards, categories, tree, tasks, interview guide, flow questions, settings and branding - ' +
     'into a new draft. Responses are never copied and the copy gets its own participation URL. Use this to ' +
     'run a second round of the same study, or to fork a design before changing it.',
   feature: 'studies',
@@ -299,7 +301,7 @@ export const studyDuplicate: ToolDefinition = {
   resource: { kind: 'study', argKey: 'study_id', role: 'manager' },
   handler: async (args, ctx) => {
     const a = args as { study_id: string; title?: string }
-    const shell = await createStudyDuplicateShell(ctx.supabase, a.study_id, a.title)
+    const shell = await mapEntitlement(() => createStudyDuplicateShell(ctx.supabase, a.study_id, a.title))
     const copied = await duplicateStudyContent(ctx.supabase, {
       originalStudyId: a.study_id,
       newStudyId: shell.id,

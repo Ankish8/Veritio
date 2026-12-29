@@ -70,9 +70,9 @@ export const config = {
     recruit: (projectId: string, studyId: string) =>
       `/projects/${projectId}/studies/${studyId}/recruit`,
 
-    // Participant
+    // Participant. Without the preview's device frame, because the study is in an iframe there.
     player: (studyCode: string) =>
-      `/s/${studyCode}${process.env.E2E_PLAYER_PREVIEW === "false" ? "" : "?preview=true"}`,
+      `/s/${studyCode}${process.env.E2E_PLAYER_PREVIEW === "false" ? "" : "?preview=true&previewChrome=0"}`,
     complete: (studyCode: string) => `/s/${studyCode}/complete`,
   },
 

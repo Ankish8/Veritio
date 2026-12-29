@@ -122,7 +122,7 @@ function conditionsUpdate(conditionsV2: SegmentConditionsV2) {
 /**
  * Parse raw conditions from database JSONB, handling both V1 and V2 formats
  */
-function parseConditions(raw: unknown): SegmentConditionsV2 {
+export function parseConditions(raw: unknown): SegmentConditionsV2 {
   if (Array.isArray(raw)) {
     return migrateToConditionsV2(raw as SegmentCondition[])
   }

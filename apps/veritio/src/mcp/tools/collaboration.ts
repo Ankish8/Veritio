@@ -10,6 +10,7 @@ import { z } from 'zod4'
 import { listStudyComments, createStudyComment } from '../../services/comments-service'
 import { listStudyTags, getTagsForStudy, setStudyTags } from '../../services/study-tags-service'
 import { listClipsByRecording } from '../../services/recording/recording-clip-service'
+import { listStudyRecordings } from '../../services/recording/study-recordings'
 import { listOrganizationMembers } from '../../services/organization-service'
 import type { ToolDefinition } from '../authz/define-tool'
 import { uuid, markUntrusted } from '../schemas/common'
@@ -140,15 +141,9 @@ export const recordingsList: ToolDefinition = {
   entitlement: 'recordings',
   handler: async (args, ctx) => {
     const a = args as { study_id: string; limit: number }
-    const { data, error } = await ctx.supabase
-      .from('session_recordings')
-      .select('id, participant_id, status, duration_ms, has_transcript, created_at')
-      .eq('study_id', a.study_id)
-      .order('created_at', { ascending: false })
-      .limit(a.limit)
-
+    const { recordings, error } = await listStudyRecordings(ctx.supabase, a.study_id, { limit: a.limit })
     if (error) rethrow(new Error(error.message))
-    return { study_id: a.study_id, recordings: data ?? [] }
+    return { study_id: a.study_id, recordings }
   },
 }
 
@@ -174,7 +169,7 @@ export const recordingClipsList: ToolDefinition = {
     // The recording must belong to the study we authorized against, otherwise
     // a caller with access to any study could read clips from any recording.
     const { data: owner } = await ctx.supabase
-      .from('session_recordings')
+      .from('recordings')
       .select('study_id')
       .eq('id', a.recording_id)
       .single()

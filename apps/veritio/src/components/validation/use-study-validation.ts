@@ -8,6 +8,7 @@ import {
   useFirstClickBuilderStore,
   useFirstImpressionBuilderStore,
   useLiveWebsiteBuilderStore,
+  useAiInterviewBuilderStore,
 } from '@/stores/study-builder'
 import { useStudyFlowBuilderStore } from '@/stores/study-flow-builder'
 import { useSurveySections, useABTests } from '@/hooks'
@@ -15,7 +16,7 @@ import { validateStudy, type ValidationResult, type StudyValidationInput } from 
 
 interface UseStudyValidationOptions {
   studyId: string | null
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
 }
 
 /**
@@ -54,6 +55,9 @@ export function useStudyValidation({ studyId, studyType }: UseStudyValidationOpt
   const liveWebsiteTasks = useLiveWebsiteBuilderStore((state) => state.tasks)
   const liveWebsiteSettings = useLiveWebsiteBuilderStore((state) => state.settings)
 
+  // Get AI interview data
+  const interviewGuide = useAiInterviewBuilderStore((state) => state.guide)
+
   // Get survey sections data (from SWR hook)
   const { sections: customSections } = useSurveySections(studyType === 'survey' ? studyId : null)
 
@@ -82,6 +86,7 @@ export function useStudyValidation({ studyId, studyType }: UseStudyValidationOpt
       firstImpressionDesigns: studyType === 'first_impression' ? firstImpressionDesigns : undefined,
       liveWebsiteTasks: studyType === 'live_website_test' ? liveWebsiteTasks : undefined,
       liveWebsiteSettings: studyType === 'live_website_test' ? liveWebsiteSettings : undefined,
+      interviewGuide: studyType === 'ai_interview' ? interviewGuide : undefined,
     }
 
     return validateStudy(input)
@@ -106,6 +111,7 @@ export function useStudyValidation({ studyId, studyType }: UseStudyValidationOpt
     firstImpressionDesigns,
     liveWebsiteTasks,
     liveWebsiteSettings,
+    interviewGuide,
   ])
 
   return { validate }

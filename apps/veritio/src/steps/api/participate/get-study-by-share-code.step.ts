@@ -64,7 +64,7 @@ export const handler = async (
     }
   }
 
-  const { data: study, error } = await getStudyByShareCode(supabase, params.shareCode, query.password, isPreview)
+  const { data: study, error, failureContext } = await getStudyByShareCode(supabase, params.shareCode, query.password, isPreview)
 
   if (error) {
     if (error.message === 'Study not found') {
@@ -74,16 +74,17 @@ export const handler = async (
         body: { error: error.message },
       }
     }
-    if (error.message === 'This study is not currently accepting responses') {
+    if (error.message === 'Incorrect password') {
       return {
-        status: 403,
+        status: 401,
         headers: NO_STORE_HEADERS,
         body: { error: error.message },
       }
     }
-    if (error.message === 'Incorrect password') {
+    // The study exists but can't be opened now: paused, finished or not launched yet.
+    if (failureContext) {
       return {
-        status: 401,
+        status: 403,
         headers: NO_STORE_HEADERS,
         body: { error: error.message },
       }

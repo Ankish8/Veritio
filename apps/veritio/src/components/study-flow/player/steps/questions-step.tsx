@@ -291,7 +291,7 @@ export function QuestionsStep({ section }: QuestionsStepProps) {
             size="lg"
             onClick={previousQuestion}
             disabled={isAnimating}
-            className="w-full sm:w-auto"
+            className="w-full sm:w-auto focus-visible:border-foreground"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             {t('common.back')}
@@ -315,7 +315,7 @@ export function QuestionsStep({ section }: QuestionsStepProps) {
       {/* Subtle Progress Bar - only show when there are enough questions */}
       {visibleQuestions.length >= 3 && (
         <div className="mb-6">
-          <Progress value={progress} branded className="h-1" />
+          <Progress value={progress} aria-label={t('common.progress')} branded className="h-1" />
         </div>
       )}
 

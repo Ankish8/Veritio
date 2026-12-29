@@ -6,8 +6,12 @@
  * to work with batch data instead of full datasets.
  *
  * Supports all study types: card-sort, tree-test, survey, prototype-test,
- * first-click, first-impression.
+ * first-click, first-impression, ai-interview.
  */
+
+import { ANSWER_HEADERS, answerRows } from '../../lib/export/ai-interviews'
+import { plainText } from '../../lib/export/plain-text'
+import type { InterviewOverviewData } from '../results/ai-interview-overview'
 
 /**
  * Export batch format expected by adapters (Google Sheets, CSV, etc.)
@@ -46,6 +50,8 @@ export function formatExportBatch(
       return formatFirstClickBatch(participants, responses, metadata)
     case 'prototype_test':
       return formatPrototypeTestBatch(participants, responses, metadata)
+    case 'ai_interview':
+      return formatInterviewBatch(participants, metadata)
     default:
       return {
         sheetName: 'Responses',
@@ -79,10 +85,6 @@ function formatExportValue(value: any): string {
   return String(value)
 }
 
-function stripHtml(text: string): string {
-  return text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
-}
-
 // ---------------------------------------------------------------------------
 // Study-specific formatters
 // ---------------------------------------------------------------------------
@@ -112,7 +114,7 @@ function formatSurveyBatch(
   }
 
   const qLabels = sorted.map(
-    (q, i) => stripHtml(q.question_text || '').slice(0, 60) || `Q${i + 1}`,
+    (q, i) => plainText(q.question_text || '').slice(0, 60) || `Q${i + 1}`,
   )
   const headers = ['Participant ID', ...qLabels]
   const rows: (string | number)[][] = []
@@ -150,7 +152,7 @@ function formatFirstImpressionBatch(
     rows.push([
       r.participant_id ?? r.session_id ?? '',
       designName,
-      stripHtml(questionText),
+      plainText(questionText),
       formatExportValue(r.response_value ?? r.value),
       r.response_time_ms ?? '',
     ])
@@ -314,4 +316,18 @@ function formatPrototypeTestBatch(
   }
 
   return { sheetName: 'Responses', headers, rows }
+}
+
+/** One row for each question, the same as in the download on the results page. */
+function formatInterviewBatch(
+  participants: Array<{ id: string }>,
+  { guide, interviews }: Pick<InterviewOverviewData, 'guide' | 'interviews'>,
+): ExportDataBatch {
+  const byParticipant = new Map(interviews.map((interview) => [interview.participantId, interview]))
+  const rows = participants.flatMap(({ id }) => {
+    const interview = byParticipant.get(id)
+    return interview ? answerRows(interview, guide).map((row) => [id, ...row]) : []
+  })
+
+  return { sheetName: 'Responses', headers: ['Participant ID', ...ANSWER_HEADERS], rows }
 }

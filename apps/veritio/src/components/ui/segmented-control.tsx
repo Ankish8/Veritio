@@ -19,7 +19,7 @@
  * />
  */
 
-import { forwardRef, type ElementRef, type ComponentPropsWithoutRef } from 'react'
+import { forwardRef, type ElementRef, type ComponentPropsWithoutRef, type KeyboardEvent } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -45,6 +45,19 @@ interface SegmentedControlPropsBase<T extends string = string>
 
 export type SegmentedControlProps<T extends string = string> = SegmentedControlPropsBase<T>
 
+const STEPS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+
+/** Screen readers call these radio buttons, and people change those with the arrow keys. */
+function handleArrowKeys(event: KeyboardEvent<HTMLDivElement>) {
+  const step = STEPS[event.key]
+  if (!step) return
+  event.preventDefault()
+  const radios = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]:not(:disabled)')]
+  const next = radios.at((radios.indexOf(event.target as HTMLElement) + step) % radios.length)
+  next?.focus()
+  next?.click()
+}
+
 const SegmentedControl = forwardRef<ElementRef<'div'>, SegmentedControlProps>(
   (
     {
@@ -67,6 +80,7 @@ const SegmentedControl = forwardRef<ElementRef<'div'>, SegmentedControlProps>(
         // pull the track to full width while the segments stay content-sized,
         // which leaves a dead strip of muted background beside them.
         className={cn('inline-flex w-fit items-center p-1 gap-1 rounded-lg bg-muted', className)}
+        onKeyDown={handleArrowKeys}
         {...props}
       >
         {options.map((option) => {
@@ -99,6 +113,7 @@ const SegmentedControl = forwardRef<ElementRef<'div'>, SegmentedControlProps>(
               className={cn(
                 'inline-flex items-center justify-center whitespace-nowrap font-medium transition-all',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                'focus-visible:inset-shadow-[0_0_0_1px_var(--foreground)]',
                 'disabled:pointer-events-none disabled:opacity-50',
                 size === 'sm'
                   ? 'rounded px-2 py-1 text-xs gap-1'

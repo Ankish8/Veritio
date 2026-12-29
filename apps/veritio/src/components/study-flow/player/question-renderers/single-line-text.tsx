@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { Input } from '@/components/ui/input'
 import { KeyboardHintText } from '../option-keyboard-hint'
 import type { TextQuestionConfig, TextInputType } from '@veritio/study-types/study-flow-types'
@@ -27,19 +28,12 @@ function getHtmlInputType(inputType?: TextInputType): string {
   }
 }
 
-function getDefaultPlaceholder(inputType?: TextInputType): string {
-  switch (inputType) {
-    case 'numerical':
-      return 'Enter a number...'
-    case 'date':
-      return 'Select a date'
-    case 'email':
-      return 'Enter your email...'
-    case 'text':
-    default:
-      return 'Enter your answer...'
-  }
-}
+const PLACEHOLDERS = {
+  text: 'typeAnswer',
+  numerical: 'enterNumber',
+  date: 'selectDate',
+  email: 'enterEmail',
+} as const satisfies Record<TextInputType, string>
 
 export function SingleLineTextRenderer({
   config,
@@ -49,6 +43,7 @@ export function SingleLineTextRenderer({
   onEnterPress,
   onFocusChange,
 }: SingleLineTextRendererProps) {
+  const t = useTranslations('questions')
   const textConfig = config as TextQuestionConfig
   const inputType = textConfig.inputType || 'text'
   const htmlInputType = getHtmlInputType(inputType)
@@ -64,7 +59,7 @@ export function SingleLineTextRenderer({
   const inputProps: React.InputHTMLAttributes<HTMLInputElement> = {
     type: htmlInputType,
     autoFocus: true,
-    placeholder: textConfig.placeholder || getDefaultPlaceholder(inputType),
+    placeholder: textConfig.placeholder || t(PLACEHOLDERS[inputType] ?? PLACEHOLDERS.text),
     value: value || '',
     onKeyDown: handleKeyDown,
     onFocus: () => onFocusChange?.(true),
@@ -99,7 +94,7 @@ export function SingleLineTextRenderer({
         className={inputType === 'date' ? 'w-full' : undefined}
       />
       {showKeyboardHints && (
-        <KeyboardHintText>Press Enter to continue</KeyboardHintText>
+        <KeyboardHintText>{t('keysToContinue', { keys: 'Enter' })}</KeyboardHintText>
       )}
     </div>
   )

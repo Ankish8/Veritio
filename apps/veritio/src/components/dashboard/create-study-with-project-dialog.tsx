@@ -51,6 +51,7 @@ const STUDY_TYPE_PLACEHOLDERS: Record<string, string> = {
   first_click: 'Homepage CTA Click Test',
   first_impression: 'Landing Page First Impression',
   live_website_test: 'Live Website Usability Test',
+  ai_interview: 'Customer Onboarding Interviews',
 }
 
 const CREATE_NEW_PROJECT = '__create_new__'
@@ -270,6 +271,7 @@ export function CreateStudyWithProjectDialog({
             <Button
               type="button"
               variant="outline"
+              className="focus-visible:border-foreground"
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
             >
@@ -278,7 +280,7 @@ export function CreateStudyWithProjectDialog({
             <Button
               type="submit"
               disabled={isLoading || !canSubmit}
-              className="inline-flex items-center"
+              className="inline-flex items-center focus-visible:bg-foreground/75"
             >
               {isLoading ? (
                 <>

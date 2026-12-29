@@ -15,6 +15,7 @@ import { LabeledSelect } from '@/components/ui/labeled-select'
 import { toast } from '@/components/ui/sonner'
 import { getAuthFetchInstance } from '@/lib/swr'
 import { PLAN_ENTITLEMENTS, isEducationPlan } from '@/lib/plans'
+import { getStudyTypeLabel } from '@/lib/study-type-labels'
 
 interface OrganizationDetailSheetProps {
   orgId: string | null
@@ -120,7 +121,7 @@ export function OrganizationDetailSheet({ orgId, onClose }: OrganizationDetailSh
                         <div>
                           <p className="text-sm font-medium">{study.title || 'Untitled'}</p>
                           <div className="flex items-center gap-2 mt-1">
-                            <Badge variant="outline" className="text-xs">{study.study_type}</Badge>
+                            <Badge variant="outline" className="text-xs">{getStudyTypeLabel(study.study_type)}</Badge>
                             <Badge variant={study.status === 'active' ? 'default' : 'secondary'} className="text-xs">
                               {study.status}
                             </Badge>

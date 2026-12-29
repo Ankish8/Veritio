@@ -12,6 +12,11 @@ export interface VerifyParticipantSessionOptions {
   allowCompleted?: boolean
 }
 
+/** When the database did not answer, the row may well be there. They should try again, not start over. */
+function missing(error: { code?: string } | null, message: string): Error {
+  return new Error(!error || error.code === 'PGRST116' ? message : COMPLETION_FAILED_ERROR)
+}
+
 export async function verifyParticipantSession(
   supabase: SupabaseClientType,
   shareCodeOrSlug: string,
@@ -31,7 +36,7 @@ export async function verifyParticipantSession(
     .single()
 
   if (studyError || !study) {
-    return { study: null, participant: null, error: new Error('Study not found') }
+    return { study: null, participant: null, error: missing(studyError, 'Study not found') }
   }
 
   if (studyTypeFilter && (study as any).study_type !== studyTypeFilter) {
@@ -48,7 +53,7 @@ export async function verifyParticipantSession(
     .single()
 
   if (participantError || !participant) {
-    return { study: null, participant: null, error: new Error('Invalid session') }
+    return { study: null, participant: null, error: missing(participantError, 'Invalid session') }
   }
 
   const participantData = participant as { id: string; status: string }

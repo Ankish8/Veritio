@@ -97,6 +97,7 @@ export function ConfirmDialog({
           <AlertDialogCancel
             disabled={actualLoading}
             showKeyboardHint={showKeyboardHints}
+            className="focus-visible:border-foreground"
           >
             {cancelText}
           </AlertDialogCancel>
@@ -105,6 +106,7 @@ export function ConfirmDialog({
             variant={variant === 'danger' ? 'destructive' : 'default'}
             disabled={actualLoading}
             showKeyboardHint={showKeyboardHints && !actualLoading}
+            className={variant === 'danger' ? 'focus-visible:bg-red-700' : 'focus-visible:bg-foreground/75'}
           >
             {actualLoading ? (
               <>
@@ -130,18 +132,20 @@ export function LaunchStudyDialog({
   onOpenChange,
   onConfirm,
   loading,
+  note,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onConfirm: () => void | Promise<void>
   loading?: boolean
+  note?: string
 }) {
   return (
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
       title="Launch Study?"
-      description="Once launched, participants will be able to access your study via the share link. You can pause it at any time."
+      description={`Once launched, participants will be able to access your study via the share link. You can pause it at any time.${note ? ` ${note}` : ''}`}
       confirmText="Launch Study"
       variant="info"
       icon={<Rocket className="h-5 w-5" />}

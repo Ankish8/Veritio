@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { nanoid } from 'nanoid'
+import { emptyGuide } from '@veritio/interview-engine'
 import type { Database } from '@veritio/study-types'
 import { toJson } from '../lib/supabase/json-utils'
 import type { Study, StudyInsert, StudyUpdate } from './types'
@@ -21,6 +22,11 @@ import {
 } from '../lib/analysis/participant-analysis-counts'
 import { ensureLiveWebsiteSnippetId } from '../lib/live-website/snippet-id'
 import { getPostHogClient } from '../lib/posthog'
+import { GUIDE_LIMITS } from '../lib/ai-interview/guide-limits'
+import { canUseInterviews } from './ai-interview/access'
+import { keepClosingLimits, withStoredLimits } from './ai-interview/closing'
+import { publishGuide, requireLaunchableInterview, saveGuide } from './ai-interview/guide'
+import { InterviewError } from './ai-interview/errors'
 
 type SupabaseClientType = SupabaseClient<Database>
 
@@ -267,7 +273,7 @@ export async function createStudy(
   supabase: SupabaseClientType,
   projectId: string,
   userId: string,
-  input: { title: string; study_type: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'; description?: string | null },
+  input: { title: string; study_type: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'; description?: string | null },
   userDefaults?: StudyDefaults,
   initialSettings?: Record<string, unknown>
 ): Promise<{ data: Study | null; error: Error | null }> {
@@ -284,6 +290,10 @@ export async function createStudy(
 
   if (!allowed) {
     return { data: null, error: permissionDeniedError('creating a study', 'editor', userRole) }
+  }
+
+  if (input.study_type === 'ai_interview' && !(await canUseInterviews(userId))) {
+    return { data: null, error: new InterviewError('not_available') }
   }
 
   let defaultSettings: Record<string, boolean | string | number | null>
@@ -367,6 +377,11 @@ export async function createStudy(
       }
       welcomeMessage = 'Welcome! In this study, you will complete tasks on a live website.'
       break
+    case 'ai_interview':
+      // Everything an interview needs is in its guide. Settings are sent to participants' browsers.
+      defaultSettings = {}
+      welcomeMessage = 'Welcome! In this study, an AI interviewer will ask you a few questions about your experiences.'
+      break
   }
 
   // Merge initial_settings from use-case cards over type defaults
@@ -438,6 +453,13 @@ export async function createStudy(
       return { data: null, error: new Error('Project not found') }
     }
     return { data: null, error: new Error(error.message) }
+  }
+
+  // Whoever creates it is asked what they want to learn, which is the goal of an interview.
+  // This only saves them typing, so the study is fine without it.
+  if (study.study_type === 'ai_interview' && study.description) {
+    const goal = study.description.slice(0, GUIDE_LIMITS.goal.max)
+    await saveGuide(supabase, study.id, { ...emptyGuide(), goal }).catch(() => {})
   }
 
   return { data: study, error: null }
@@ -556,7 +578,7 @@ export async function updateStudy(
   if (input.language !== undefined) updates.language = input.language
   if (input.password !== undefined) updates.password = input.password || null
   if (input.session_recording_settings !== undefined) updates.session_recording_settings = toJson(input.session_recording_settings)
-  if (input.closing_rule !== undefined) updates.closing_rule = toJson(input.closing_rule)
+  if (input.closing_rule !== undefined) updates.closing_rule = toJson(await withStoredLimits(supabase, studyId, input.closing_rule))
   if (input.response_prevention_settings !== undefined) updates.response_prevention_settings = toJson(input.response_prevention_settings)
   if (input.email_notification_settings !== undefined) updates.email_notification_settings = toJson(input.email_notification_settings)
 
@@ -575,17 +597,25 @@ export async function updateStudy(
     if (input.status === 'active') {
       const { data: existing } = await supabase
         .from('studies')
-        .select('launched_at, status, organization_id')
+        .select('launched_at, status, organization_id, study_type')
         .eq('id', studyId)
         .single()
 
       // Plan gate: enforce the active-studies cap on a real (re)activation.
-      const existingRow = existing as { launched_at?: string; status?: string; organization_id?: string } | null
+      const existingRow = existing as { launched_at?: string; status?: string; organization_id?: string; study_type?: string } | null
       if (existingRow?.status !== 'active' && existingRow?.organization_id) {
         try {
           await assertCanActivateStudy(supabase, existingRow.organization_id)
         } catch (e) {
           return { data: null, error: e instanceof Error ? e : new Error('Upgrade required') }
+        }
+      }
+      if (existingRow?.status !== 'active' && existingRow?.study_type === 'ai_interview') {
+        try {
+          await requireLaunchableInterview(supabase, studyId)
+          await publishGuide(supabase, studyId)
+        } catch (e) {
+          return { data: null, error: e instanceof Error ? e : new Error('This interview is not ready yet') }
         }
       }
 
@@ -632,7 +662,7 @@ export async function updateStudy(
     return { data: null, error: new Error(error.message) }
   }
 
-  return { data: study, error: null, firstPublished: firstPublishCandidate }
+  return { data: study && (await keepClosingLimits(supabase, study)), error: null, firstPublished: firstPublishCandidate }
 }
 
 export type StudyPublicationSource = 'dashboard' | 'rest_api' | 'mcp'

@@ -11,7 +11,7 @@
 // Core Types
 // ============================================================================
 
-export type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression'
+export type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview'
 
 export type SectionCategory = 'overview' | 'analysis' | 'questionnaire' | 'participants'
 

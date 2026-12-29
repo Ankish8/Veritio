@@ -14,6 +14,7 @@ import { prototypeTestSaveStrategy } from './prototype-test-save-strategy'
 import { firstClickSaveStrategy } from './first-click-save-strategy'
 import { firstImpressionSaveStrategy } from './first-impression-save-strategy'
 import { liveWebsiteSaveStrategy } from './live-website-save-strategy'
+import { aiInterviewSaveStrategy } from './ai-interview-save-strategy'
 
 // Re-export types for consumers
 export type { SaveResult, SaveContext, SaveStrategy, FlowDataSnapshot, SetStatusFn } from './types'
@@ -41,6 +42,7 @@ const strategyMap: Record<Study['study_type'], SaveStrategy> = {
   first_click: firstClickSaveStrategy,
   first_impression: firstImpressionSaveStrategy,
   live_website_test: liveWebsiteSaveStrategy,
+  ai_interview: aiInterviewSaveStrategy,
 }
 
 /**
@@ -62,4 +64,5 @@ export {
   firstClickSaveStrategy,
   firstImpressionSaveStrategy,
   liveWebsiteSaveStrategy,
+  aiInterviewSaveStrategy,
 }

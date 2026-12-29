@@ -15,6 +15,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useAuthFetch } from '@/hooks'
+import { useExcludedParticipants } from '@/hooks/analysis'
 import { useFloatingActionBar } from '@/components/analysis/shared/floating-action-bar/FloatingActionBarContext'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
@@ -59,6 +60,7 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
   onStatusFilterChange,
   statusFilterConfig,
   segmentConfig,
+  studyType,
   segmentListResponses,
   statusFilterExtraData,
   renderParticipantsList,
@@ -150,6 +152,10 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
     [authFetch, studyId, savedSegments, setSavedSegments, skipAuth]
   )
 
+  // Every filter but "all" leaves excluded people out, so their counts do too
+  const { excludedIds } = useExcludedParticipants(readOnly ? null : studyId)
+  const included = participants.filter(({ id }) => !excludedIds.has(id))
+
   // Get label for current status filter
   const currentFilterLabel =
     statusFilterConfig.options.find((o) => o.value === statusFilter)?.label || 'All statuses'
@@ -157,10 +163,10 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
   return (
     <>
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'list' | 'segments')} className="flex flex-col flex-1 min-h-0">
-        {/* Sticky sub-tabs row with filters on the right */}
+        {/* Sub-tabs row with filters on the right. Sticky where it doesn't take up a large part of the screen. */}
         {/* flex-wrap so the filter controls drop below the sub-tabs on a phone
             instead of pushing the page into a sideways scroll. */}
-        <div className="sticky top-[52px] z-10 bg-background -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div className="md:sticky md:top-[52px] z-10 bg-background -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 mb-4">
           <TabsList variant="underline" className="max-w-full overflow-x-auto">
             <TabsTrigger variant="underline" value="list">
               Participants list
@@ -174,7 +180,7 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
 
           {/* Filter controls - only show on list tab */}
           {activeTab === 'list' && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {/* Segment dropdown — hidden in readOnly/public mode */}
               {!readOnly && <DropdownMenu open={segmentDropdownOpen} onOpenChange={setSegmentDropdownOpen}>
                 <DropdownMenuTrigger asChild>
@@ -248,7 +254,7 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
                           <span className="flex-1">{option.label}</span>
                           {option.getCount && (
                             <span className="text-xs text-muted-foreground">
-                              ({option.getCount(participants, statusFilterExtraData)})
+                              ({option.getCount(option.value === 'all' ? participants : included, statusFilterExtraData)})
                             </span>
                           )}
                         </div>
@@ -279,6 +285,7 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
                 responses={segmentListResponses}
                 flowQuestions={flowQuestions}
                 flowResponses={flowResponses}
+                studyType={studyType}
               />
             )}
           </TabsContent>
@@ -290,6 +297,7 @@ export function ParticipantsTabContainerBase<TStatusFilter extends string>({
           open={showCreateSegmentModal}
           onOpenChange={setShowCreateSegmentModal}
           onSave={handleCreateSegment}
+          studyType={studyType}
           questions={availableQuestions}
           urlTags={availableUrlTags}
           categoriesRange={segmentConfig.categoriesRange}

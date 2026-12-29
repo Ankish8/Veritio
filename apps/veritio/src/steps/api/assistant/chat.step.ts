@@ -21,6 +21,7 @@ import { getAdminAiConfigRaw } from '../../../services/admin-ai-config-service'
 import type { AdminAiConfigRow } from '../../../services/admin-ai-config-service'
 import { getMethodologyGuidance } from '../../../services/assistant/methodology-guidance'
 import { getStudyFlowReference } from '../../../services/assistant/study-flow-reference'
+import { VALID_STUDY_TYPES } from '../../../services/assistant/shared-constants'
 import { listCards } from '../../../services/card-service'
 import { listCategories } from '../../../services/category-service'
 import type { SSEEvent } from '../../../services/assistant/types'
@@ -43,6 +44,7 @@ import {
   consumeStreamWithTimeout,
   handleFinalResponse,
   generateTitle,
+  progressOnly,
 } from './chat-utils'
 import { reconstructConversationHistory, buildCurrentUserMessage, detectPreviousCreateState, loadStudyAndCheckAccess, loadOrCreateConversation } from './chat-message-builder'
 import type { StudyMeta } from './chat-message-builder'
@@ -138,8 +140,9 @@ export const handler = async (req: ApiRequest, { logger, streams, enqueue, state
   const pendingSends: Promise<void>[] = []
   const pushEvent = (event: SSEEvent): Promise<void> => {
     const groupId = streamId || conversationId
-    if (!groupId || !streams.assistantChat) return Promise.resolve()
-    const p = streams.assistantChat.send({ groupId }, { type: 'event', data: event } as any).catch(() => {})
+    const data = currentStudyType === 'ai_interview' ? progressOnly(event) : event
+    if (!data || !groupId || !streams.assistantChat) return Promise.resolve()
+    const p = streams.assistantChat.send({ groupId }, { type: 'event', data } as any).catch(() => {})
     pendingSends.push(p)
     return p
   }
@@ -311,7 +314,7 @@ export const handler = async (req: ApiRequest, { logger, streams, enqueue, state
     connectedIntegrations,
     pendingEvents: pendingEvents.length > 0 ? pendingEvents : undefined,
     ...(isCreateMode && preSelectedProjectId ? { preSelectedProjectId, preSelectedProjectName } : {}),
-    ...(isCreateMode && preSelectedStudyType ? { preSelectedStudyType } : {}),
+    ...(isCreateMode && VALID_STUDY_TYPES.some((type) => type === preSelectedStudyType) ? { preSelectedStudyType } : {}),
     ...(isCreateMode && currentStudyId ? { createdStudyId: currentStudyId } : {}),
     ...(isBuilderMode ? { activeTab, activeFlowSection, preloadedContext } : {}),
   })
@@ -516,6 +519,7 @@ export const handler = async (req: ApiRequest, { logger, streams, enqueue, state
       type: 'message_complete',
       messageId: fallbackMsg.id,
       conversationId: conversationId!,
+      content: fallbackContent,
       metadata: fallbackMetadata as any,
     }
     events.push(doneEvt)

@@ -23,6 +23,7 @@ import { listAllStudies } from "@/services/dashboard-service";
 import { getStudyDefaults } from "@/services/user-preferences-service";
 import { executeBuilderTool } from "@/services/assistant/builder-tools";
 import { executeBuilderWriteTool } from "@/services/assistant/builder-write-tools";
+import { INTERVIEW_REFUSALS } from "@/services/assistant/interview-setup";
 import { getMethodologyGuidance } from "@/services/assistant/methodology-guidance";
 import {
   createStudyDuplicateShell,
@@ -30,11 +31,12 @@ import {
 } from "@/services/study-duplication/duplicate-content";
 import { validateSettingsFor, settingsKeysFor } from "@/mcp/schemas/settings";
 import { ToolError } from "@/mcp/authz/errors";
-import { badRequest } from "../../http/errors";
+import { ApiError, badRequest } from "../../http/errors";
 import type { RouteDefinition } from "../define-route";
 import {
   deletedSchema,
   listOf,
+  newStudyTypeSchema,
   paginationQuery,
   queryBool,
   studyStatusSchema,
@@ -43,6 +45,7 @@ import {
   encodeCursor,
 } from "../schemas";
 import {
+  assertInterviewCanLaunch,
   mapEntitlement,
   requirePatch,
   resolveStudyType,
@@ -145,7 +148,7 @@ export const createStudyRoute: RouteDefinition = {
     body: z.object({
       project_id: uuidParam("project").describe("Which project to create it in."),
       title: z.string().min(1).max(255),
-      study_type: studyTypeSchema,
+      study_type: newStudyTypeSchema,
       description: z.string().max(2000).nullish(),
       settings: z
         .record(z.string(), z.unknown())
@@ -334,6 +337,7 @@ export const launchStudy: RouteDefinition = {
      * success and the user ends up with a live study participants cannot
      * complete — so the check runs here and skipping it must be explicit.
      */
+    await assertInterviewCanLaunch(ctx.supabase, id);
     if (!body.override_validation) {
       const readiness = await executeBuilderTool(
         "check_launch_readiness",
@@ -397,6 +401,9 @@ export const setStudyStatus: RouteDefinition = {
   },
   response: studySchema,
   handler: async ({ path, body }, ctx) => {
+    if (body.status === "active") {
+      await assertInterviewCanLaunch(ctx.supabase, path.study_id as string);
+    }
     const { data, error } = await mapEntitlement(() =>
       body.status === "active"
         ? publishStudy(ctx.supabase as never, path.study_id as string, ctx.userId, "rest_api")
@@ -464,7 +471,7 @@ export const duplicateStudy: RouteDefinition = {
   operationId: "duplicateStudy",
   summary: "Duplicate a study",
   description:
-    "Copy a study's setup — cards, categories, tree, tasks, flow questions, settings and branding — into a " +
+    "Copy a study's setup — cards, categories, tree, tasks, interview guide, flow questions, settings and branding — into a " +
     "new draft. Responses are never copied, and the duplicate gets its own participation URL. The copy " +
     "happens synchronously, so the study is populated by the time this returns.",
   tag: "Studies",
@@ -497,15 +504,18 @@ export const duplicateStudy: RouteDefinition = {
         tree_nodes: z.number().int(),
         tasks: z.number().int(),
         flow_questions: z.number().int(),
+        interview_questions: z.number().int(),
         branding_assets: z.number().int(),
       })
       .describe("How many rows of each kind were copied."),
   }),
   handler: async ({ path, body }, ctx) => {
-    const shell = await createStudyDuplicateShell(
-      ctx.supabase,
-      path.study_id as string,
-      body.title as string | undefined,
+    const shell = await mapEntitlement(() =>
+      createStudyDuplicateShell(
+        ctx.supabase,
+        path.study_id as string,
+        body.title as string | undefined,
+      ),
     );
 
     const copied = await duplicateStudyContent(ctx.supabase, {
@@ -603,6 +613,9 @@ export const updateStudySettings: RouteDefinition = {
     const patch = body.settings as Record<string, unknown>;
 
     const validated = validateSettingsFor(studyType, patch);
+    if (!validated.ok && studyType === "ai_interview") {
+      throw badRequest(`${INTERVIEW_REFUSALS.settings}.`);
+    }
     if (!validated.ok) {
       throw badRequest(
         `Invalid settings for a ${studyType} study.`,
@@ -618,6 +631,8 @@ export const updateStudySettings: RouteDefinition = {
       { settings: validated.value },
       { supabase: ctx.supabase, studyId: id, userId: ctx.userId },
     );
+    const failure = (result.result as { error?: unknown } | undefined)?.error;
+    if (typeof failure === "string") throw new ApiError("conflict", failure);
 
     return {
       object: "study_settings",

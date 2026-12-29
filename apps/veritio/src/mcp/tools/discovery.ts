@@ -64,8 +64,8 @@ export const search: ToolDefinition = {
     const a = args as {
       query: string;
       organization_id?: string;
-      study_type?: string;
-      status?: string;
+      study_type?: (typeof STUDY_TYPES)[number];
+      status?: (typeof STUDY_STATUSES)[number];
       limit: number;
     };
     const orgId = await resolveOrganizationId(
@@ -80,16 +80,14 @@ export const search: ToolDefinition = {
       ctx.userId,
       {
         query: a.query,
-        ...(a.study_type ? { studyTypes: [a.study_type] } : {}),
+        ...(a.study_type ? { study_types: [a.study_type] } : {}),
         ...(a.status ? { statuses: [a.status] } : {}),
-      } as never,
+      },
       { limit: a.limit },
     );
     rethrow(error, "organization");
 
-    const results =
-      (data as { studies?: Array<Record<string, unknown>> } | null)?.studies ??
-      [];
+    const results = data?.results ?? [];
     return {
       organization_id: orgId,
       count: results.length,

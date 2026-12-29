@@ -50,7 +50,8 @@ export async function submitTreeTestResponse(
   const { study, participant, error } = await verifyParticipantSession(
     supabase,
     shareCodeOrSlug,
-    input.sessionToken
+    input.sessionToken,
+    'tree_test'
   )
 
   if (error) {

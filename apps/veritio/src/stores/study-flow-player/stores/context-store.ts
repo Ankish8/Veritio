@@ -24,7 +24,7 @@ import type { StudyMeta } from '../types'
 // TYPES
 // =============================================================================
 
-export type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+export type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
 
 export interface PlayerContextState {
   // Study identification

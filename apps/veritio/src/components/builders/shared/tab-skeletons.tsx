@@ -68,7 +68,7 @@ export function StudyFlowTabSkeleton() {
       </div>
 
       {/* Middle: Editor Panel */}
-      <main className="flex-1 p-6 space-y-4 min-w-0" id="flow-editor">
+      <div className="flex-1 p-6 space-y-4 min-w-0" id="flow-editor">
         <Skeleton className="h-6 w-40" />
         <Skeleton className="h-4 w-56" />
         <div className="space-y-4 mt-6">
@@ -77,7 +77,7 @@ export function StudyFlowTabSkeleton() {
           <Skeleton className="h-4 w-16 mt-6" />
           <Skeleton className="h-32 w-full" />
         </div>
-      </main>
+      </div>
 
       {/* Right: Preview Panel - hidden below 1200px, matches actual widths */}
       <aside className="hidden min-[1200px]:block min-[1200px]:w-[340px] min-[1440px]:w-[420px] 2xl:w-[480px] flex-shrink-0 border-l border-border">
@@ -170,6 +170,36 @@ export function BrandingTabSkeleton() {
       </div>
       <div className="w-96 border-l p-4">
         <Skeleton className="h-[300px] w-full rounded-lg" />
+      </div>
+    </div>
+  )
+}
+
+export function InterviewTabSkeleton() {
+  return (
+    <div className="flex-1 space-y-8 p-3 sm:p-4 lg:p-6">
+      <div className="space-y-2">
+        <Skeleton className="h-6 w-52" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-4 w-full max-w-sm" />
+      </div>
+      <div className="grid gap-6 sm:grid-cols-2">
+        {Array.from({ length: 2 }).map((_, i) => (
+          <div key={i} className="space-y-2">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-11 w-full" />
+            <Skeleton className="h-4 w-full max-w-sm" />
+          </div>
+        ))}
+      </div>
+      <div className="space-y-4">
+        <Skeleton className="h-7 w-32" />
+        <Skeleton className="h-5 w-full max-w-lg" />
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full rounded-lg" />
+          ))}
+        </div>
       </div>
     </div>
   )

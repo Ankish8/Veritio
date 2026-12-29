@@ -136,6 +136,7 @@ export type StudyDataToolName =
   | 'get_first_impression_results'
   | 'get_survey_results'
   | 'get_live_website_results'
+  | 'get_ai_interview_results'
   | 'export_study_data'
   | 'create_export_job'
   | 'generate_insights_report'

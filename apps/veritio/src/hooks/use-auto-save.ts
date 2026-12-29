@@ -63,7 +63,10 @@ export function useAutoSave({ onSave, isDirty, changeToken, delay = 500, enabled
     })
   }, [coordinator, delay, enabled, isDirty, isOnline, onError, onSave])
 
-  useEffect(() => () => coordinator.dispose(), [coordinator])
+  useEffect(() => {
+    coordinator.activate()
+    return () => coordinator.dispose()
+  }, [coordinator])
 
   useEffect(() => {
     if (isDirty) coordinator.notifyChange()

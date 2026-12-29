@@ -19,6 +19,7 @@ interface ParticipantsPaginationProps {
   hasMore: boolean
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
+  itemName?: string
   className?: string
 }
 
@@ -29,6 +30,7 @@ export function ParticipantsPagination({
   hasMore,
   onPageChange,
   onPageSizeChange,
+  itemName,
   className,
 }: ParticipantsPaginationProps) {
   const startIndex = (page - 1) * limit + 1
@@ -59,7 +61,7 @@ export function ParticipantsPagination({
 
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted-foreground">
-          Showing {startIndex} to {endIndex} of {total} participants
+          Showing {startIndex} to {endIndex} of {total} {itemName ?? 'participants'}
         </span>
         <Button
           variant="outline"
@@ -67,6 +69,7 @@ export function ParticipantsPagination({
           className="h-8 w-8"
           onClick={() => onPageChange(page - 1)}
           disabled={!hasPrevious}
+          aria-label="Previous page"
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -76,6 +79,7 @@ export function ParticipantsPagination({
           className="h-8 w-8"
           onClick={() => onPageChange(page + 1)}
           disabled={!hasMore}
+          aria-label="Next page"
         >
           <ChevronRight className="h-4 w-4" />
         </Button>

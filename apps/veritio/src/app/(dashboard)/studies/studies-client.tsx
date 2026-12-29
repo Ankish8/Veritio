@@ -55,6 +55,7 @@ export function StudiesClient({ initialData }: StudiesClientProps = {}) {
     launched_at: study.launched_at,
     project_id: study.project_id,
     project_name: study.project_name,
+    settings: study.settings,
   }));
 
   if (showSkeleton) {

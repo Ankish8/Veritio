@@ -21,6 +21,7 @@ import { useStudyFlowBuilderStore, selectFlowIsDirty } from '@/stores/study-flow
 import { useStudyMetaStore, selectMetaIsDirty } from '@/stores/study-meta-store'
 import { withRetry, throwIfNotOk } from '@/lib/utils/retry'
 import { deleteFile } from '@/lib/supabase/storage'
+import { changedSettings } from '@/lib/study-builder/changed-settings'
 import { getReplacedBackgroundAssetPath } from '@/lib/study-background'
 import { toast } from '@/components/ui/sonner'
 import type { Study } from '@veritio/study-types'
@@ -112,23 +113,7 @@ export function useBuilderSave(studyId: string, study: Study | null, stores: Bui
               authFetch(`/api/studies/${studyId}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  title: sentMeta.meta.title,
-                  description: sentMeta.meta.description,
-                  purpose: sentMeta.meta.purpose,
-                  participant_requirements: sentMeta.meta.participantRequirements,
-                  folder_id: sentMeta.meta.folderId,
-                  file_attachments: sentMeta.meta.fileAttachments,
-                  url_slug: sentMeta.meta.urlSlug,
-                  language: sentMeta.meta.language,
-                  password: sentMeta.meta.password,
-                  session_recording_settings: sentMeta.meta.sessionRecordingSettings,
-                  closing_rule: sentMeta.meta.closingRule,
-                  response_prevention_settings: sentMeta.meta.responsePrevention,
-                  email_notification_settings: sentMeta.meta.notificationSettings,
-                  branding: sentMeta.meta.branding,
-                  sharing_settings: sentMeta.meta.sharingSettings,
-                }),
+                body: JSON.stringify(changedSettings(sentMeta.meta, metaState._snapshot?.meta)),
                 signal,
               }).then(throwIfNotOk),
             {

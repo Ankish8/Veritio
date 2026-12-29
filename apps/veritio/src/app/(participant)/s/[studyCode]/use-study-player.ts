@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useCallback, useMemo, useState } from 'react'
+import { useEffect, useCallback, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useStudyFlowPlayerStore } from '@/stores/study-flow-player'
 import { useParticipantSession } from '@/hooks/use-participant-session'
@@ -79,7 +79,8 @@ export function useStudyPlayer({
 
   // Use server data initially, fall back to SWR data after password submission
   const study = submittedPassword ? swrStudy : initialStudy
-  const passwordRequired = submittedPassword ? swrPasswordRequired : initialPasswordRequired
+  // After a wrong password it is still required, so people can try again
+  const passwordRequired = submittedPassword && !isPasswordError ? swrPasswordRequired : initialPasswordRequired
   const error = submittedPassword ? swrError : initialError
 
   // Store access
@@ -104,6 +105,7 @@ export function useStudyPlayer({
     participantId,
     sessionToken,
     sessionStarted,
+    startError,
     assignedVariantId,
     isRestorationComplete,
     restoredProgress,
@@ -116,6 +118,7 @@ export function useStudyPlayer({
     urlTags,
     identifierType: identifierType ?? undefined,
     participantIdentifier: participantIdentifier ?? undefined,
+    password: submittedPassword ?? searchParams.get('password') ?? undefined,
   })
 
   // Duplicate prevention hook - also provides fingerprint data for submission
@@ -127,6 +130,9 @@ export function useStudyPlayer({
     studyLoaded: !!study,
   })
 
+  // People count as soon as the activity is over. Whoever comes back still has something to answer or send.
+  const isBack = restoredProgress !== null
+
   // Start session only when the participant reaches the actual study activity.
   useEffect(() => {
     const shouldStartSession =
@@ -137,6 +143,19 @@ export function useStudyPlayer({
       startSession()
     }
   }, [currentStep, sessionStarted, startSession])
+
+  // Without a session no answer can be saved, and only an interview tells people. A closed study and a wrong password stay as they are.
+  // Every try waits twice as long as the one before, up to a minute, because the server may be busy.
+  const studyType = study?.study_type
+  const retries = useRef(0)
+  useEffect(() => {
+    if (startError === null || [401, 403].includes(startError) || studyType === 'ai_interview') return
+    const timer = setTimeout(() => {
+      retries.current += 1
+      startSession()
+    }, Math.min(5_000 * 2 ** retries.current, 60_000))
+    return () => clearTimeout(timer)
+  }, [startError, startSession, studyType])
 
   // Sync sessionToken and participantId to store for audio recording support
   useEffect(() => {
@@ -159,10 +178,8 @@ export function useStudyPlayer({
       }
 
       if (!sessionToken) {
-        if (retriesLeft > 0) {
-          await new Promise(resolve => setTimeout(resolve, 500))
-          return completeWithRetry(retriesLeft - 1)
-        }
+        // The last page saves again by itself as soon as the session is there
+        void startSession()
         return false
       }
 
@@ -206,7 +223,7 @@ export function useStudyPlayer({
     }
 
     return completed
-  }, [study?.study_type, sessionToken, studyCode, isPreviewMode, participantDemographicData, preventionData])
+  }, [study?.study_type, sessionToken, startSession, studyCode, isPreviewMode, participantDemographicData, preventionData])
 
   const handleScreeningReject = useCallback(() => {}, [])
 
@@ -226,12 +243,14 @@ export function useStudyPlayer({
     error,
     isLoading,
     isPasswordError,
-    isBlocked,
+    isBlocked: isBlocked && !isBack,
     blockMessage,
     preventionData,
     currentStep,
     participantId,
     sessionToken,
+    startError,
+    startSession,
     assignedVariantId,
     restoredProgress,
     isRestorationComplete,

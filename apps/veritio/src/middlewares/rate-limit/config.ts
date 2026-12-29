@@ -113,6 +113,66 @@ export const RATE_LIMIT_CONFIG: Record<RateLimitTier, RateLimitConfig> = {
     blockDuration: 15 * 60,
   },
 
+  // AI interviews: new interviews from one address. High, because a whole
+  // classroom or office can share one.
+  'interview-start-ip': {
+    points: 200, // 200 per hour
+    duration: 60 * 60,
+    blockDuration: 0,
+  },
+
+  'interview-start-study': {
+    points: 500, // 500 per day
+    duration: 24 * 60 * 60,
+    blockDuration: 0,
+  },
+
+  // Answers and button presses in one interview.
+  'interview-step': {
+    points: 40, // 40 per minute
+    duration: 60,
+    blockDuration: 0,
+  },
+
+  // One and the same step, sent again. Only one of them is taken, but each asks
+  // the AI model. A bad connection needs three.
+  'interview-same-step': {
+    points: 5, // 5 per minute
+    duration: 60,
+    blockDuration: 0,
+  },
+
+  // What the AI model may read and write for one study, in tokens. Enough for
+  // hundreds of interviews. A script with the link would use it up instead of
+  // running up our bill.
+  'interview-ai-study': {
+    points: 25_000_000, // 25 million per day
+    duration: 24 * 60 * 60,
+    blockDuration: 0,
+  },
+
+  // Once that is used up, the AI model is only asked whether someone may need
+  // help. A short question, so this is enough for thousands of answers.
+  'interview-ai-safety': {
+    points: 5_000_000, // 5 million per day
+    duration: 24 * 60 * 60,
+    blockDuration: 0,
+  },
+
+  // A researcher trying their own interview.
+  'interview-test': {
+    points: 50, // 50 per day
+    duration: 24 * 60 * 60,
+    blockDuration: 0,
+  },
+
+  // Interview guides written by the AI.
+  'interview-draft': {
+    points: 30, // 30 per hour
+    duration: 60 * 60,
+    blockDuration: 0,
+  },
+
   // Global limit - overall cap per IP regardless of auth status
   'global': {
     points: 600, // 600 requests per minute per IP

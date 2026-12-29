@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { STUDY_TYPE_NAMES } from '@/lib/plugins/study-type-icons'
 
 import type { StudyStatus } from './study-status-badge'
 import type { StudyType } from './studies-table'
@@ -20,6 +21,7 @@ interface StudiesTableToolbarProps {
   statusFilter: StudyStatus | 'all'
   onStatusFilterChange: (status: StudyStatus | 'all') => void
   typeFilter: StudyType | 'all'
+  typeOptions: StudyType[]
   onTypeFilterChange: (type: StudyType | 'all') => void
   selectedCount: number
   onBulkDelete: () => void
@@ -32,6 +34,7 @@ export function StudiesTableToolbar({
   statusFilter,
   onStatusFilterChange,
   typeFilter,
+  typeOptions,
   onTypeFilterChange,
   selectedCount,
   onBulkDelete,
@@ -66,7 +69,7 @@ export function StudiesTableToolbar({
           value={statusFilter}
           onValueChange={(value) => onStatusFilterChange(value as StudyStatus | 'all')}
         >
-          <SelectTrigger className="w-full sm:w-[130px]">
+          <SelectTrigger aria-label="Status" className="w-full sm:w-[130px]">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
@@ -83,20 +86,18 @@ export function StudiesTableToolbar({
           value={typeFilter}
           onValueChange={(value) => onTypeFilterChange(value as StudyType | 'all')}
         >
-          <SelectTrigger className="w-full sm:w-[150px]">
+          <SelectTrigger aria-label="Type" className="w-full sm:w-[150px]">
             <SelectValue placeholder="Type" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Types</SelectItem>
-            <SelectItem value="card_sort">Card Sort</SelectItem>
-            <SelectItem value="tree_test">Tree Test</SelectItem>
-            <SelectItem value="survey">Survey</SelectItem>
-            <SelectItem value="prototype_test">Figma Prototype Test</SelectItem>
-            <SelectItem value="first_click">First Click</SelectItem>
-            <SelectItem value="first_impression">First Impression</SelectItem>
-            {/* One study_type, two products — this filter matches both, so it
-                cannot be named after either one. */}
-            <SelectItem value="live_website_test">Website &amp; Web App Tests</SelectItem>
+            {typeOptions.map((type) => (
+              <SelectItem key={type} value={type}>
+                {/* One study_type, two products — this filter matches both, so it
+                    cannot be named after either one. */}
+                {type === 'live_website_test' ? 'Website & Web App Tests' : STUDY_TYPE_NAMES[type]}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
 

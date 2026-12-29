@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { getStudyTypeLabel, STUDY_TYPE_LABELS } from '@/lib/study-type-labels'
 
 interface Study {
   id: string
@@ -44,13 +45,7 @@ const STATUS_OPTIONS = [
 
 const TYPE_OPTIONS = [
   { value: 'all', label: 'All Types' },
-  { value: 'card_sort', label: 'Card Sort' },
-  { value: 'tree_test', label: 'Tree Test' },
-  { value: 'survey', label: 'Survey' },
-  { value: 'first_click', label: 'First Click' },
-  { value: 'first_impression', label: 'First Impression' },
-  { value: 'prototype_test', label: 'Prototype Test' },
-  { value: 'live_website', label: 'Live Website' },
+  ...Object.entries(STUDY_TYPE_LABELS).map(([value, label]) => ({ value, label })),
 ]
 
 function getStatusBadgeVariant(status: string): 'default' | 'secondary' | 'outline' {
@@ -94,7 +89,7 @@ export default function AdminStudiesPage() {
       key: 'study_type',
       label: 'Type',
       render: (row: Study) => (
-        <Badge variant="outline">{row.study_type.replace(/_/g, ' ')}</Badge>
+        <Badge variant="outline">{getStudyTypeLabel(row.study_type)}</Badge>
       ),
     },
     {

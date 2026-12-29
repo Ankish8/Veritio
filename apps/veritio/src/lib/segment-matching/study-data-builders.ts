@@ -264,6 +264,7 @@ export type StudyType =
   | 'prototype_test'
   | 'first_click'
   | 'first_impression'
+  | 'ai_interview'
 
 /**
  * Build a map of participant IDs to ResponseData for efficient lookup

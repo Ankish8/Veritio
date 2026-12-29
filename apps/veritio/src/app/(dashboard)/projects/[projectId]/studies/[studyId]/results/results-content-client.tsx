@@ -19,6 +19,7 @@ import { useAuthFetch } from '@/hooks'
 import { useRealtimeResultsRefresh } from '@/hooks/use-realtime-results-refresh'
 import { SegmentProvider } from '@/contexts/segment-context'
 import { ResultsSkeleton } from '@/components/dashboard/skeletons'
+import { segmentResponses } from '@/services/results/ai-interview'
 import { useResultsPanels } from './hooks/use-results-panels'
 import type { Participant, Study, StudySegment, StudyFlowQuestionRow, StudyFlowResponseRow } from '@veritio/study-types'
 
@@ -30,6 +31,7 @@ import {
   isFirstClickResults,
   isFirstImpressionResults,
   isLiveWebsiteResults,
+  isAiInterviewResults,
 } from './types'
 
 // Lazy-loaded content components
@@ -71,6 +73,12 @@ const FirstImpressionResultsContent = dynamic(
 const LiveWebsiteResultsContent = dynamic(
   () =>
     import('./live-website-results-content').then((m) => ({ default: m.LiveWebsiteResultsContent })),
+  { loading: () => <ResultsSkeleton /> }
+)
+
+const AiInterviewResultsContent = dynamic(
+  () =>
+    import('./ai-interview-results-content').then((m) => ({ default: m.AiInterviewResultsContent })),
   { loading: () => <ResultsSkeleton /> }
 )
 
@@ -134,13 +142,19 @@ export function ResultsContentClient({
 
   // Real-time: subscribe to participant changes -> router.refresh() -> fresh server data
   // Only poll when study is actively collecting (live/paused), not when completed
-  const isCollecting = study.status === 'live' || study.status === 'paused'
-  useRealtimeResultsRefresh(studyId, isCollecting)
+  const isInterview = isAiInterviewResults(initialResults)
+  const isCollecting = study.status === 'live' || study.status === 'paused' || (isInterview && study.status === 'active')
+  // Every refresh loads all transcripts again, too much for every few seconds.
+  useRealtimeResultsRefresh(studyId, isCollecting, isInterview ? 60_000 : 10_000)
 
   // Sync fresh server data into state when router.refresh() delivers new props.
   // Uses participant count + study status as a change fingerprint to avoid
   // resetting state on every render (initialResults is a new object each time).
-  const serverFingerprint = `${initialResults.participants?.length ?? 0}-${(initialResults as any).study?.status}`
+  // Someone talks on, finishes, leaves or answers questions afterwards without a change in the number of participants.
+  const interviewProgress = isAiInterviewResults(initialResults)
+    ? [...initialResults.participants.map(({ status }) => status), initialResults.flowResponses.length, ...initialResults.interviews.map(({ turns }) => turns.length)].join()
+    : ''
+  const serverFingerprint = `${initialResults.participants?.length ?? 0}-${(initialResults as any).study?.status}-${interviewProgress}`
   const prevFingerprintRef = useRef(serverFingerprint)
 
   useEffect(() => {
@@ -392,6 +406,11 @@ export function ResultsContentClient({
     }))
   }, [results])
 
+  const aggregatedInterviewResponses = useMemo(
+    () => (isAiInterviewResults(results) ? segmentResponses(results.interviews) : []),
+    [results]
+  )
+
   // Client-side mutation: End study (set status to completed)
   const handleEndStudy = useCallback(async () => {
     const response = await authFetch(`/api/studies/${studyId}`, {
@@ -500,6 +519,20 @@ export function ResultsContentClient({
         savedSegments={savedSegments}
       >
         <LiveWebsiteResultsContent results={results} {...sharedContentProps} />
+      </ResultsProviderWrapper>
+    )
+  }
+
+  if (isAiInterviewResults(results)) {
+    return (
+      <ResultsProviderWrapper
+        participants={results.participants}
+        flowResponses={flowResponses}
+        flowQuestions={flowQuestions}
+        responses={aggregatedInterviewResponses}
+        savedSegments={savedSegments}
+      >
+        <AiInterviewResultsContent results={results} {...sharedContentProps} />
       </ResultsProviderWrapper>
     )
   }

@@ -56,6 +56,12 @@ export const handler = async (
         body: { error: error.message },
       }
     }
+    if (error.message === 'This endpoint is only for tree_test studies') {
+      return {
+        status: 400,
+        body: { error: error.message },
+      }
+    }
     const shared = participantSubmissionErrorResponse(error)
     if (shared) return shared
 

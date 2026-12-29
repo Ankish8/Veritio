@@ -17,7 +17,7 @@ export interface SessionRecordingCardProps {
   onSettingsChange: (settings: Partial<SessionRecordingSettings>) => void
   isReadOnly: boolean
   /** Study type - recording scope only applies to task-based studies */
-  studyType?: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'preference_test'
+  studyType?: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview' | 'preference_test'
 }
 
 const CAPTURE_MODE_OPTIONS: Array<{

@@ -2,7 +2,7 @@ import type { StepConfig } from '@/lib/motia/types'
 import { z } from 'zod'
 import type { ApiHandlerContext, ApiRequest } from '../../../lib/motia/types'
 import { authMiddleware } from '../../../middlewares/auth.middleware'
-import { requireStudyEditor } from '../../../middlewares/permissions.middleware'
+import { requireStudyViewer } from '../../../middlewares/permissions.middleware'
 import { errorHandlerMiddleware } from '../../../middlewares/error-handler.middleware'
 import { getMotiaSupabaseClient } from '../../../lib/supabase/motia-client'
 
@@ -13,7 +13,7 @@ export const config = {
     type: 'http',
     method: 'GET',
     path: '/api/studies/:studyId/excluded-participants',
-    middleware: [authMiddleware, requireStudyEditor('studyId'), errorHandlerMiddleware],
+    middleware: [authMiddleware, requireStudyViewer('studyId'), errorHandlerMiddleware],
   }],
   enqueues: [],
   flows: ['results-analysis'],

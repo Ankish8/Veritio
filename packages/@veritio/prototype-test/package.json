@@ -40,7 +40,6 @@
     "./stores/first-click-builder": "./src/stores/first-click-builder.ts",
     "./stores/first-impression-builder": "./src/stores/first-impression-builder.ts",
     "./stores/study-meta-store": "./src/stores/study-meta-store.ts",
-    "./stores/ai-interview-builder": "./src/stores/ai-interview-builder.ts",
     "./stores/factory": "./src/stores/factory/index.ts",
     "./stores/factory/*": "./src/stores/factory/*"
   },

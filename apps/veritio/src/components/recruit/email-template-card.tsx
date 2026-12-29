@@ -213,9 +213,9 @@ export const EmailTemplateCard = memo(function EmailTemplateCard({
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1">
                 <Label htmlFor="email-body">Email Body</Label>
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   {PLACEHOLDERS.map((p) => (
                     <Button
                       key={p.token}

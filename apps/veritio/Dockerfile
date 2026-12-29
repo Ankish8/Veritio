@@ -59,6 +59,7 @@ COPY packages/@veritio/study-flow/package.json packages/@veritio/study-flow/pack
 COPY packages/@veritio/card-sort/package.json packages/@veritio/card-sort/package.json
 COPY packages/@veritio/prototype-test/package.json packages/@veritio/prototype-test/package.json
 COPY packages/@veritio/analysis-shared/package.json packages/@veritio/analysis-shared/package.json
+COPY packages/@veritio/interview-engine/package.json packages/@veritio/interview-engine/package.json
 COPY packages/@veritio/yjs/package.json packages/@veritio/yjs/package.json
 COPY apps/veritio/scripts/yjs-server/package.json apps/veritio/scripts/yjs-server/package.json
 COPY workers/package.json workers/package.json

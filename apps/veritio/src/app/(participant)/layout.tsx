@@ -20,12 +20,13 @@ export default function ParticipantLayout({
           <link rel="dns-prefetch" href={SUPABASE_STORAGE_HOST} />
         </>
       )}
-      <div
+      <main
+        id="main-content"
         className="min-h-dvh overflow-x-hidden"
         style={{ backgroundColor: 'var(--style-page-bg, #f5f5f4)' }}
       >
         {children}
-      </div>
+      </main>
     </>
   )
 }

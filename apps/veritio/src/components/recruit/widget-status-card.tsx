@@ -26,12 +26,14 @@ import Link from 'next/link'
 import { usePanelWidget, useWidgetEmbedCode } from '@/hooks/panel/use-panel-widget'
 import { toast } from '@/components/ui/sonner'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { getStudyTypeCopy } from '@/components/panel/widget/widget-constants'
 import type { PanelWidgetConfigData } from '@/lib/supabase/panel-types'
 
 interface WidgetStatusCardProps {
   studyId: string
   studyCode: string
   studyTitle: string
+  studyType: string
   isDraft: boolean
   isReadOnly?: boolean
   baseUrl: string
@@ -42,6 +44,7 @@ export const WidgetStatusCard = memo(function WidgetStatusCard({
   studyId,
   studyCode,
   studyTitle,
+  studyType,
   isDraft,
   isReadOnly = false,
   currentActiveStudyTitle,
@@ -60,6 +63,8 @@ export const WidgetStatusCard = memo(function WidgetStatusCard({
     buttonText: 'Take Survey',
     position: 'bottom-right',
   }
+
+  const suggestedCopy = getStudyTypeCopy(studyType)
 
   // Determine widget state
   const isThisStudyActive = config?.active_study_id === studyId
@@ -214,6 +219,7 @@ export const WidgetStatusCard = memo(function WidgetStatusCard({
               {/* Live Preview */}
               <WidgetPreviewMockup
                 title={widgetConfig.title}
+                description={widgetConfig.description ?? suggestedCopy.description}
                 buttonText={widgetConfig.buttonText}
                 position={widgetConfig.position}
               />
@@ -355,7 +361,8 @@ export const WidgetStatusCard = memo(function WidgetStatusCard({
               {/* Widget Preview Mockup */}
               <WidgetPreviewMockup
                 title="Help us improve!"
-                buttonText="Take Survey"
+                description={suggestedCopy.description}
+                buttonText={suggestedCopy.buttonText}
                 position="bottom-right"
               />
             </div>
@@ -380,12 +387,14 @@ export const WidgetStatusCard = memo(function WidgetStatusCard({
 
 interface WidgetPreviewMockupProps {
   title: string
+  description: string
   buttonText: string
   position: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'
 }
 
 const WidgetPreviewMockup = memo(function WidgetPreviewMockup({
   title,
+  description,
   buttonText,
   position,
 }: WidgetPreviewMockupProps) {
@@ -398,7 +407,7 @@ const WidgetPreviewMockup = memo(function WidgetPreviewMockup({
   }
 
   return (
-    <div className="rounded-lg border bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-3 relative min-h-[220px]">
+    <div inert className="rounded-lg border bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-3 relative min-h-[220px]">
       {/* Browser mockup */}
       <div className="rounded-lg bg-white dark:bg-slate-950 border shadow-sm p-3 space-y-2 min-h-[200px]">
         {/* Browser chrome */}
@@ -426,7 +435,7 @@ const WidgetPreviewMockup = memo(function WidgetPreviewMockup({
             <div className="flex-1 min-w-0">
               <h4 className="text-sm font-semibold text-foreground truncate">{title}</h4>
               <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-                Share your feedback in a quick 2-minute survey
+                {description}
               </p>
             </div>
             <button className="text-muted-foreground hover:text-foreground shrink-0">
@@ -438,7 +447,6 @@ const WidgetPreviewMockup = memo(function WidgetPreviewMockup({
           <button className="w-full bg-primary text-primary-foreground text-xs font-medium py-2 px-3 rounded-lg hover:bg-primary/90 transition-colors">
             {buttonText}
           </button>
-          <p className="text-[12px] text-muted-foreground text-center">Takes ~2 minutes</p>
         </div>
       </div>
     </div>

@@ -4,9 +4,10 @@ import { useMemo } from 'react'
 import useSWR from 'swr'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { SWR_KEYS } from '@/lib/swr'
-import { sortArticlesByRelevance, getUniqueCategories } from '@/services/knowledge-service'
+import { sortArticlesByRelevance, getUniqueCategories, withoutInterviewArticles } from '@/services/knowledge-service'
 import type { KnowledgeArticle } from '@veritio/study-types'
 import type { ActiveFlowSection } from '@/stores/study-flow-builder'
+import { useFeatureFlag } from './use-feature-flag'
 
 export interface KnowledgeArticleWithRelevance extends KnowledgeArticle {
   relevanceScore: number
@@ -139,6 +140,8 @@ function detectStudyTypeFromPath(pathname: string, searchParams: URLSearchParams
       'first_impression': 'first-impression',
       'live-website': 'live-website',
       'live_website_test': 'live-website',
+      'ai-interview': 'ai-interview',
+      'ai_interview': 'ai-interview',
     }
     return typeMap[typeHint] || 'builder'
   }
@@ -157,6 +160,9 @@ function detectStudyTypeFromPath(pathname: string, searchParams: URLSearchParams
   if (tab === 'live-website-setup' || tab === 'live-website-tasks') {
     return 'live-website'
   }
+  if (tab === 'interview-guide') {
+    return 'ai-interview'
+  }
   if (tab === 'tree' || tab === 'tasks') {
     return 'tree-test'
   }
@@ -172,6 +178,7 @@ export function useKnowledgeArticles(
   options: UseKnowledgeArticlesOptions = {}
 ): UseKnowledgeArticlesReturn {
   const { context = '' } = options
+  const interviews = useFeatureFlag('ai_interview')
 
   const { data, error, isLoading, mutate } = useSWR<KnowledgeArticle[]>(
     SWR_KEYS.knowledgeArticles,
@@ -183,30 +190,36 @@ export function useKnowledgeArticles(
     }
   )
 
+  const visible = useMemo(
+    () => (data && !interviews.enabled ? withoutInterviewArticles(data) : data),
+    [data, interviews.enabled]
+  )
+
   // Sort articles by relevance to current context
   const sortedArticles = useMemo(() => {
-    if (!data) return []
+    if (!visible) return []
     if (!context) {
       // No context - return all with relevance 0
-      return data.map(article => ({
+      return visible.map(article => ({
         ...article,
         relevanceScore: 0,
         isRelevant: false,
       }))
     }
-    return sortArticlesByRelevance(data, context)
-  }, [data, context])
+    return sortArticlesByRelevance(visible, context)
+  }, [visible, context])
 
   // Extract unique categories
   const categories = useMemo(() => {
-    if (!data) return []
-    return getUniqueCategories(data)
-  }, [data])
+    if (!visible) return []
+    return getUniqueCategories(visible)
+  }, [visible])
 
   return {
     articles: sortedArticles,
     categories,
-    isLoading,
+    // Wait for both, so that no article appears late and moves the others.
+    isLoading: isLoading || interviews.isLoading,
     error: error || null,
     refetch: () => mutate(),
   }

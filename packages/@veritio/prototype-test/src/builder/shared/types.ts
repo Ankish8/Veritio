@@ -19,7 +19,7 @@ export type ClosingRuleType = CoreClosingRuleType
 export const DEFAULT_CLOSING_RULE = CORE_DEFAULT_CLOSING_RULE
 // Study Types
 
-export type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'preference_test' | 'live_website_test'
+export type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'preference_test' | 'live_website_test' | 'ai_interview'
 
 export type StudyStatus = 'draft' | 'active' | 'paused' | 'completed'
 // File Attachment Types
@@ -86,7 +86,7 @@ export type BuilderTabId =
   | 'first-click-tasks' // First-Click Test specific - image, tasks, AOIs
   | 'first-impression-designs' // First Impression Test - design variants with images
   | 'first-impression-questions' // First Impression Test - per-design questions
-  | 'interview-script' // AI Interview - script editor
+  | 'interview-guide' // AI Interview - goal and questions
   | 'study-flow'
   | 'settings'
   | 'branding'

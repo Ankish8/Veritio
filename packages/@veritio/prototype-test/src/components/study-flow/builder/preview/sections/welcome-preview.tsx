@@ -2,6 +2,7 @@
 
 import DOMPurify from 'dompurify'
 import { Gift } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { PreviewLayout, PreviewButton } from '../preview-layout'
 import { useStudyMetaStore } from '@veritio/prototype-test/stores'
 import { useStudyIncentiveConfig } from '@/hooks/panel/use-panel-incentives'
@@ -14,6 +15,7 @@ interface WelcomePreviewProps {
 }
 
 export function WelcomePreview({ settings, studyId }: WelcomePreviewProps) {
+  const t = useTranslations('common')
   const { meta } = useStudyMetaStore()
   const { config: incentiveConfig } = useStudyIncentiveConfig(studyId || null)
 
@@ -46,7 +48,7 @@ export function WelcomePreview({ settings, studyId }: WelcomePreviewProps) {
       title={title || 'Welcome'}
       actions={
         <div className="flex justify-end">
-          <PreviewButton>Get Started</PreviewButton>
+          <PreviewButton>{t('getStarted')}</PreviewButton>
         </div>
       }
     >

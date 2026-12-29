@@ -46,7 +46,7 @@ export const updateProjectSchema = z.object({
 })
 
 export const createStudySchema = z.object({
-  study_type: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test']),
+  study_type: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test', 'ai_interview']),
   title: z.string().min(1, 'Study title is required').max(255),
   description: z.string().max(2000).nullable().optional(),
   initial_settings: z.record(z.unknown()).optional(),
@@ -618,6 +618,8 @@ export const createParticipantSchema = z.object({
   urlTags: z.record(z.string(), z.string()).nullable().optional(),
   // Client-side browser data for demographics
   browserData: browserDataSchema.nullable().optional(),
+  // Of a study that needs one
+  password: z.string().nullable().optional(),
 })
 
 // Common fingerprint fields for duplicate response prevention

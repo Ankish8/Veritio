@@ -19,6 +19,7 @@ import {
   type IncentiveDisplayConfig,
 } from "@/lib/utils/format-incentive";
 import { migrateToStudyFlowSettings } from "@/lib/study-flow/defaults";
+import { translateDefaults } from "@/lib/study-flow/translate-defaults";
 import { determineStartStep } from "@/stores/study-flow-player/navigation";
 import type { StudyFlowSettings } from "@veritio/study-types/study-flow-types";
 import {
@@ -144,6 +145,7 @@ async function buildSsrWelcome(
   study: ParticipantStudyData,
   incentiveConfig: IncentiveDisplayConfig | null,
   isWidgetParticipant: boolean,
+  messages: Record<string, unknown>,
 ): Promise<SsrWelcomeData | null> {
   const rawSettings =
     study.settings &&
@@ -152,11 +154,14 @@ async function buildSsrWelcome(
       ? (study.settings as Record<string, unknown>)
       : {};
 
-  const flowSettings = migrateToStudyFlowSettings(
-    study.welcome_message,
-    study.thank_you_message,
-    rawSettings.studyFlow as Partial<StudyFlowSettings> | undefined,
-    study.study_type as Parameters<typeof migrateToStudyFlowSettings>[3],
+  const flowSettings = translateDefaults(
+    migrateToStudyFlowSettings(
+      study.welcome_message,
+      study.thank_you_message,
+      rawSettings.studyFlow as Partial<StudyFlowSettings> | undefined,
+      study.study_type as Parameters<typeof migrateToStudyFlowSettings>[3],
+    ),
+    messages,
   );
 
   const startStep = determineStartStep(
@@ -316,6 +321,8 @@ async function StudyDataFetcher({
       null) as BrandingSettings | null;
   } else if (result.data) {
     if ("password_required" in result.data && result.data.password_required) {
+      // The texts are loaded once, so this also counts for the study behind the password
+      studyLanguage = result.data.language;
       initialPasswordRequired = {
         password_required: true,
         study_id: result.data.study_id,
@@ -397,6 +404,7 @@ async function StudyDataFetcher({
         initialStudy,
         incentiveConfig,
         isWidgetParticipant,
+        messages,
       );
     } catch (err) {
       console.error("[participant] ssr welcome disabled for this render:", err);

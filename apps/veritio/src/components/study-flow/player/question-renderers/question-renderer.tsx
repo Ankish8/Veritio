@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import Image from 'next/image'
 import dynamic from 'next/dynamic'
 import DOMPurify from 'dompurify'
@@ -101,6 +101,7 @@ function QuestionRendererInner({
   recordingContext,
 }: QuestionRendererProps) {
   const { question_type, question_text, question_text_html, description, is_required, config } = question
+  const titleId = useId()
 
   // Get all questions and responses for answer piping
   const allQuestions = useAllQuestionsForPiping()
@@ -284,7 +285,7 @@ function QuestionRendererInner({
   }
 
   return (
-    <div className="space-y-6">
+    <div role="group" aria-labelledby={titleId} className="space-y-6">
       {/* Question image (if present) */}
       {question.image?.url && (
         <div className="relative w-full max-w-2xl mx-auto">
@@ -300,7 +301,7 @@ function QuestionRendererInner({
       )}
 
       {/* Question text with inline required indicator (supports answer piping) */}
-      <div className="flex items-start gap-1 min-w-0">
+      <div id={titleId} className="flex items-start gap-1 min-w-0">
         {resolvedHtml ? (
           <div
             className="min-w-0 max-w-none break-words text-lg md:text-xl font-medium text-foreground

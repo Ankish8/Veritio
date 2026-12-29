@@ -119,7 +119,7 @@ export function SidebarPlanCard() {
 
           <Link
             href="/settings?tab=plan-usage"
-            className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-sidebar-foreground/60 transition-colors hover:text-sidebar-foreground"
+            className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-sidebar-foreground/70 transition-colors hover:text-sidebar-foreground"
           >
             Billing &amp; invoices
             <ArrowUpRight className="h-3 w-3" />

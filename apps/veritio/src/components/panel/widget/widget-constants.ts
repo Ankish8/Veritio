@@ -32,6 +32,11 @@ export function getStudyTypeCopy(studyType?: string): {
         description: 'Take a quick survey and share your feedback.',
         buttonText: 'Take Survey',
       }
+    case 'ai_interview':
+      return {
+        description: 'Tell our AI interviewer about your experience.',
+        buttonText: 'Start Interview',
+      }
     default:
       return {
         description: 'Share your feedback to help us improve.',

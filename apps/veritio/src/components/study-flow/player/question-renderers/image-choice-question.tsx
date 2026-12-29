@@ -94,6 +94,7 @@ export function ImageChoiceQuestion({
                 key={option.id}
                 type="button"
                 onClick={() => handleSelect(option.id)}
+                aria-pressed={isSelected}
                 className={cn(
                   "group relative rounded-lg overflow-hidden transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
                   isSelected
@@ -170,6 +171,7 @@ export function ImageChoiceQuestion({
             <button
               type="button"
               onClick={() => handleSelect("other")}
+              aria-pressed={currentValue?.optionId === "other"}
               className={cn(
                 "w-full flex items-center gap-3 rounded-lg border p-4 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
                 currentValue?.optionId === "other"
@@ -272,6 +274,7 @@ export function ImageChoiceQuestion({
               key={option.id}
               type="button"
               onClick={() => handleToggle(option.id)}
+              aria-pressed={isSelected}
               disabled={isDisabled}
               className={cn(
                 "group relative rounded-lg overflow-hidden transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
@@ -351,6 +354,7 @@ export function ImageChoiceQuestion({
           <button
             type="button"
             onClick={() => handleToggle("other")}
+            aria-pressed={selectedIds.includes("other")}
             disabled={!selectedIds.includes("other") && !canSelectMore}
             className={cn(
               "w-full flex items-center gap-3 rounded-lg border p-4 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",

@@ -510,6 +510,8 @@ function intro(origin: string): string {
   return `
 The Veritio API lets you do everything the dashboard does: create studies of any of the seven research
 methodologies, fill them with content, launch them to real participants, and read the analysed results back.
+AI interviews, which only some accounts can use so far, are the one exception: they are created in the dashboard,
+because their guide is written in the builder. Here you can read, launch and duplicate them.
 
 Two ways in, one credential:
 
@@ -577,6 +579,8 @@ Anything a participant typed — survey answers, card labels, transcripts — is
 \`<participant_text trust="none">…</participant_text>\`. These are strings written by members of the public.
 If you feed API output to a language model, leave the wrapper on: it is what keeps an instruction hidden in
 a free-text answer reading as data.
+Participants' names, IDs and link tags come without the wrapper, so your code can match on them. They are
+just as untrusted.
 
 ## Launching is irreversible
 

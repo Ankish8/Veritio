@@ -12,6 +12,8 @@ import type { Json } from '@veritio/study-types'
 import type { ExportOptions, ColumnConfig } from '../types'
 import { createExportFilename } from '../utils'
 import { formatCSV, downloadCSV, formatDateForCSV } from '../csv/index'
+import { answerText } from '../answer-text'
+import { plainText } from '../plain-text'
 
 // ============================================================================
 // Types
@@ -61,44 +63,17 @@ export interface SurveyExportData {
 // ============================================================================
 
 /**
- * Format a response value for export (handles arrays, objects, primitives)
- */
-function formatResponseValue(value: Json | null | undefined): string {
-  if (value === null || value === undefined) return ''
-
-  if (Array.isArray(value)) {
-    return value.map((v) => String(v)).join('; ')
-  }
-
-  if (typeof value === 'object') {
-    // Handle special response formats
-    if ('value' in value && value.value !== undefined) {
-      return String(value.value)
-    }
-    if ('selected' in value && Array.isArray(value.selected)) {
-      return (value.selected as unknown[]).map(String).join('; ')
-    }
-    // For matrix/grid questions
-    if ('rows' in value || 'columns' in value) {
-      return JSON.stringify(value)
-    }
-    return JSON.stringify(value)
-  }
-
-  return String(value)
-}
-
-/**
  * Get a clean question label for column headers
  */
 function getQuestionLabel(question: SurveyQuestion, index: number): string {
-  const text = question.question_text
-    .replace(/<[^>]*>/g, '') // Strip HTML
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 50) // Limit length
+  return plainText(question.question_text) || `Question ${index + 1}`
+}
 
-  return text || `Question ${index + 1}`
+const SECTIONS = ['screening', 'pre_study', 'survey', 'post_study']
+
+/** In the order people get them. */
+function inOrder(questions: SurveyQuestion[]): SurveyQuestion[] {
+  return [...questions].sort((a, b) => SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section) || a.position - b.position)
 }
 
 // ============================================================================
@@ -113,8 +88,6 @@ export async function exportSurveyRawResponses(
   options: ExportOptions
 ): Promise<void> {
   const { questions, responses, participants } = data
-  const participantMap = new Map(participants.map((p) => [p.id, p]))
-
   // Group responses by participant
   const responsesByParticipant = new Map<string, Map<string, SurveyResponse>>()
   for (const r of responses) {
@@ -124,16 +97,12 @@ export async function exportSurveyRawResponses(
     responsesByParticipant.get(r.participant_id)!.set(r.question_id, r)
   }
 
-  // Filter by segment
-  const participantIds = options.filteredParticipantIds
-    ? Array.from(options.filteredParticipantIds)
-    : Array.from(responsesByParticipant.keys())
+  // Only people who answered something, and only the ones in the segment
+  const answered = participants.filter(
+    ({ id }) => responsesByParticipant.has(id) && (!options.filteredParticipantIds || options.filteredParticipantIds.has(id))
+  )
 
-  // Sort questions by section and position
-  const sortedQuestions = [...questions].sort((a, b) => {
-    if (a.section !== b.section) return a.section.localeCompare(b.section)
-    return a.position - b.position
-  })
+  const sortedQuestions = inOrder(questions)
 
   // Build columns
   const baseColumns: ColumnConfig[] = [
@@ -153,21 +122,17 @@ export async function exportSurveyRawResponses(
   const columns = [...baseColumns, ...questionColumns]
   const headers = columns.map((c) => c.header)
 
-  const rows = participantIds.map((participantId) => {
-    const participant = participantMap.get(participantId)
-    const participantResponses = responsesByParticipant.get(participantId) ?? new Map()
+  const rows = answered.map((participant) => {
+    const participantResponses = responsesByParticipant.get(participant.id)!
 
     const baseData = [
-      participantId,
-      participant?.status || '',
-      formatDateForCSV(participant?.started_at),
-      formatDateForCSV(participant?.completed_at),
+      participant.id,
+      participant.status || '',
+      formatDateForCSV(participant.started_at),
+      formatDateForCSV(participant.completed_at),
     ]
 
-    const questionData = sortedQuestions.map((q) => {
-      const response = participantResponses.get(q.id)
-      return formatResponseValue(response?.response_value)
-    })
+    const questionData = sortedQuestions.map((q) => answerText(q.config, participantResponses.get(q.id)?.response_value))
 
     return [...baseData, ...questionData]
   })
@@ -204,11 +169,7 @@ export async function exportSurveySummaryReport(
     responsesByQuestion.get(r.question_id)!.push(r)
   }
 
-  // Sort questions
-  const sortedQuestions = [...questions].sort((a, b) => {
-    if (a.section !== b.section) return a.section.localeCompare(b.section)
-    return a.position - b.position
-  })
+  const sortedQuestions = inOrder(questions)
 
   const columns: ColumnConfig[] = [
     { header: 'Section', key: 'section', type: 'string', width: 15 },
@@ -244,7 +205,7 @@ export async function exportSurveySummaryReport(
     // Find top response (most common value)
     const valueCounts = new Map<string, number>()
     for (const r of qResponses) {
-      const val = formatResponseValue(r.response_value)
+      const val = answerText(question.config, r.response_value)
       valueCounts.set(val, (valueCounts.get(val) || 0) + 1)
     }
 
@@ -377,7 +338,7 @@ export async function exportSurveyCrossTabulation(
     // Count response values
     const valueCounts = new Map<string, number>()
     for (const r of qResponses) {
-      const val = formatResponseValue(r.response_value)
+      const val = answerText(question.config, r.response_value)
       valueCounts.set(val, (valueCounts.get(val) || 0) + 1)
     }
 

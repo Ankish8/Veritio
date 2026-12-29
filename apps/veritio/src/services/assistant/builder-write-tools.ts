@@ -15,6 +15,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { BuilderWriteToolName, ToolExecutionResult } from './types'
 import { updateStudy } from '../study-service'
+import { refusedSettings } from './interview-setup'
 import { createFlowQuestion, updateFlowQuestion, deleteFlowQuestion, listFlowQuestions } from '../flow-question-service'
 import {
   deepMerge,
@@ -200,9 +201,12 @@ async function handleUpdateStudySettings(
   if (args.settings && typeof args.settings === 'object') {
     const { data: study } = await ctx.supabase
       .from('studies')
-      .select('settings')
+      .select('study_type, settings')
       .eq('id', ctx.studyId)
       .single()
+
+    const refusal = study?.study_type === 'ai_interview' ? refusedSettings(args.settings as Record<string, unknown>) : null
+    if (refusal) return { result: { error: refusal } }
 
     const currentSettings = (study?.settings as Record<string, unknown>) ?? {}
     const mergedSettings = deepMerge(currentSettings, args.settings as Record<string, unknown>)

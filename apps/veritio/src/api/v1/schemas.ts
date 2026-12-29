@@ -11,6 +11,7 @@
  */
 
 import { z } from "zod4";
+import { INTERVIEW_REFUSALS } from "@/services/assistant/interview-setup";
 
 // --- Query-string coercion -------------------------------------------------
 
@@ -86,6 +87,7 @@ export const STUDY_TYPES = [
   "first_click",
   "first_impression",
   "live_website_test",
+  "ai_interview",
 ] as const;
 
 export const STUDY_STATUSES = ["draft", "active", "paused", "completed"] as const;
@@ -93,6 +95,17 @@ export const STUDY_STATUSES = ["draft", "active", "paused", "completed"] as cons
 export const studyTypeSchema = z
   .enum(STUDY_TYPES)
   .describe("Which methodology the study runs.");
+
+/** The types that can be created here, which is every type but AI interviews. */
+export const newStudyTypeSchema = z
+  .enum(STUDY_TYPES)
+  .exclude(["ai_interview"], {
+    error: ({ input }) =>
+      input === "ai_interview" ? INTERVIEW_REFUSALS.create : undefined,
+  })
+  .describe(
+    "Which methodology the study runs. AI interviews are created in the Veritio dashboard.",
+  );
 
 export const studyStatusSchema = z
   .enum(STUDY_STATUSES)

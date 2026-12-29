@@ -26,7 +26,7 @@ export interface SectionConfig {
 
 interface BuildSectionsProps {
   studyId: string
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
   selectedDemographicSectionId: string | null
   setSelectedDemographicSectionId: (id: string | null) => void
   onNavigateToContent?: () => void
@@ -117,6 +117,10 @@ export function buildSections({
       live_website_test: {
         title: 'Live Website Test',
         description: 'Configure tasks and website URLs',
+      },
+      ai_interview: {
+        title: 'AI Interview',
+        description: 'Start page and interview',
       },
     }
 

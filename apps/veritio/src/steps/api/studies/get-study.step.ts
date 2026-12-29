@@ -10,7 +10,7 @@ const studyResponseSchema = z.object({
   id: z.string().uuid(),
   project_id: z.string().uuid(),
   user_id: z.string(),
-  study_type: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test']),
+  study_type: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test', 'ai_interview']),
   title: z.string(),
   description: z.string().nullable(),
   status: z.enum(['draft', 'active', 'paused', 'completed']),

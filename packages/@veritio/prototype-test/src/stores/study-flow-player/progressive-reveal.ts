@@ -8,7 +8,7 @@ export interface ProgressiveRevealState {
 // PROGRESSIVE REVEAL LOGIC
 export function isProgressiveMode(
   flowSettings: StudyFlowSettings,
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | null
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview' | null
 ): boolean {
   if (studyType !== 'survey') return false
   return flowSettings.pagination?.mode === 'progressive'

@@ -57,13 +57,14 @@ function stripEmpty<T extends object>(obj: T | undefined): Partial<T> {
 /**
  * Creates a copy of default settings with optional overrides.
  * Useful for initializing new studies with customizations.
+ *
+ * Every section is a copy too, because callers write into them. Sharing the defaults would show the texts of one
+ * study in the next one.
  */
 export function createStudyFlowSettings(
-  overrides?: Partial<StudyFlowSettings>
+  saved?: Partial<StudyFlowSettings> | null
 ): StudyFlowSettings {
-  if (!overrides) {
-    return { ...defaultStudyFlowSettings }
-  }
+  const overrides = saved ?? {}
 
   // Handle legacy pageMode migration
   let paginationOverride = overrides.pagination
@@ -105,6 +106,7 @@ import {
   firstClickInstructions,
   firstImpressionInstructions,
   liveWebsiteTestInstructions,
+  aiInterviewInstructions,
 } from '@veritio/study-flow'
 
 export {
@@ -114,6 +116,7 @@ export {
   firstClickInstructions,
   firstImpressionInstructions,
   liveWebsiteTestInstructions,
+  aiInterviewInstructions,
 }
 
 // Lookup table for study-type instruction defaults
@@ -124,6 +127,7 @@ const studyTypeInstructions: Record<string, { part1: string; part2?: string }> =
   first_click: firstClickInstructions,
   first_impression: firstImpressionInstructions,
   live_website_test: liveWebsiteTestInstructions,
+  ai_interview: aiInterviewInstructions,
 }
 
 /**
@@ -135,7 +139,7 @@ export function migrateToStudyFlowSettings(
   welcomeMessage?: string | null,
   thankYouMessage?: string | null,
   existingSettings?: Partial<StudyFlowSettings>,
-  studyType?: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType?: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
 ): StudyFlowSettings {
   const settings = createStudyFlowSettings(existingSettings)
 

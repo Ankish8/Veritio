@@ -41,6 +41,12 @@ describe('results URL state', () => {
     })
   })
 
+  it('knows the people an interview study does not count', () => {
+    expect(
+      readResultsStateFromSearchParams(new URLSearchParams('status=over_limit'), [])
+    ).toEqual({ statusFilter: 'over_limit' })
+  })
+
   it('ignores invalid or unavailable URL values', () => {
     const params = new URLSearchParams(
       'tab=recordings&subtab=invalid&status=hacked&analysis=../admin&task=nope'

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type { StudyFlowResponseInsert } from "@veritio/study-types/study-flow-types";
 
 // Import types and initial state
@@ -26,6 +26,7 @@ import {
 
 import {
   evaluateRulesAfterAnswer as evaluateRules,
+  hiddenByAnswers,
   loadRulesFromApi,
   buildRuleIndex,
 } from "./rules-engine";
@@ -47,6 +48,7 @@ import {
   includeForcedPreviewQuestion,
   resolvePreviewSection,
 } from "@/lib/study-flow/preview-from";
+import { safeStorage } from "@/lib/utils/safe-storage";
 
 /** Navigate to a step, resetting question index and timer */
 function navigateToStep(
@@ -184,7 +186,12 @@ export const useStudyFlowPlayerStore = create<StudyFlowPlayerState>()(
 
       reset: () => set(initialState),
 
-      restoreFromSaved: (currentStep, currentQuestionIndex, responses) => {
+      restoreFromSaved: (
+        currentStep,
+        currentQuestionIndex,
+        responses,
+        demographicData,
+      ) => {
         const responsesMap = new Map<string, QuestionResponse>();
         for (const r of responses) {
           responsesMap.set(r.questionId, {
@@ -193,7 +200,16 @@ export const useStudyFlowPlayerStore = create<StudyFlowPlayerState>()(
             timestamp: Date.now(),
           });
         }
-        set({ currentStep, currentQuestionIndex, responses: responsesMap });
+        set({
+          currentStep,
+          currentQuestionIndex,
+          responses: responsesMap,
+          ...(demographicData
+            ? { participantDemographicData: demographicData }
+            : {}),
+        });
+        set(hiddenByAnswers(get()));
+        if (get().isProgressiveMode()) get().initializeProgressiveReveal();
       },
 
       // =========================================================================
@@ -458,7 +474,12 @@ export const useStudyFlowPlayerStore = create<StudyFlowPlayerState>()(
           });
           return;
         }
-        const state = initReveal(visibleQuestions);
+        const { revealedQuestionIds, activeQuestionId, responses } = get();
+        const state = initReveal(
+          { revealedQuestionIds, activeQuestionId },
+          visibleQuestions,
+          responses,
+        );
         set({
           revealedQuestionIds: state.revealedQuestionIds,
           activeQuestionId: state.activeQuestionId,
@@ -587,6 +608,7 @@ export const useStudyFlowPlayerStore = create<StudyFlowPlayerState>()(
     }),
     {
       name: "study-flow-player",
+      storage: createJSONStorage(() => safeStorage),
       partialize: (state) => ({
         studyId: state.studyId,
         participantId: state.participantId,

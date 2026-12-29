@@ -11,6 +11,7 @@
 import 'server-only'
 import type { Database } from '@veritio/study-types'
 import { createServiceRoleClient } from '@/lib/supabase/server'
+import { getFinishedGuide, getGuide } from '@/services/ai-interview/guide'
 import {
   calculateTimeEstimate,
   formatTimeEstimate,
@@ -37,7 +38,7 @@ interface RecruitContentProps {
 /**
  * Fetch study content counts from DB and compute time estimate server-side.
  */
-async function getTimeEstimateAndFlowSettings(studyId: string, studyType: string): Promise<{ timeEstimate: string; flowSettings: Record<string, any> }> {
+async function getTimeEstimateAndFlowSettings(studyId: string, studyType: string, wasLaunched: boolean): Promise<{ timeEstimate: string; flowSettings: Record<string, any> }> {
   const supabase = createServiceRoleClient()
 
   // Fetch study settings + questions (shared across all study types)
@@ -68,6 +69,7 @@ async function getTimeEstimateAndFlowSettings(studyId: string, studyType: string
   let firstClickTaskCount = 0
   let designCount = 0
   let liveWebsiteTaskCount = 0
+  let interviewMinutes = 0
   let postTaskQuestionCount = 0
 
   switch (studyType) {
@@ -125,6 +127,10 @@ async function getTimeEstimateAndFlowSettings(studyId: string, studyType: string
       }
       break
     }
+    case 'ai_interview':
+      // Participants of a live study can get an older version than the one in the builder
+      interviewMinutes = ((wasLaunched && (await getFinishedGuide(supabase, studyId))) || (await getGuide(supabase, studyId))).minutes
+      break
   }
 
   const counts: StudyContentCounts = {
@@ -136,6 +142,7 @@ async function getTimeEstimateAndFlowSettings(studyId: string, studyType: string
     firstClickTaskCount,
     designCount,
     liveWebsiteTaskCount,
+    interviewMinutes,
     screeningQuestionCount: questions.filter((q) => q.section === 'screening').length,
     preStudyQuestionCount: questions.filter((q) => q.section === 'pre_study').length,
     postStudyQuestionCount: questions.filter((q) => q.section === 'post_study').length,
@@ -165,15 +172,11 @@ export async function RecruitContent({
   // This server component passes through study metadata
   // Analytics data is fetched by the client component via hooks
 
-  // Determine study code (prefer url_slug over share_code)
-  const studyCode = study.url_slug || study.share_code || ''
-
-  // Construct participant URL on server to avoid hydration mismatch
+  // Read on the server to avoid a hydration mismatch
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:4001'
-  const participantUrl = studyCode ? `${baseUrl}/s/${studyCode}` : ''
 
   // Compute time estimate and get flow settings (single DB query for settings)
-  const { timeEstimate, flowSettings } = await getTimeEstimateAndFlowSettings(studyId, study.study_type || 'card_sort')
+  const { timeEstimate, flowSettings } = await getTimeEstimateAndFlowSettings(studyId, study.study_type || 'card_sort', Boolean(study.launched_at))
 
   // Check if email collection is enabled in participant identifier settings
   const identifier = flowSettings?.participantIdentifier
@@ -188,8 +191,6 @@ export async function RecruitContent({
       projectId={projectId}
       study={study}
       project={project}
-      studyCode={studyCode}
-      participantUrl={participantUrl}
       baseUrl={baseUrl}
       timeEstimate={timeEstimate}
       hasEmailEnabled={hasEmailEnabled}

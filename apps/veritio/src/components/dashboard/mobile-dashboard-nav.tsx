@@ -32,7 +32,7 @@ export function MobileDashboardNav() {
   if (tabBar && tabBar.items.length > 0) {
     return (
       <nav className={NAV_SHELL}>
-        <div className="flex snap-x snap-mandatory gap-1 overflow-x-auto">
+        <div className="mx-auto flex max-w-md snap-x snap-mandatory gap-1 overflow-x-auto">
           {tabBar.items.map((item) => {
             const Icon = item.icon
             const active = item.id === tabBar.activeId
@@ -43,7 +43,7 @@ export function MobileDashboardNav() {
                 aria-current={active ? 'page' : undefined}
                 onClick={() => tabBar.onSelect(item.id)}
                 className={cn(
-                  'flex w-[76px] shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[11px] font-medium transition-colors',
+                  'flex min-w-16 flex-1 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[11px] font-medium transition-colors',
                   active
                     ? 'bg-primary/10 text-primary'
                     : 'text-muted-foreground active:bg-muted',

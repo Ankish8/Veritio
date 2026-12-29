@@ -4,6 +4,8 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { EntitlementError } from '../../lib/api/classify-error'
+import { InterviewError } from '../../services/ai-interview/errors'
+import { requireLaunchableInterview } from '../../services/ai-interview/guide'
 import { noAccess, planRequired, ToolError } from '../authz/errors'
 
 /**
@@ -18,12 +20,16 @@ export function rethrow(error: Error | null, resource = 'study'): void {
   throw new ToolError('upstream_error', error.message)
 }
 
-/** Wrap a service call that throws EntitlementError rather than returning it. */
+/** Wrap a service call that throws EntitlementError or InterviewError rather than returning it. */
 export async function mapEntitlement<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn()
   } catch (err) {
     if (err instanceof EntitlementError) throw planRequired('plan', err.message)
+    if (err instanceof InterviewError && err.code === 'not_ready') {
+      throw new ToolError('conflict', err.message, 'Do that in the builder in the Veritio dashboard, then launch again.')
+    }
+    if (err instanceof InterviewError) throw new ToolError('permission_denied', `${err.message}.`, undefined, 403)
     throw err
   }
 }
@@ -37,6 +43,17 @@ export async function resolveStudyType(supabase: SupabaseClient, studyId: string
   const { data, error } = await supabase.from('studies').select('study_type').eq('id', studyId).single()
   if (error || !data) throw noAccess('study')
   return (data as { study_type: string }).study_type
+}
+
+/**
+ * Refuse to launch an AI interview that nobody could take part in. Does nothing for other study types.
+ *
+ * `override_validation` does not get past this: with an unfinished guide, or an owner who may not use
+ * interviews, participants would find a closed door.
+ */
+export async function assertInterviewCanLaunch(supabase: SupabaseClient, studyId: string): Promise<void> {
+  if ((await resolveStudyType(supabase, studyId)) !== 'ai_interview') return
+  await mapEntitlement(() => requireLaunchableInterview(supabase, studyId))
 }
 
 /** Public participation URL for a share code. */

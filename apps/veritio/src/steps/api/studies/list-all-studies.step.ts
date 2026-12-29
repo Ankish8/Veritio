@@ -7,7 +7,7 @@ import { getMotiaSupabaseClient } from '../../../lib/supabase/motia-client'
 import { listAllStudies } from '../../../services/dashboard-service'
 
 const querySchema = z.object({
-  type: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test']).optional(),
+  type: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test', 'ai_interview']).optional(),
   status: z.enum(['draft', 'active', 'paused', 'completed']).optional(),
   search: z.string().optional(),
   archived: z.coerce.boolean().optional().default(false),
@@ -21,7 +21,7 @@ const studySchema = z.object({
   user_id: z.string(),
   title: z.string(),
   description: z.string().nullable(),
-  study_type: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test']),
+  study_type: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test', 'ai_interview']),
   status: z.enum(['draft', 'active', 'paused', 'completed']),
   created_at: z.string(),
   updated_at: z.string(),

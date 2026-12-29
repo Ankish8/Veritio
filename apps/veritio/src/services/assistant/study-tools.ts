@@ -14,6 +14,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { StudyDataToolName, ToolExecutionResult } from './types'
 import { getUserAiOverrides } from '../user-ai-config-service'
 import { hasOwnOpenAiKey, OPENAI_KEY_REQUIRED_CODE, OPENAI_KEY_REQUIRED_MESSAGE } from './byok'
+import { finishedInterviews, summarizeInterviews } from './interview-results'
 import {
   getCardSortResults,
   getTreeTestResults,
@@ -22,6 +23,11 @@ import {
   getFirstClickResults,
   getFirstImpressionResults,
 } from '../results/index'
+import { getInterviewOverview, type InterviewOverviewData } from '../results/ai-interview-overview'
+import { ANSWER_HEADERS, answerRows } from '../../lib/export/ai-interviews'
+import { plainText } from '../../lib/export/plain-text'
+import { INTERVIEW_REFUSALS } from './interview-setup'
+
 interface StudyToolContext {
   supabase: SupabaseClient
   studyId: string
@@ -60,6 +66,8 @@ export async function executeStudyTool(
       return handleGetSurveyResults(ctx)
     case 'get_live_website_results':
       return handleGetLiveWebsiteResults(ctx)
+    case 'get_ai_interview_results':
+      return handleGetInterviewResults(ctx, args)
     case 'export_study_data':
       return handleExportStudyData(ctx, args)
     case 'create_export_job':
@@ -115,13 +123,17 @@ async function handleGetTaskMetrics(
   ctx: StudyToolContext,
   args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> {
+  if (ctx.studyType === 'ai_interview') {
+    return { result: { tasks: [], count: 0, message: 'AI interviews have questions instead of tasks. Read the results of the study for the answers.' } }
+  }
+
   const taskId = args.task_id as string | undefined
 
   let query = ctx.supabase
     .from('tasks')
     .select('*')
     .eq('study_id', ctx.studyId)
-    .order('order_position', { ascending: true })
+    .order('position', { ascending: true })
 
   if (taskId) {
     query = query.eq('id', taskId)
@@ -471,13 +483,18 @@ const RESULT_HANDLERS: Record<string, ResultHandlerConfig> = {
     },
     summarizer: summarizeLiveWebsiteForLLM,
   },
+  ai_interview: { fetcher: getInterviewOverview, summarizer: summarizeInterviews },
 }
 
 /**
  * Generic result handler: fetch result, check error, summarize for LLM.
  * Reduces 6 identical handlers to a single reusable function.
  */
-async function handleResultWithSummary(ctx: StudyToolContext, studyType: string): Promise<ToolExecutionResult> {
+async function handleResultWithSummary(
+  ctx: StudyToolContext,
+  studyType: string,
+  summarizer?: ResultSummarizer,
+): Promise<ToolExecutionResult> {
   const config = RESULT_HANDLERS[studyType]
   if (!config) {
     return { result: { error: `Unsupported study type: ${studyType}` } }
@@ -485,9 +502,9 @@ async function handleResultWithSummary(ctx: StudyToolContext, studyType: string)
   try {
     const result = await config.fetcher(ctx.supabase, ctx.studyId)
     if (result.error) {
-      return { result: { error: result.error } }
+      return { result: { error: result.error.message } }
     }
-    return { result: config.summarizer(result.data) }
+    return { result: (summarizer ?? config.summarizer)(result.data) }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     return { result: { error: `Failed to fetch ${studyType} results: ${message}` } }
@@ -501,6 +518,8 @@ const handleGetFirstClickResults = (ctx: StudyToolContext) => handleResultWithSu
 const handleGetFirstImpressionResults = (ctx: StudyToolContext) => handleResultWithSummary(ctx, 'first_impression')
 const handleGetSurveyResults = (ctx: StudyToolContext) => handleResultWithSummary(ctx, 'survey')
 const handleGetLiveWebsiteResults = (ctx: StudyToolContext) => handleResultWithSummary(ctx, 'live_website_test')
+const handleGetInterviewResults = (ctx: StudyToolContext, args: Record<string, unknown>) =>
+  handleResultWithSummary(ctx, 'ai_interview', (data) => summarizeInterviews(data, args.question_id))
 
 async function handleExportStudyData(
   ctx: StudyToolContext,
@@ -682,10 +701,6 @@ function formatExportValue(value: any): string {
   return String(value)
 }
 
-function stripHtml(text: string): string {
-  return text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
-}
-
 async function fetchResultData(ctx: StudyToolContext): Promise<any> {
   const config = RESULT_HANDLERS[ctx.studyType]
   if (!config) return null
@@ -702,6 +717,7 @@ const RESPONSE_FORMATTERS: Record<string, ResponseFormatter> = {
   first_click: formatFirstClickResponses,
   prototype_test: formatPrototypeTestResponses,
   live_website_test: formatLiveWebsiteResponses,
+  ai_interview: formatInterviewResponses,
 }
 
 function formatResponsesSheet(studyType: string, data: any): ExportSheet | null {
@@ -726,7 +742,7 @@ function formatSurveyResponses(data: any): ExportSheet {
     byParticipant.get(r.participant_id)!.set(r.question_id, r)
   }
 
-  const qLabels = sorted.map((q, i) => stripHtml(q.question_text || '').slice(0, 60) || `Q${i + 1}`)
+  const qLabels = sorted.map((q, i) => plainText(q.question_text || '').slice(0, 60) || `Q${i + 1}`)
   const headers = ['Participant ID', ...qLabels]
   const rows: (string | number)[][] = []
 
@@ -755,7 +771,7 @@ function formatFirstImpressionResponses(data: any): ExportSheet {
     rows.push([
       r.participant_id ?? r.session_id ?? '',
       designName,
-      stripHtml(questionText),
+      plainText(questionText),
       formatExportValue(r.response_value ?? r.value),
       r.response_time_ms ?? '',
     ])
@@ -912,6 +928,16 @@ function formatLiveWebsiteResponses(data: any): ExportSheet {
   return { name: 'Responses', headers, rows }
 }
 
+// -- AI Interviews --
+
+function formatInterviewResponses(data: InterviewOverviewData): ExportSheet {
+  return {
+    name: 'Responses',
+    headers: ['Participant ID', ...ANSWER_HEADERS],
+    rows: finishedInterviews(data).flatMap((interview) => answerRows(interview, data.guide).map((row) => [interview.participantId, ...row])),
+  }
+}
+
 // -- Flow Responses (shared across study types) --
 
 function formatFlowResponsesSheet(data: any): ExportSheet | null {
@@ -938,7 +964,7 @@ function formatFlowResponsesSheet(data: any): ExportSheet | null {
 
   const qLabels = sorted.map((q: any, i: number) => {
     const section = q.section === 'pre_study' ? '[Pre] ' : q.section === 'post_study' ? '[Post] ' : q.section === 'screening' ? '[Screen] ' : ''
-    return section + (stripHtml(q.question_text || '').slice(0, 50) || `Q${i + 1}`)
+    return section + (plainText(q.question_text || '').slice(0, 50) || `Q${i + 1}`)
   })
   const headers = ['Participant ID', ...qLabels]
   const rows: (string | number)[][] = []
@@ -1087,6 +1113,8 @@ async function handleGenerateInsightsReport(
   ctx: StudyToolContext,
   args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> {
+  if (ctx.studyType === 'ai_interview') return { result: { error: INTERVIEW_REFUSALS.insights } }
+
   const regenerate = args.regenerate === true
 
   // Insights reports run on OpenAI with the requesting user's own key (BYOK).

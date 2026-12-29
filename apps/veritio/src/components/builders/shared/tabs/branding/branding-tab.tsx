@@ -16,8 +16,8 @@ function BrandingTabComponent({ studyId, studyType: _studyType, isReadOnly }: Br
       {/* Left Side - Controls — expands when preview is hidden */}
       <div
         className={cn(
-          'min-w-[280px] overflow-y-auto space-y-5 pr-2 transition-[width] duration-300 ease-in-out',
-          isAssistantOpen ? 'w-full' : 'w-[30%]',
+          '-ml-1 min-w-[280px] overflow-y-auto space-y-5 pl-1 pr-2 transition-[width] duration-300 ease-in-out',
+          isAssistantOpen ? 'w-full' : 'w-full md:w-[30%]',
         )}
       >
         {/* Logo Section */}

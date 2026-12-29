@@ -12,12 +12,13 @@ import {
   firstClickInstructions,
   firstImpressionInstructions,
   liveWebsiteTestInstructions,
+  aiInterviewInstructions,
 } from '@veritio/study-flow'
 
 export const defaultWelcomeSettings: StudyFlowSettings['welcome'] = {
   enabled: true,
   title: 'Welcome',
-  message: '<p>Thank you for taking the time to participate in this study.</p><p>Your feedback will help us improve our information architecture.</p>',
+  message: '<p>Thank you for taking the time to participate in this study.</p><p>Your feedback will help us improve.</p>',
   // Include from Details tab - all disabled by default
   includeStudyTitle: false,
   includeDescription: false,
@@ -741,6 +742,7 @@ export {
   firstClickInstructions,
   firstImpressionInstructions,
   liveWebsiteTestInstructions,
+  aiInterviewInstructions,
 }
 
 /**
@@ -752,7 +754,7 @@ export function migrateToStudyFlowSettings(
   welcomeMessage?: string | null,
   thankYouMessage?: string | null,
   existingSettings?: Partial<StudyFlowSettings>,
-  studyType?: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType?: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
 ): StudyFlowSettings {
   const settings = createStudyFlowSettings(existingSettings)
 
@@ -794,6 +796,10 @@ export function migrateToStudyFlowSettings(
       settings.activityInstructions.enabled = true
       settings.activityInstructions.part1 = liveWebsiteTestInstructions.part1
       settings.activityInstructions.part2 = liveWebsiteTestInstructions.part2
+    } else if (studyType === 'ai_interview') {
+      settings.activityInstructions.enabled = true
+      settings.activityInstructions.part1 = aiInterviewInstructions.part1
+      settings.activityInstructions.part2 = aiInterviewInstructions.part2
     }
   }
 

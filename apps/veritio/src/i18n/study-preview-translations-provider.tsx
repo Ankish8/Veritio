@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { NextIntlClientProvider } from 'next-intl'
+import { translateDefaults } from '@/lib/study-flow/translate-defaults'
 import { useStudyMetaStore } from '@/stores/study-meta-store'
 import {
   DEFAULT_TIME_ZONE,
@@ -32,6 +33,12 @@ const PREVIEW_MESSAGES = {
   zh: zhMessages,
   ar: arMessages,
 } satisfies Record<SupportedLocale, Record<string, unknown>>
+
+/** The settings with the default texts in the language participants see. */
+export function usePreviewSettings<Settings extends object>(settings: Settings): Settings {
+  const language = useStudyMetaStore((state) => state.meta.language)
+  return translateDefaults(settings, PREVIEW_MESSAGES[normalizeLocale(language)])
+}
 
 interface StudyPreviewTranslationsProviderProps {
   children: ReactNode

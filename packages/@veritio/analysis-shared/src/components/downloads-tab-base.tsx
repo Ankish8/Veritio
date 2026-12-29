@@ -33,7 +33,7 @@ export interface ExportOption {
 }
 
 export interface DownloadsTabBaseProps {
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview'
   exportOptions: ExportOption[]
   title?: string
   description?: string
@@ -105,6 +105,7 @@ function ExportCard({
   // Show format selector for CSV/XLSX options (not for PDF)
   const dataFormats = formats.filter(f => f !== 'pdf')
   const showFormatSelector = dataFormats.length > 1 && !comingSoon
+  const label = comingSoon ? 'Coming Soon' : (actionLabel ?? (isPdfOnly ? 'Generate' : 'Download'))
 
   return (
     <div className="rounded-lg border p-3 sm:p-4">
@@ -112,7 +113,7 @@ function ExportCard({
         <FileDown className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground mt-0.5 flex-shrink-0" />
         <div className="flex-1 min-w-0">
           <h4 className="font-medium text-sm sm:text-base truncate">{title}</h4>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1 line-clamp-2">{description}</p>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">{description}</p>
 
           <div className="flex flex-wrap items-center gap-2 mt-2 sm:mt-3">
             {showFormatSelector && (
@@ -136,13 +137,14 @@ function ExportCard({
               variant="outline"
               size="sm"
               className="h-7 sm:h-8 text-xs sm:text-sm"
-              disabled={disabled || comingSoon || isLoading}
+              disabled={disabled || comingSoon}
+              // Not disabled while it loads, because that would take the focus away
+              aria-disabled={isLoading || undefined}
               onClick={handleDownload}
+              aria-label={`${label}: ${title}`}
             >
               {isLoading && <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-1.5 animate-spin" />}
-              {comingSoon
-                ? 'Coming Soon'
-                : (actionLabel ?? (isPdfOnly ? 'Generate' : 'Download'))}
+              {label}
             </Button>
           </div>
         </div>

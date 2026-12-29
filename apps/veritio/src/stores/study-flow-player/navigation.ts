@@ -10,7 +10,7 @@ import { getStepOrder } from './types'
  */
 export function determineStartStep(
   settings: StudyFlowSettings,
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test',
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview',
   screeningQuestions: StudyFlowQuestion[],
   preStudyQuestions: StudyFlowQuestion[],
   surveyQuestions: StudyFlowQuestion[]
@@ -40,7 +40,8 @@ export function determineStartStep(
     return 'pre_study'
   }
 
-  if (settings.activityInstructions.enabled) {
+  // An interview never starts without the consent on this step
+  if (settings.activityInstructions.enabled || studyType === 'ai_interview') {
     return 'instructions'
   }
 
@@ -52,7 +53,7 @@ export function determineStartStep(
  */
 export function findNextStep(
   currentStep: FlowStep,
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | null,
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview' | null,
   isStepEnabled: (step: FlowStep) => boolean
 ): FlowStep {
   const stepOrder = getStepOrder(studyType)
@@ -79,7 +80,7 @@ export function findNextStep(
  */
 export function findPreviousStep(
   currentStep: FlowStep,
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | null,
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview' | null,
   isStepEnabled: (step: FlowStep) => boolean
 ): FlowStep | null {
   const stepOrder = getStepOrder(studyType)
@@ -114,7 +115,7 @@ export function isStepEnabled(
   preStudyQuestions: StudyFlowQuestion[],
   postStudyQuestions: StudyFlowQuestion[],
   surveyQuestions: StudyFlowQuestion[],
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | null,
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview' | null,
   hiddenSections: Set<FlowSection>
 ): boolean {
   switch (step) {
@@ -139,8 +140,8 @@ export function isStepEnabled(
         !hiddenSections.has('pre_study')
 
     case 'instructions':
-      // Always show instructions for tree_test/card_sort
-      if (studyType === 'tree_test' || studyType === 'card_sort') {
+      // Always show instructions for tree_test/card_sort, and the consent of an interview
+      if (studyType === 'tree_test' || studyType === 'card_sort' || studyType === 'ai_interview') {
         return true
       }
       return studyType !== 'survey' && flowSettings.activityInstructions.enabled

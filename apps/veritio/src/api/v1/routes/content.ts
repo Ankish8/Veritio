@@ -19,27 +19,23 @@ import {
   CONTENT_ITEM_SCHEMAS,
   CONTENT_TOOL,
   CONTENT_TYPES,
+  contentTypeSchema,
   contentTypesFor,
   validateItems,
+  writableContentTypeSchema,
   type ContentType,
+  type WritableContentType,
 } from "@/mcp/schemas/content";
+import { INTERVIEW_REFUSALS } from "@/services/assistant/interview-setup";
 import { ApiError, badRequest } from "../../http/errors";
 import type { RouteContext, RouteDefinition } from "../define-route";
-import { uuidParam } from "../schemas";
+import { studyTypeSchema, uuidParam } from "../schemas";
 import { resolveStudyType } from "./_shared";
 
-const ALL_CONTENT_TYPES = Object.keys(CONTENT_TYPES) as [
-  ContentType,
-  ...ContentType[],
-];
-
-const contentTypeParam = z
-  .enum(ALL_CONTENT_TYPES)
-  .describe(
-    "Which content collection to act on. Must belong to the study's own type — " +
-      "`cards` needs a card_sort, `tree_nodes` needs a tree_test, and so on. " +
-      "`ab_tests` is valid on any study type.",
-  );
+const CONTENT_TYPE_HELP =
+  "Which content collection to act on. Must belong to the study's own type — " +
+  "`cards` needs a card_sort, `tree_nodes` needs a tree_test, and so on. " +
+  "`ab_tests` is valid on any study type.";
 
 const itemsBody = z
   .array(z.record(z.string(), z.unknown()))
@@ -49,9 +45,16 @@ const itemsBody = z
     "The items. Shape depends on content_type — see `GET /content-types` for the JSON Schema of each.",
   );
 
-const contentPath = {
+const readPath = {
   study_id: uuidParam("study"),
-  content_type: contentTypeParam,
+  content_type: contentTypeSchema.describe(
+    `${CONTENT_TYPE_HELP} \`interview_guide\` holds the one guide of an ai_interview and can only be read.`,
+  ),
+};
+
+const writePath = {
+  study_id: uuidParam("study"),
+  content_type: writableContentTypeSchema.describe(CONTENT_TYPE_HELP),
 };
 
 const itemResponse = z
@@ -80,15 +83,18 @@ const itemResponse = z
 async function writeContent(
   ctx: RouteContext,
   studyId: string,
-  contentType: ContentType,
+  contentType: WritableContentType,
   action: "add" | "update" | "remove" | "replace_all",
   items: Record<string, unknown>[],
 ): Promise<Record<string, unknown>> {
   const studyType = await resolveStudyType(ctx.supabase, studyId);
   const allowed = contentTypesFor(studyType);
   if (!allowed.includes(contentType)) {
+    if (studyType === "ai_interview") {
+      throw badRequest(`${INTERVIEW_REFUSALS.content}.`);
+    }
     throw badRequest(
-      `A ${studyType} study has no "${contentType}" content.`,
+      `This ${studyType} study has no "${contentType}" content.`,
       [
         {
           path: "path.content_type",
@@ -149,7 +155,7 @@ export const listContent: RouteDefinition = {
   scopes: ["studies:read"],
   resource: { kind: "study", argKey: "study_id", role: "viewer" },
   cost: "read",
-  inputs: { path: z.object(contentPath) },
+  inputs: { path: z.object(readPath) },
   response: z.object({
     object: z.literal("list"),
     study_id: z.string(),
@@ -170,7 +176,7 @@ export const listContent: RouteDefinition = {
     const studyType = await resolveStudyType(ctx.supabase, studyId);
     const allowed = contentTypesFor(studyType);
     if (!allowed.includes(contentType)) {
-      throw badRequest(`A ${studyType} study has no "${contentType}" content.`, [
+      throw badRequest(`This ${studyType} study has no "${contentType}" content.`, [
         {
           path: "path.content_type",
           message: `Valid values for this study: ${allowed.join(", ")}.`,
@@ -209,7 +215,7 @@ export const replaceContent: RouteDefinition = {
   cost: "write",
   status: 200,
   inputs: {
-    path: z.object(contentPath),
+    path: z.object(writePath),
     body: z.object({ items: itemsBody }),
   },
   response: itemResponse,
@@ -240,7 +246,7 @@ export const replaceContent: RouteDefinition = {
     writeContent(
       ctx,
       path.study_id as string,
-      path.content_type as ContentType,
+      path.content_type as WritableContentType,
       "replace_all",
       body.items as Record<string, unknown>[],
     ),
@@ -260,7 +266,7 @@ export const appendContent: RouteDefinition = {
   cost: "write",
   idempotent: true,
   inputs: {
-    path: z.object(contentPath),
+    path: z.object(writePath),
     body: z.object({ items: itemsBody }),
   },
   response: itemResponse,
@@ -268,7 +274,7 @@ export const appendContent: RouteDefinition = {
     writeContent(
       ctx,
       path.study_id as string,
-      path.content_type as ContentType,
+      path.content_type as WritableContentType,
       "add",
       body.items as Record<string, unknown>[],
     ),
@@ -287,7 +293,7 @@ export const updateContent: RouteDefinition = {
   resource: { kind: "study", argKey: "study_id", role: "editor" },
   cost: "write",
   inputs: {
-    path: z.object(contentPath),
+    path: z.object(writePath),
     body: z.object({
       items: itemsBody.describe(
         "Items to update. Each must include `id`. Omitted fields are left alone.",
@@ -313,7 +319,7 @@ export const updateContent: RouteDefinition = {
     return writeContent(
       ctx,
       path.study_id as string,
-      path.content_type as ContentType,
+      path.content_type as WritableContentType,
       "update",
       items,
     );
@@ -333,7 +339,7 @@ export const deleteContentItem: RouteDefinition = {
   resource: { kind: "study", argKey: "study_id", role: "editor" },
   cost: "write",
   inputs: {
-    path: z.object({ ...contentPath, item_id: z.string().min(1) }),
+    path: z.object({ ...writePath, item_id: z.string().min(1) }),
   },
   response: z.object({
     object: z.literal("content_item"),
@@ -345,7 +351,7 @@ export const deleteContentItem: RouteDefinition = {
     await writeContent(
       ctx,
       path.study_id as string,
-      path.content_type as ContentType,
+      path.content_type as WritableContentType,
       "remove",
       [{ id: path.item_id }],
     );
@@ -372,23 +378,15 @@ export const listContentTypes: RouteDefinition = {
   summary: "Describe every content type",
   description:
     "The full catalogue: which content types exist, which study type each belongs to, and the JSON Schema " +
-    "each item is validated against. Fetch this once and you can construct a valid write for any study type.",
+    "each item is validated against. Fetch this once and you can construct a valid write for any study type. " +
+    "`interview_guide` is the exception: it is written in the builder and can only be read.",
   tag: "Content",
   scopes: [],
   resource: { kind: "none" },
   cost: "read",
   inputs: {
     query: z.object({
-      study_type: z
-        .enum([
-          "card_sort",
-          "tree_test",
-          "survey",
-          "prototype_test",
-          "first_click",
-          "first_impression",
-          "live_website_test",
-        ])
+      study_type: studyTypeSchema
         .optional()
         .describe("Only return content types valid for this study type."),
     }),
@@ -412,7 +410,7 @@ export const listContentTypes: RouteDefinition = {
     const { toJSONSchema } = await import("zod4");
     const wanted = query.study_type
       ? contentTypesFor(query.study_type as string)
-      : ALL_CONTENT_TYPES;
+      : contentTypeSchema.options;
 
     return {
       object: "list",

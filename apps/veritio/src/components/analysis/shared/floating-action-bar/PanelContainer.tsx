@@ -76,6 +76,7 @@ export function PanelContainer({
                 variant="ghost"
                 size="sm"
                 onClick={onClose}
+                aria-label="Close panel"
                 className="h-8 w-8 p-0 hover:bg-accent"
               >
                 <X className="h-4 w-4" />

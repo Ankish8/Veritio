@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label'
 import { DEFAULT_PRIVACY_NOTICE } from '@/components/builders/shared/types'
 import type { RecordingCaptureMode } from '@/components/builders/shared/types'
 
-export type StudyType = 'card_sort' | 'tree_test' | 'prototype_test' | 'first_click' | 'first_impression' | 'survey' | 'live_website_test'
+export type StudyType = 'card_sort' | 'tree_test' | 'prototype_test' | 'first_click' | 'first_impression' | 'survey' | 'live_website_test' | 'ai_interview'
 
 export interface RecordingConsentScreenProps {
   captureMode: RecordingCaptureMode

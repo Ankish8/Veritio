@@ -74,6 +74,8 @@ export const formatStudyType = (type: string) => {
       return 'First Impression'
     case 'live_website_test':
       return 'Website Test'
+    case 'ai_interview':
+      return 'AI Interview'
     default:
       return type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
   }

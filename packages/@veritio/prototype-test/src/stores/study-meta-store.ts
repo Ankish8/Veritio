@@ -161,6 +161,7 @@ interface StudyMetaState {
   // Meta Actions
   loadFromApi: (data: { meta: Partial<StudyMeta>; studyId: string }) => void
   loadFromStudy: (study: LoadFromStudyInput) => void
+  syncStatus: (studyId: string, status: StudyMeta['status']) => void
   setSaveStatus: (status: SaveStatus) => void
   markSaved: () => void
   markSavedWithData: (data: { meta: StudyMeta }) => void
@@ -495,6 +496,16 @@ const studyMetaStore = create<StudyMetaState>()(
           studyId: study.id,
           saveStatus: 'idle',
           lastSavedAt: Date.now(),
+        })
+      },
+
+      // A closing rule, a teammate or another page can change the status. Unsaved edits stay.
+      syncStatus: (studyId, status) => {
+        const { studyId: storedStudyId, meta, _snapshot } = get()
+        if (storedStudyId !== studyId || meta.status === status) return
+        set({
+          meta: { ...meta, status },
+          _snapshot: _snapshot && { meta: { ..._snapshot.meta, status } },
         })
       },
 

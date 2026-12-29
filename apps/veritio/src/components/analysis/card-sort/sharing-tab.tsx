@@ -24,6 +24,7 @@ interface SharingTabProps {
   studyId: string
   shareCode: string
   studyStatus: string
+  studyType?: string
 }
 
 const METRICS_OPTIONS = [
@@ -34,7 +35,11 @@ const METRICS_OPTIONS = [
   { key: 'aiInsights', label: 'AI Insights', description: 'AI-generated insights report with charts' },
 ] as const
 
-export function SharingTab({ studyId }: SharingTabProps) {
+const INTERVIEW_OPTIONS = [
+  { key: 'overview', label: 'Overview', description: 'How many people took part and how long it took. What they said is never shared.' },
+] as const
+
+export function SharingTab({ studyId, studyType }: SharingTabProps) {
   const [copiedResults, setCopiedResults] = useState(false)
   const [regenerating, setRegenerating] = useState(false)
   const [passwordValue, setPasswordValue] = useState('')
@@ -49,7 +54,8 @@ export function SharingTab({ studyId }: SharingTabProps) {
   useEffect(() => {
     if (!isLoading && !settings.enabled && !autoEnabledRef.current) {
       autoEnabledRef.current = true
-      updateSettings({ enabled: true })
+      // If it is refused, tokenError says why.
+      updateSettings({ enabled: true }).catch(() => {})
     }
   }, [isLoading, settings.enabled, updateSettings])
 
@@ -160,7 +166,7 @@ export function SharingTab({ studyId }: SharingTabProps) {
       <div className="rounded-lg border p-4">
         <div className="flex-1 space-y-4">
           <div>
-            <h4 className="font-medium">Public Results</h4>
+            <h2 className="font-medium">Public Results</h2>
             <p className="text-sm text-muted-foreground mt-1">
               Share a read-only view of results with stakeholders.
             </p>
@@ -169,7 +175,7 @@ export function SharingTab({ studyId }: SharingTabProps) {
           {/* Shareable Link */}
           {token ? (
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between">
                 <Label className="text-sm font-medium">Shareable Link</Label>
                 {/* Regenerate + Embed */}
                 <div className="flex items-center gap-1">
@@ -223,7 +229,7 @@ export function SharingTab({ studyId }: SharingTabProps) {
                   <Eye className="h-3.5 w-3.5" />
                   Viewed {settings.viewCount} time{settings.viewCount !== 1 ? 's' : ''}
                   {settings.lastViewedAt && (
-                    <span className="text-muted-foreground/70">
+                    <span>
                       · Last viewed {new Date(settings.lastViewedAt).toLocaleDateString()}
                     </span>
                   )}
@@ -256,7 +262,7 @@ export function SharingTab({ studyId }: SharingTabProps) {
           <div className="space-y-3 pt-2 border-t">
             <Label className="text-sm font-medium">Shared Sections</Label>
             <div className="space-y-2">
-              {METRICS_OPTIONS.map((metric) => (
+              {(studyType === 'ai_interview' ? INTERVIEW_OPTIONS : METRICS_OPTIONS).map((metric) => (
                 <div key={metric.key} className="flex items-start gap-3">
                   <Checkbox
                     id={`metric-${metric.key}`}
@@ -285,7 +291,7 @@ export function SharingTab({ studyId }: SharingTabProps) {
           <div className="space-y-3 pt-2 border-t">
             <Label className="text-sm font-medium">Access Controls</Label>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               {/* Password */}
               <div className="space-y-1.5">
                 <Label htmlFor="results-password" className="text-sm">

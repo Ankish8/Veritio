@@ -6,6 +6,8 @@ import { useBuilderNavigation } from "@/hooks/use-builder-navigation";
 import { useStudyMetaStore } from "@/stores/study-meta-store";
 import { getAuthFetchInstance } from "@/lib/swr";
 import { ValidationModal } from "@/components/validation";
+import { closingNote } from "@/components/builders/ai-interview/closing-note";
+import { refreshDraft } from "@/components/builders/ai-interview/sync-guide";
 import { LaunchStudyDialog } from "@/components/ui/confirm-dialog";
 import { BuilderShell } from "@/components/builders/shared";
 import type { BuilderTabId } from "@/components/builders/shared";
@@ -37,7 +39,8 @@ type StudyType =
   | "prototype_test"
   | "first_click"
   | "first_impression"
-  | "live_website_test";
+  | "live_website_test"
+  | "ai_interview";
 
 interface BuilderContentClientProps {
   projectId: string;
@@ -146,6 +149,7 @@ export function BuilderContentClient({
     }
 
     if (stores.hasRecoverableContentDraft) {
+      if (studyType === "ai_interview") refreshDraft((content as any).guide);
       return;
     }
 
@@ -190,6 +194,11 @@ export function BuilderContentClient({
         variants: (content as any).variants || [],
         taskVariants: (content as any).taskVariants || [],
         selectedVariantId: null,
+        studyId,
+      });
+    } else if (studyType === "ai_interview") {
+      stores.loadAiInterviewFromApi({
+        guide: (content as any).guide,
         studyId,
       });
     }
@@ -277,6 +286,7 @@ export function BuilderContentClient({
       "first-impression-questions",
       "live-website-setup",
       "live-website-tasks",
+      "interview-guide",
     ];
     return activityTabs.includes(activeTab)
       ? { kind: "section", id: "activity" }
@@ -616,6 +626,7 @@ export function BuilderContentClient({
   // Use store status for real-time updates (e.g. after launch), falling back to server prop
   const storeStatus = useStudyMetaStore((s) => s.meta.status);
   const storeStudyId = useStudyMetaStore((s) => s.studyId);
+  const closingRule = useStudyMetaStore((s) => s.meta.closingRule);
   const propStatus = (study.status || "draft") as
     "draft" | "active" | "paused" | "completed";
   const effectiveStatus =
@@ -677,6 +688,7 @@ export function BuilderContentClient({
         onOpenChange={validation.setLaunchDialogOpen}
         onConfirm={validation.handleConfirmLaunch}
         loading={validation.isLaunching}
+        note={studyType === "ai_interview" ? closingNote(closingRule) : undefined}
       />
     </>
   );

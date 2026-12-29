@@ -5,6 +5,7 @@ import type { BrandingSettings } from '@/components/builders/shared/types'
 import type { StudyFlowQuestion } from '@veritio/study-types/study-flow-types'
 import type { Card, Category, TreeNode, Task, Study, PrototypeTestPrototype, PrototypeTestFrame, PrototypeTestTask, FirstClickTask, FirstClickImage, FirstClickAOI } from '@veritio/study-types'
 import type { SurveyRule } from '@/lib/supabase/survey-rules-types'
+import type { InterviewSummary } from '@/lib/ai-interview/types'
 
 export interface ParticipantStudyData extends Omit<Study, 'branding'> {
   cards: Card[]
@@ -68,6 +69,8 @@ export interface ParticipantStudyData extends Omit<Study, 'branding'> {
   }>
   // Assigned variant for this participant (live website test AB testing)
   assigned_variant_id?: string | null
+  // AI interview: only what the start screen says about it
+  interview?: InterviewSummary
 }
 
 export interface PasswordRequiredResponse {

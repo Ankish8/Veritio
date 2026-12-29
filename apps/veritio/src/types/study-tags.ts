@@ -105,6 +105,7 @@ export interface CrossStudySearchFilters {
     | 'first_click'
     | 'first_impression'
     | 'live_website_test'
+    | 'ai_interview'
   >
   statuses?: Array<'draft' | 'active' | 'paused' | 'completed'>
   date_range?: {

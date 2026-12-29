@@ -3,6 +3,7 @@
 import { memo, useCallback } from 'react'
 import { useStudyMetaStore } from '@/stores/study-meta-store'
 import { useStudyFlowBuilderStore } from '@/stores/study-flow-builder'
+import { LanguageHint } from '@/components/builders/ai-interview/language-hint'
 import type { SettingsTabProps, ClosingRuleType, ResponsePreventionLevel } from '../types'
 import {
   LanguageSettingsCard,
@@ -19,7 +20,6 @@ function SettingsTabComponent({ studyId: _studyId, studyType, isReadOnly = false
     meta,
     setLanguage,
     setPassword,
-    setClosingRule,
     updateClosingRule,
     updateResponsePrevention,
     updateNotificationSettings,
@@ -32,17 +32,10 @@ function SettingsTabComponent({ studyId: _studyId, studyType, isReadOnly = false
 
   const paginationMode = flowSettings.pagination?.mode ?? 'one_per_page'
 
-  // Closing rule type change handler
+  // The card asks for this while the study may still be loading, so the limits of the last render can be outdated.
   const handleClosingRuleTypeChange = useCallback(
-    (type: ClosingRuleType) => {
-      setClosingRule({
-        type,
-        closeDate: type === 'date' || type === 'both' ? meta.closingRule.closeDate : undefined,
-        maxParticipants:
-          type === 'participant_count' || type === 'both' ? meta.closingRule.maxParticipants : undefined,
-      })
-    },
-    [meta.closingRule.closeDate, meta.closingRule.maxParticipants, setClosingRule]
+    (type: ClosingRuleType) => updateClosingRule({ type }),
+    [updateClosingRule]
   )
 
   // Pagination mode handler
@@ -68,8 +61,8 @@ function SettingsTabComponent({ studyId: _studyId, studyType, isReadOnly = false
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Column */}
         <div className="space-y-6">
-          {/* Session Recording - hidden for live_website (controlled per-task in Tasks tab) */}
-          {studyType !== 'live_website_test' && (
+          {/* Session Recording - hidden for live_website (controlled per-task in Tasks tab) and for written interviews */}
+          {studyType !== 'live_website_test' && studyType !== 'ai_interview' && (
             <div className="border rounded-lg">
               <div className="px-6 py-4 flex items-center gap-2">
                 <span className="text-base font-semibold">Session Recording</span>
@@ -91,7 +84,9 @@ function SettingsTabComponent({ studyId: _studyId, studyType, isReadOnly = false
             language={meta.language}
             onLanguageChange={setLanguage}
             isReadOnly={isReadOnly}
-          />
+          >
+            {studyType === 'ai_interview' && !isReadOnly && <LanguageHint choosing="page" selectId="language" />}
+          </LanguageSettingsCard>
           <EmailNotificationsCard
             settings={meta.notificationSettings}
             onEnabledChange={handleNotificationsEnabled}
@@ -116,6 +111,7 @@ function SettingsTabComponent({ studyId: _studyId, studyType, isReadOnly = false
             onDateChange={(date) => updateClosingRule({ closeDate: date })}
             onMaxParticipantsChange={(max) => updateClosingRule({ maxParticipants: max })}
             isReadOnly={isReadOnly}
+            hasRecordings={studyType !== 'ai_interview'}
           />
           <PasswordProtectionCard
             password={meta.password}

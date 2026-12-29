@@ -23,7 +23,7 @@ const favoriteSchema = z.object({
   study: z.object({
     id: z.string().uuid(),
     title: z.string(),
-    study_type: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test']),
+    study_type: z.enum(['card_sort', 'tree_test', 'survey', 'prototype_test', 'first_click', 'first_impression', 'live_website_test', 'ai_interview']),
     status: z.string(),
   }).optional(),
 })

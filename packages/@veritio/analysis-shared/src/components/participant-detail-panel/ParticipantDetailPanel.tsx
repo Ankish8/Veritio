@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Button } from '@veritio/ui/components/button'
 import { Badge } from '@veritio/ui/components/badge'
 import {
@@ -28,6 +28,8 @@ export interface ParticipantSummaryStats {
   completionPercent: number
   timeTakenMs: number | null
   status: string
+  /** Shown instead of the status itself. */
+  statusLabel?: string
   startedAt: Date
   completedAt: Date | null
 }
@@ -47,13 +49,15 @@ export interface ParticipantDetailPanelProps {
   onToggleExclude?: (exclude: boolean) => void
   displaySettings?: ParticipantDisplaySettings | null
   hideDefaultStats?: boolean
+  /** Comes first, for what nobody should miss. */
+  notice?: ReactNode
   children?: ReactNode
 }
 
 export function ParticipantDetailPanel({
   participantIndex,
   identifier: _identifier,
-  participantId: _participantId,
+  participantId,
   stats,
   demographics,
   urlTags,
@@ -65,6 +69,7 @@ export function ParticipantDetailPanel({
   onToggleExclude,
   displaySettings,
   hideDefaultStats = false,
+  notice,
   children,
 }: ParticipantDetailPanelProps) {
   const hasAnyDemographics = demographics && Object.keys(demographics).some(
@@ -76,22 +81,30 @@ export function ParticipantDetailPanel({
     demographics,
   })
 
+  const panel = useRef<HTMLDivElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  // The panel is far from the list in the document. "Next" and "previous" keep the focus.
+  useEffect(() => {
+    if (!panel.current?.contains(document.activeElement)) heading.current?.focus({ preventScroll: true })
+  }, [participantId])
+
   return (
-    <div className="flex flex-col h-full w-full overflow-hidden">
+    <div ref={panel} className="flex flex-col h-full w-full overflow-hidden">
       {/* Sticky Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b bg-background min-w-0">
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8"
+            className="h-8 w-8 focus-visible:bg-accent"
             onClick={() => onNavigate('prev')}
             disabled={!canNavigatePrev}
+            aria-label="Previous participant"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h2 className="text-sm font-semibold">{display.primary}</h2>
+            <h2 ref={heading} tabIndex={-1} className="text-sm font-semibold">{display.primary}</h2>
             {display.secondary && (
               <p className="text-xs text-muted-foreground truncate max-w-[200px]">
                 {display.secondary}
@@ -101,9 +114,10 @@ export function ParticipantDetailPanel({
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8"
+            className="h-8 w-8 focus-visible:bg-accent"
             onClick={() => onNavigate('next')}
             disabled={!canNavigateNext}
+            aria-label="Next participant"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -111,16 +125,19 @@ export function ParticipantDetailPanel({
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8"
+          className="h-8 w-8 focus-visible:bg-accent"
           onClick={onClose}
+          aria-label="Close participant"
         >
           <X className="h-4 w-4" />
         </Button>
       </div>
 
-      {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden w-full min-w-0">
+      {/* Scrollable Content, from the top again for the next participant */}
+      <div key={participantId} className="flex-1 overflow-y-auto overflow-x-hidden w-full min-w-0">
         <div className="p-4 space-y-6 w-full min-w-0">
+          {notice}
+
           {/* Summary Stats - hidden when study type renders custom stats */}
           {!hideDefaultStats && (
             <div className="grid grid-cols-2 gap-3 overflow-hidden w-full">
@@ -142,11 +159,13 @@ export function ParticipantDetailPanel({
                     <CheckCircle className="h-5 w-5 text-green-500" />
                   ) : stats.status === 'in_progress' ? (
                     <Clock className="h-5 w-5 text-amber-500" />
+                  ) : stats.status === 'over_limit' ? (
+                    <CheckCircle className="h-5 w-5 text-muted-foreground" />
                   ) : (
                     <XCircle className="h-5 w-5 text-red-500" />
                   )
                 }
-                label={stats.status.replace('_', ' ')}
+                label={stats.statusLabel ?? stats.status.replace('_', ' ')}
               />
             </div>
           )}
@@ -162,8 +181,8 @@ export function ParticipantDetailPanel({
               <InfoItem
                 label="Analysis"
                 value={
-                  isExcluded ? (
-                    <Badge variant="secondary" className="text-xs">Excluded</Badge>
+                  isExcluded || stats.status === 'over_limit' ? (
+                    <Badge variant="secondary" className="text-xs">{isExcluded ? 'Excluded' : 'Not counted'}</Badge>
                   ) : (
                     <Badge className="bg-green-100 text-green-800 text-xs">Included</Badge>
                   )

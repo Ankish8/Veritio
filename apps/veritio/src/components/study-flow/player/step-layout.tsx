@@ -3,6 +3,7 @@
 import DOMPurify from "dompurify";
 import { useMemo, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { useBranding } from "@/stores/study-flow-player";
 import { useBrandingContext } from "./branding-provider";
@@ -84,7 +85,7 @@ export function StepLayout({
           {showBackButton && onBack && (
             <button
               onClick={onBack}
-              className="hidden md:flex w-fit items-center gap-2 text-sm mb-6 transition-colors"
+              className="hidden md:flex w-fit items-center gap-2 text-sm mb-6 transition-colors focus-visible:underline underline-offset-4"
               style={{
                 color: "var(--style-text-secondary)",
                 ...(hasCustomBackground
@@ -103,8 +104,8 @@ export function StepLayout({
                   : {}),
               }}
             >
-              <ArrowLeft className="h-4 w-4" />
-              Back
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+              <BackLabel />
             </button>
           )}
 
@@ -162,6 +163,11 @@ export function StepLayout({
   );
 }
 
+/** On its own, because the static welcome page has no translations and no way back. */
+function BackLabel() {
+  return useTranslations("common")("back");
+}
+
 interface BrandedButtonProps {
   children: ReactNode;
   onClick?: () => void;
@@ -186,7 +192,7 @@ export function BrandedButton({
   // Use CSS variables for brand colors when active, otherwise use default button styling
   const brandedClasses =
     isActive && variant === "default" && !disabled
-      ? "bg-brand hover:bg-brand-hover text-brand-foreground border-brand"
+      ? "bg-brand hover:bg-brand-hover focus-visible:bg-brand-hover text-brand-foreground border-brand"
       : "";
 
   return (
@@ -198,7 +204,10 @@ export function BrandedButton({
       size={size}
       className={cn(
         "w-full sm:w-auto",
+        // Rings are hidden in the whole app, so this shows where the keyboard is
+        variant === "default" && "focus-visible:bg-foreground/75",
         brandedClasses,
+        "focus-visible:border-foreground",
         className,
         disabled && "opacity-50 cursor-not-allowed",
       )}

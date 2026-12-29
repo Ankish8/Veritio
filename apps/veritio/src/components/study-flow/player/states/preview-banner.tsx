@@ -10,7 +10,7 @@ export const PreviewBanner = memo(function PreviewBanner() {
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-2">
           <Eye className="h-4 w-4 text-slate-500" />
-          <span>This is a study preview. No data will be saved.</span>
+          <span>This is a study preview. Nothing here counts as a response.</span>
         </div>
         <PreviewDeviceToggle />
       </div>

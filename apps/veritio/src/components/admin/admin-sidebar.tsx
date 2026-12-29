@@ -53,12 +53,12 @@ export function AdminSidebar() {
           <Shield className="h-8 w-8 text-primary shrink-0" />
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
             <span className="text-sm font-semibold text-sidebar-foreground">Admin Panel</span>
-            <span className="text-xs text-sidebar-foreground/60">System Management</span>
+            <span className="text-xs text-sidebar-foreground/75">System Management</span>
           </div>
         </div>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent role="navigation" aria-label="Admin">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>

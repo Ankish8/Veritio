@@ -15,6 +15,7 @@ import {
   validateFirstImpressionContent,
   validateLiveWebsiteContent,
 } from './content-validators'
+import { validateInterviewGuide } from './content/ai-interview-validator'
 import { resetIssueCounter } from './utils'
 
 export function validateStudy(input: StudyValidationInput): ValidationResult {
@@ -112,6 +113,8 @@ export function validateStudy(input: StudyValidationInput): ValidationResult {
         }
       )
     )
+  } else if (input.studyType === 'ai_interview') {
+    issues.push(...validateInterviewGuide(input.interviewGuide))
   }
 
   const bySection: Partial<Record<ValidationSectionId, ValidationIssue[]>> = {}

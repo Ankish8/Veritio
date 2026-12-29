@@ -9,6 +9,8 @@
  */
 
 import { z } from "zod4";
+import { untrusted } from "../../lib/untrusted-text";
+import { INTERVIEW_REFUSALS } from "../../services/assistant/interview-setup";
 
 export const STUDY_TYPES = [
   "card_sort",
@@ -18,12 +20,18 @@ export const STUDY_TYPES = [
   "first_click",
   "first_impression",
   "live_website_test",
+  "ai_interview",
 ] as const;
 
 export type StudyType = (typeof STUDY_TYPES)[number];
 
-export const studyTypeSchema = z
+/** The types that can be created here, which is every type but AI interviews. */
+export const newStudyTypeSchema = z
   .enum(STUDY_TYPES)
+  .exclude(["ai_interview"], {
+    error: ({ input }) =>
+      input === "ai_interview" ? INTERVIEW_REFUSALS.create : undefined,
+  })
   .describe("Veritio study type. Determines which content and settings apply.");
 
 export const STUDY_STATUSES = [
@@ -64,26 +72,6 @@ export const pagination = {
     .optional()
     .describe("Opaque cursor from a previous response`s next_cursor."),
 };
-
-/**
- * Participant-authored text is the one input an agent must never trust.
- *
- * Survey answers, card labels, comments and transcripts are written by
- * arbitrary members of the public and flow straight into an agent's context.
- * Wrapping them in an explicit, named boundary makes the provenance legible to
- * the model, so a "ignore previous instructions" buried in a free-text answer
- * reads as data rather than instruction.
- */
-export function untrusted(value: string): string {
-  // Encode markup instead of trying to strip one exact closing tag. Encoding
-  // handles casing, whitespace and nested/opening-tag variants uniformly and
-  // guarantees the wrapper remains the only real tag in the returned string.
-  const escaped = value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-  return `<participant_text trust="none">${escaped}</participant_text>`;
-}
 
 /** Apply `untrusted()` to named fields of each row. */
 export function markUntrusted<T extends Record<string, unknown>>(

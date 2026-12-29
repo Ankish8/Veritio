@@ -31,7 +31,8 @@ export default function ParticipantError({
           We apologize for the inconvenience. Please try again or contact the researcher if the problem persists.
         </p>
 
-        <Button onClick={reset} className="w-full">
+        {/* React remembers a file that failed to load, so only a new page helps. */}
+        <Button onClick={error.name === 'ChunkLoadError' ? () => window.location.reload() : reset} className="w-full">
           <RefreshCw className="mr-2 h-4 w-4" />
           Try Again
         </Button>

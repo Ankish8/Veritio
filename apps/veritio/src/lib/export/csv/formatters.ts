@@ -8,6 +8,7 @@
 /**
  * Format a 2D array as a CSV string with proper escaping
  */
+import { createExportFilename } from '../utils'
 import { neutralizeCsvFormula } from './formula-safety'
 
 export function formatCSV(rows: unknown[][]): string {
@@ -98,24 +99,11 @@ export function formatArrayForCSV(arr: unknown[] | null | undefined): string {
 }
 
 /**
- * Sanitize a string for use in filenames
- */
-export function sanitizeFilename(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .slice(0, 50)
-}
-
-/**
  * Create a timestamped filename for exports
  */
 export function createCSVFilename(
   studyTitle: string,
   exportType: string
 ): string {
-  const sanitized = sanitizeFilename(studyTitle)
-  const timestamp = new Date().toISOString().split('T')[0]
-  return `${sanitized}_${exportType}_${timestamp}.csv`
+  return createExportFilename(studyTitle, exportType, 'csv')
 }

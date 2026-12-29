@@ -36,6 +36,7 @@ export function YesNoQuestion({
         <button
           type="button"
           onClick={() => handleSelect(true)}
+          aria-pressed={value === true}
           className={cn(
             'flex flex-col items-center gap-2 p-4 sm:p-6 rounded-xl border-2 transition-all',
             'flex-1 min-w-0 max-w-[180px] min-h-[100px]',
@@ -80,6 +81,7 @@ export function YesNoQuestion({
         <button
           type="button"
           onClick={() => handleSelect(false)}
+          aria-pressed={value === false}
           className={cn(
             'flex flex-col items-center gap-2 p-4 sm:p-6 rounded-xl border-2 transition-all',
             'flex-1 min-w-0 max-w-[180px] min-h-[100px]',

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Input } from '@veritio/ui/components/input'
 import { Label } from '@veritio/ui/components/label'
@@ -42,6 +43,7 @@ export function IdentifierPreview({ settings, selectedSectionId }: IdentifierPre
 // ============================================================================
 
 function DemographicProfilePreview({ settings, selectedSectionId }: IdentifierPreviewProps) {
+  const t = useTranslations('common')
   // Declared before any early return. This sat below `if (!config) return null`
   // and the "no fields enabled" bail-out, so toggling the last demographic
   // field off and back on changed the hook count between renders and React
@@ -249,7 +251,7 @@ function DemographicProfilePreview({ settings, selectedSectionId }: IdentifierPr
       subtitle={config.description}
       actions={
         <div className="flex justify-end">
-          <PreviewButton>Continue</PreviewButton>
+          <PreviewButton>{t('continue')}</PreviewButton>
         </div>
       }
     >

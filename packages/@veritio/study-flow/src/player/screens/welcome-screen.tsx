@@ -9,7 +9,7 @@ export interface WelcomeScreenProps {
   title: string
   message?: string | null
   estimatedDuration?: number | null
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
   /**
    * Overrides the label derived from studyType. `live_website_test` backs two
    * products (Website Prototype Test / Web App Test) that differ only by
@@ -29,6 +29,7 @@ const STUDY_TYPE_LABELS: Record<WelcomeScreenProps['studyType'], string> = {
   first_click: 'First Click Test',
   first_impression: 'First Impression Test',
   live_website_test: 'Web App Test',
+  ai_interview: 'AI Interview',
 }
 
 export function WelcomeScreen({

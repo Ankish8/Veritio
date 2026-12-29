@@ -1,5 +1,8 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
+import { InterviewFacts } from '@/components/players/ai-interview/interview-facts'
+import type { InterviewSummary } from '@/lib/ai-interview/types'
 import { ButtonBounce } from '../css-animations'
 import { useFlowSettings, usePlayerActions } from '@/stores/study-flow-player'
 import { KeyboardShortcutHint } from '@/components/ui/keyboard-shortcut-hint'
@@ -9,11 +12,13 @@ import { StepLayout, BrandedButton } from '../step-layout'
 import { RichContent } from '../rich-content'
 
 interface InstructionsStepProps {
-  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+  studyType: 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
   hasPracticeRound?: boolean
+  interview?: InterviewSummary
 }
 
-export function InstructionsStep({ studyType, hasPracticeRound = false }: InstructionsStepProps) {
+export function InstructionsStep({ studyType, hasPracticeRound = false, interview }: InstructionsStepProps) {
+  const t = useTranslations('interview')
   const flowSettings = useFlowSettings()
   const { nextStep, previousStep } = usePlayerActions()
   const { title, part1, part2 } = flowSettings.activityInstructions
@@ -45,18 +50,20 @@ export function InstructionsStep({ studyType, hasPracticeRound = false }: Instru
   }
   const activityName = activityNames[studyType] || 'Survey'
 
-  // Button text changes if starting with a practice round
-  const buttonText = showPracticeNotice ? 'Start Practice Round' : `Start ${activityName}`
+  // Button text changes if starting with a practice round, and for an interview it is their consent
+  const startText = showPracticeNotice ? 'Start Practice Round' : `Start ${activityName}`
+  const buttonText = interview ? t('start.agree') : startText
+  const fallbackTitle = interview ? t('title') : `${activityName} Instructions`
 
   return (
     <StepLayout
-      title={title || `${activityName} Instructions`}
+      title={title || fallbackTitle}
       showBackButton
       onBack={previousStep}
       actions={
         <div className="flex sm:justify-end">
           <ButtonBounce isActive={isTransitioning}>
-            <BrandedButton onClick={handleStart}>
+            <BrandedButton onClick={handleStart} className="h-auto min-h-12 whitespace-normal py-3">
               {buttonText}
               <KeyboardShortcutHint shortcut="enter" variant="dark" />
             </BrandedButton>
@@ -90,6 +97,12 @@ export function InstructionsStep({ studyType, hasPracticeRound = false }: Instru
         {part2 && (
           <div className="pt-6" style={{ borderTop: '1px solid var(--style-border-muted)' }}>
             <RichContent html={part2} />
+          </div>
+        )}
+
+        {interview && (
+          <div className="pt-6" style={{ borderTop: '1px solid var(--style-border-muted)' }}>
+            <InterviewFacts minutes={interview.minutes} language={interview.language} />
           </div>
         )}
 

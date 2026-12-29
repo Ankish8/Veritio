@@ -30,8 +30,9 @@ import {
   getSurveyResults,
   getTreeTestResults,
 } from "@/services/results";
+import { getInterviewOverview } from "@/services/results/ai-interview-overview";
 import { getLiveWebsiteOverview } from "@/services/results/live-website-overview";
-import { markParticipantText } from "@/mcp/tools/results";
+import { markParticipantText } from "@/lib/untrusted-text";
 import { ApiError } from "../../http/errors";
 import type { RouteDefinition } from "../define-route";
 import { queryBool, queryInt, uuidParam } from "../schemas";
@@ -48,6 +49,7 @@ const SUMMARY_TOOL: Record<string, StudyDataToolName> = {
   first_click: "get_first_click_results",
   first_impression: "get_first_impression_results",
   live_website_test: "get_live_website_results",
+  ai_interview: "get_ai_interview_results",
 };
 
 type ResultService = (
@@ -63,6 +65,7 @@ const DETAILED_RESULTS: Record<string, ResultService> = {
   first_click: getFirstClickResults as ResultService,
   first_impression: getFirstImpressionResults as ResultService,
   live_website_test: getLiveWebsiteOverview as ResultService,
+  ai_interview: getInterviewOverview as ResultService,
 };
 
 /** Per-study-type response tables, used to scope raw rows to a participant page. */
@@ -86,6 +89,7 @@ const RESPONSE_FIELDS: Record<string, string[]> = {
     "flowResponses",
     "participantVariants",
   ],
+  ai_interview: ["interviews", "flowResponses"],
 };
 
 async function runStudyTool(

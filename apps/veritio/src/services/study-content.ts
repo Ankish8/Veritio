@@ -22,6 +22,7 @@ import { listPrototypeTasks } from './prototype-task-service'
 import { listDesigns } from './first-impression-service'
 import { getTasks as getLiveWebsiteTasks } from './live-website-service'
 import { getABTestsForStudy } from './ab-test-service'
+import { getGuide } from './ai-interview/guide'
 import type { ContentType } from '../mcp/schemas/content'
 
 /** Sections of the participant journey that hold questions. */
@@ -118,6 +119,7 @@ const READERS: Record<ContentType, Reader> = {
   },
   first_impression_designs: (s, id) => unwrap(listDesigns(s as never, id)),
   live_website_tasks: (s, id) => unwrap(getLiveWebsiteTasks(s as never, id)),
+  interview_guide: async (s, id) => [await getGuide(s, id)],
   ab_tests: (s, id) => unwrap(getABTestsForStudy(s as never, id)),
 }
 

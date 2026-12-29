@@ -70,9 +70,13 @@ export interface QuestionnaireVariantComparison {
   comparePostTaskData: PostTaskData | null;
 }
 
+import { keepFocusInView } from "./keep-focus-in-view";
 import { ResultsPageHeader } from "./results-page-header";
 import { ResultsEmptyState } from "./results-empty-state";
 import { useResultsPageState } from "./use-results-page-state";
+
+/** Goes to the analysis tab, for example to one interview. */
+export type OpenAnalysis = (subTab: string, selectedId?: string) => void;
 
 export interface ResultsPageShellProps {
   // Study identifiers
@@ -89,7 +93,8 @@ export interface ResultsPageShellProps {
     | "prototype_test"
     | "first_click"
     | "first_impression"
-    | "live_website_test";
+    | "live_website_test"
+    | "ai_interview";
   studyStatus: string;
   shareCode: string;
   studyDescription: string | null;
@@ -116,12 +121,15 @@ export interface ResultsPageShellProps {
   participants: Participant[];
 
   // Tab content render props
-  renderOverviewContent: () => React.ReactNode;
+  renderOverviewContent: (props: {
+    onOpenAnalysis: OpenAnalysis;
+  }) => React.ReactNode;
   renderParticipantsContent: (props: {
     initialTab: "list" | "segments";
     onTabChange: (tab: "list" | "segments") => void;
     statusFilter: string;
     onStatusFilterChange: (filter: string) => void;
+    onOpenAnalysis: OpenAnalysis;
   }) => React.ReactNode;
   renderAnalysisContent: (props: {
     onNavigateToSegments: () => void;
@@ -210,6 +218,12 @@ export function ResultsPageShell({
     availableMainTabs,
   });
 
+  const handleOpenAnalysis: OpenAnalysis = (subTab, selectedId) => {
+    setAnalysisSubTab(subTab);
+    setSelectedTaskId(selectedId ?? null);
+    setActiveMainTab("analysis");
+  };
+
   // On a phone these tabs are the navigation that matters, so they take over
   // the bottom bar; global destinations stay in the sidebar trigger.
   const mobileTabItems = useMemo(
@@ -274,6 +288,7 @@ export function ResultsPageShell({
           <Tabs
             value={persistedState.activeMainTab}
             onValueChange={setActiveMainTab}
+            onFocus={keepFocusInView}
             className="space-y-2 flex flex-col flex-1 min-h-0"
           >
             {/* Variant filter above tabs */}
@@ -326,7 +341,7 @@ export function ResultsPageShell({
 
             {/* Keep Overview and Analysis mounted to preserve expensive state/data */}
             <TabsContent value="overview" keepMounted>
-              {renderOverviewContent()}
+              {renderOverviewContent({ onOpenAnalysis: handleOpenAnalysis })}
             </TabsContent>
 
             <TabsContent
@@ -341,6 +356,7 @@ export function ResultsPageShell({
                 ) => void,
                 statusFilter: persistedState.statusFilter,
                 onStatusFilterChange: setStatusFilter,
+                onOpenAnalysis: handleOpenAnalysis,
               })}
             </TabsContent>
 
@@ -386,6 +402,7 @@ export function ResultsPageShell({
                   participants={participants}
                   postTaskData={postTaskData}
                   onNavigateToSegments={handleNavigateToSegments}
+                  studyType={studyType === "ai_interview" ? studyType : undefined}
                 />
               )}
             </TabsContent>

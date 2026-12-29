@@ -11,6 +11,7 @@
 import { z } from "zod4";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
+  assertInterviewCanLaunch,
   rethrow,
   resolveOrganizationId,
   resolveStudyType,
@@ -22,6 +23,7 @@ import { decodeCursor, page, type Page } from "../schemas";
 import { badRequest } from "../../http/errors";
 
 export {
+  assertInterviewCanLaunch,
   rethrow,
   resolveOrganizationId,
   resolveStudyType,

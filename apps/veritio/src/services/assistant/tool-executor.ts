@@ -15,6 +15,7 @@ import { executeBuilderTool } from './builder-tools'
 import { executeBuilderWriteTool } from './builder-write-tools'
 import { executeCreateTool } from './create-tools'
 import { executeAction as executeComposioAction, getComposioConnection } from '../composio/index'
+import { markParticipantText } from '../../lib/untrusted-text'
 
 /**
  * Tool registry with categorization and display names.
@@ -90,6 +91,7 @@ const TOOL_REGISTRY: Record<string, ToolInfo> = {
   get_first_impression_results: { category: 'study', displayName: 'Fetching first impression results' },
   get_survey_results: { category: 'study', displayName: 'Fetching survey results' },
   get_live_website_results: { category: 'study', displayName: 'Fetching live website results' },
+  get_ai_interview_results: { category: 'study', displayName: 'Fetching interview results' },
   export_study_data: { category: 'study', displayName: 'Preparing export data' },
   create_export_job: { category: 'study', displayName: 'Creating export job' },
   generate_insights_report: { category: 'study', displayName: 'Generating insights report' },
@@ -210,17 +212,22 @@ export async function executeTool(
         if (!options.context.studyId || !options.context.studyType) {
           return { result: { error: 'No study selected. Create a study first using create_study.' } }
         }
-        return executeStudyTool(toolName as StudyDataToolName, args, {
+        return markInterviews(toolName, await executeStudyTool(toolName as StudyDataToolName, args, {
           supabase: options.supabase,
           studyId: options.context.studyId,
           studyType: options.context.studyType,
           userId: options.context.userId,
-        })
+        }))
     }
   }
 
   // Composio tool (fallback)
   return executeComposioTool(toolName, args, options)
+}
+
+/** People say a lot in an interview, so the model must not take it for instructions. */
+function markInterviews(toolName: string, result: ToolExecutionResult): ToolExecutionResult {
+  return toolName === 'get_ai_interview_results' ? { ...result, result: markParticipantText(result.result) } : result
 }
 
 async function executeComposioTool(

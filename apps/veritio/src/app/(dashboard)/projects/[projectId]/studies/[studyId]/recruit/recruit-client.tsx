@@ -36,7 +36,11 @@ import type { LoadFromStudyInput } from '@/stores/study-meta-store'
 import { useAuthFetch } from '@/hooks'
 import { useAutoSave } from '@/hooks/use-auto-save'
 import { useUnsavedChangesWarning } from '@/hooks/use-unsaved-changes-warning'
+import { changedSettings } from '@/lib/study-builder/changed-settings'
 import { withRetry } from '@/lib/utils/retry'
+
+import { defaultInvitation } from './default-invitation'
+import { savedCode } from './saved-code'
 
 // Panel hooks
 import { useRecruitPanels } from './hooks/use-recruit-panels'
@@ -53,8 +57,6 @@ interface RecruitClientProps {
   projectId: string
   study: Study
   project: Pick<Project, 'id' | 'name'>
-  studyCode: string
-  participantUrl: string
   baseUrl: string
   timeEstimate?: string
   hasEmailEnabled?: boolean
@@ -67,8 +69,6 @@ export const RecruitClient = memo(function RecruitClient({
   projectId,
   study,
   project,
-  studyCode,
-  participantUrl,
   baseUrl,
   timeEstimate,
   hasEmailEnabled,
@@ -92,6 +92,9 @@ export const RecruitClient = memo(function RecruitClient({
   } = useStudyMetaStore()
 
   const isDraft = study.status === 'draft'
+
+  const studyCode = useStudyMetaStore((state) => savedCode(state, study))
+  const participantUrl = `${baseUrl}/s/${studyCode}`
 
   // Seed the store from the server row, the way the builder does. The meta
   // store is a single global slot persisted to localStorage, so without this
@@ -122,18 +125,17 @@ export const RecruitClient = memo(function RecruitClient({
     const sentMeta = JSON.parse(JSON.stringify({ meta: freshMeta }))
 
     setSaveStatus('saving')
+    let advice = 'Please try again or check your connection.'
 
     try {
       const response = await withRetry(() => authFetch(`/api/studies/${studyId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          url_slug: freshMeta.urlSlug,
-          sharing_settings: freshMeta.sharingSettings,
-        }),
+        body: JSON.stringify(changedSettings(freshMeta, storeState._snapshot?.meta)),
       }))
 
       if (!response.ok) {
+        if (response.status === 409) advice = 'Another study already uses this address. Choose a different one.'
         throw new Error('Failed to save')
       }
 
@@ -142,7 +144,7 @@ export const RecruitClient = memo(function RecruitClient({
     } catch (error) {
       setSaveStatus('error')
       toast.error('Failed to save changes', {
-        description: 'Please try again or check your connection.',
+        description: advice,
       })
       throw error
     }
@@ -157,13 +159,19 @@ export const RecruitClient = memo(function RecruitClient({
     enabled: !isDraft,
   })
 
+  // A failed save has its own message, and the last saved address still works
+  const saveAddress = useCallback(async () => {
+    await saveNow().catch(() => {})
+    return savedCode(useStudyMetaStore.getState(), study)
+  }, [saveNow, study])
+
   // Show browser warning when leaving with unsaved changes
   useUnsavedChangesWarning(isDirty)
 
   // Combined save status
   const saveStatus: SaveStatus = isSaving
     ? 'saving'
-    : metaSaveStatus === 'error'
+    : metaSaveStatus === 'error' && isDirty
       ? 'error'
       : isDirty
         ? 'idle'
@@ -195,12 +203,8 @@ export const RecruitClient = memo(function RecruitClient({
 
   // Lifted email template state — shared between EmailTemplateCard and PanelInviteSection
   const isIncentiveEnabled = incentiveConfig?.enabled ?? false
-  const [emailSubject, setEmailSubject] = useState('Help us improve - Take a quick survey')
-  const [emailBody, setEmailBody] = useState(() =>
-    isIncentiveEnabled
-      ? `Hi there,\n\nWe're conducting research to improve our product and would love your feedback.\n\nStudy: {study_name}\nEstimated time: {time_estimate}\nReward: {incentive}\n\nClick here to participate:\n{link}\n\nYour input is valuable and will help us make better decisions.\n\nThank you!`
-      : `Hi there,\n\nWe're conducting research to improve our product and would love your feedback.\n\nStudy: {study_name}\nEstimated time: {time_estimate}\n\nClick here to participate:\n{link}\n\nYour input is valuable and will help us make better decisions.\n\nThank you!`
-  )
+  const [emailSubject, setEmailSubject] = useState(() => defaultInvitation(study.study_type, isIncentiveEnabled).subject)
+  const [emailBody, setEmailBody] = useState(() => defaultInvitation(study.study_type, isIncentiveEnabled).body)
 
   // Memoize panel options to prevent unnecessary re-renders
   const panelOptions = useMemo(() => ({
@@ -245,7 +249,7 @@ export const RecruitClient = memo(function RecruitClient({
           {/* Auto-save status indicator - same as Setup page */}
           {!isDraft && (
             <AutoSaveStatus
-              isDirty={isDirty}
+              isDirty={isDirty && metaHydrated}
               status={saveStatus}
               lastSavedAt={lastSavedAt}
               onSaveNow={isDirty && !isSaving ? saveNow : undefined}
@@ -255,9 +259,9 @@ export const RecruitClient = memo(function RecruitClient({
           {/* Preview Study button - only show for launched studies */}
           {!isDraft && (
             <Button asChild variant="outline" size="sm">
-              <a href={participantUrl} target="_blank" rel="noopener noreferrer">
-                <Eye className="mr-2 h-4 w-4" />
-                Preview Study
+              <a href={`${participantUrl}?preview=true`} target="_blank" rel="noopener noreferrer">
+                <Eye className="h-4 w-4 @2xl/header:mr-2" />
+                <span className="@max-2xl/header:sr-only">Preview Study</span>
               </a>
             </Button>
           )}
@@ -284,10 +288,11 @@ export const RecruitClient = memo(function RecruitClient({
             {/* Left Column - Link & Widget */}
             <div className="space-y-6">
               <ParticipantLinkCard
-                participantUrl={participantUrl}
                 studyCode={studyCode}
+                shareCode={study.share_code ?? ''}
                 urlSlug={study.url_slug}
                 onUrlSlugChange={setUrlSlug}
+                onSave={saveAddress}
                 isDraft={isDraft}
               />
 
@@ -295,6 +300,7 @@ export const RecruitClient = memo(function RecruitClient({
                 studyId={studyId}
                 studyCode={studyCode}
                 studyTitle={study.title}
+                studyType={study.study_type}
                 isDraft={isDraft}
                 baseUrl={baseUrl}
               />

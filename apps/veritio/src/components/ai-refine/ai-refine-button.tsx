@@ -38,11 +38,18 @@ export function AiRefineButton({
   const [phase, setPhase] = useState<Phase>('idle')
   const [_refinedText, setRefinedText] = useState('')
   const originalValueRef = useRef('')
+  const isUsed = useRef(false)
+
+  // The control they used is gone in the next phase, and the focus would go back to the top of the page.
+  const takeLostFocus = useCallback((control: HTMLElement | null) => {
+    if (isUsed.current && document.activeElement === document.body) control?.focus()
+  }, [])
 
   const isEmpty = !value?.trim()
 
   const handleAction = useCallback(async (action: RefineAction) => {
     originalValueRef.current = value
+    isUsed.current = true
     setRefinedText('')
     setPhase('loading')
 
@@ -70,7 +77,7 @@ export function AiRefineButton({
 
   if (phase === 'loading') {
     return (
-      <div className="flex items-center gap-1.5">
+      <div ref={takeLostFocus} tabIndex={-1} role="status" className="flex items-center gap-1.5">
         <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
         <span className="text-xs text-muted-foreground">Refining...</span>
       </div>
@@ -81,11 +88,11 @@ export function AiRefineButton({
     return (
       <div className="flex items-center gap-1.5">
         <span className="text-xs text-muted-foreground">Uses AI. Verify results.</span>
-        <Button size="sm" className="h-6 px-2 text-xs gap-1" onClick={handleApply}>
+        <Button ref={takeLostFocus} size="sm" className="h-6 px-2 text-xs gap-1 focus-visible:bg-foreground/75" onClick={handleApply}>
           <Check className="h-3 w-3" />
           Apply
         </Button>
-        <Button size="sm" variant="ghost" className="h-6 px-2 text-xs gap-1" onClick={handleDiscard}>
+        <Button size="sm" variant="ghost" className="h-6 px-2 text-xs gap-1 focus-visible:bg-accent" onClick={handleDiscard}>
           <X className="h-3 w-3" />
           Discard
         </Button>
@@ -96,8 +103,8 @@ export function AiRefineButton({
   if (phase === 'error') {
     return (
       <div className="flex items-center gap-1.5">
-        <span className="text-xs text-destructive truncate max-w-40">{error || 'Failed'}</span>
-        <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={handleDiscard}>
+        <span role="alert" className="max-w-44 text-xs text-destructive sm:max-w-80">{error || 'Failed'}</span>
+        <Button ref={takeLostFocus} size="sm" variant="ghost" className="h-6 px-2 text-xs focus-visible:bg-accent" onClick={handleDiscard}>
           Dismiss
         </Button>
       </div>
@@ -108,9 +115,10 @@ export function AiRefineButton({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
+          ref={takeLostFocus}
           variant="ghost"
           size="sm"
-          className={cn('h-6 gap-1 px-1.5 text-xs text-muted-foreground hover:text-foreground', className)}
+          className={cn('h-6 gap-1 px-1.5 text-xs text-muted-foreground hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground', className)}
           disabled={disabled || isEmpty}
           aria-label="Veritio AI"
         >

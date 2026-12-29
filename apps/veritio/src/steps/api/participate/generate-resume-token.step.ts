@@ -29,6 +29,7 @@ const progressSchema = z.object({
     questionId: z.string(),
     value: z.unknown(),
   })),
+  demographicData: z.record(z.unknown()).nullish(),
 }).optional()
 
 const bodySchema = z.object({

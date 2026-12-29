@@ -286,6 +286,17 @@ export function resolveAttachmentRefs<T>(obj: T, fileUrls: string[]): T {
   return obj
 }
 
+// ─── Realtime stream ─────────────────────────────────────────────────
+
+/**
+ * Which tool is running, and nothing else. Anyone who knows the id can listen to a stream, so what
+ * people said in an interview only comes with the HTTP reply.
+ */
+export function progressOnly(event: SSEEvent): SSEEvent | null {
+  if (event.type === 'tool_start') return event
+  return event.type === 'tool_done' ? { type: 'tool_done', toolName: event.toolName } : null
+}
+
 // ─── Stream consumer ─────────────────────────────────────────────────
 
 /** Consume OpenAI stream with timeout protection */

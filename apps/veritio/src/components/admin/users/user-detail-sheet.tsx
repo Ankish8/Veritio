@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { getStudyTypeLabel } from '@/lib/study-type-labels'
 
 interface UserDetailSheetProps {
   userId: string | null
@@ -115,7 +116,7 @@ export function UserDetailSheet({ userId, onClose }: UserDetailSheetProps) {
                         <div>
                           <p className="text-sm font-medium">{study.title || 'Untitled'}</p>
                           <div className="flex items-center gap-2 mt-1">
-                            <Badge variant="outline" className="text-xs">{study.study_type}</Badge>
+                            <Badge variant="outline" className="text-xs">{getStudyTypeLabel(study.study_type)}</Badge>
                             <Badge variant={study.status === 'active' ? 'default' : 'secondary'} className="text-xs">
                               {study.status}
                             </Badge>

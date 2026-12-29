@@ -253,10 +253,9 @@ export function usePlayerStoreCompat() {
     },
 
     initializeProgressiveReveal: () => {
-      const state = initReveal(getVisible())
-      if (state.activeQuestionId) {
-        progressive.initializeWithFirstQuestion(state.activeQuestionId)
-      }
+      const state = initReveal(progressive, getVisible(), responses.responses)
+      progressive.revealQuestions([...state.revealedQuestionIds])
+      progressive.setActiveQuestion(state.activeQuestionId)
     },
 
     getResponsesForSubmission: (): StudyFlowResponseInsert[] => {

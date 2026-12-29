@@ -5,7 +5,7 @@ import { useKeyboardShortcutsStore } from '@/stores/keyboard-shortcuts-store'
 import type { KeyboardShortcut } from '@/lib/keyboard-shortcuts/types'
 import type { BuilderTabId } from '@/components/builders/shared'
 
-type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test'
+type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'live_website_test' | 'ai_interview'
 
 const STUDY_TYPE_TAB_MAPPINGS: Record<StudyType, { id: BuilderTabId; label: string }[]> = {
   card_sort: [
@@ -55,6 +55,13 @@ const STUDY_TYPE_TAB_MAPPINGS: Record<StudyType, { id: BuilderTabId; label: stri
     { id: 'details', label: 'Details' },
     { id: 'live-website-setup', label: 'Website' },
     { id: 'live-website-tasks', label: 'Tasks' },
+    { id: 'study-flow', label: 'Study Flow' },
+    { id: 'settings', label: 'Settings' },
+    { id: 'branding', label: 'Branding' },
+  ],
+  ai_interview: [
+    { id: 'details', label: 'Details' },
+    { id: 'interview-guide', label: 'Interview' },
     { id: 'study-flow', label: 'Study Flow' },
     { id: 'settings', label: 'Settings' },
     { id: 'branding', label: 'Branding' },

@@ -10,7 +10,7 @@ import type {
 export const defaultWelcomeSettings: StudyFlowSettings['welcome'] = {
   enabled: true,
   title: 'Welcome',
-  message: '<p>Thank you for taking the time to participate in this study.</p><p>Your feedback will help us improve our information architecture.</p>',
+  message: '<p>Thank you for taking the time to participate in this study.</p><p>Your feedback will help us improve.</p>',
   includeStudyTitle: false,
   includeDescription: false,
   includePurpose: false,
@@ -210,6 +210,13 @@ export const liveWebsiteTestInstructions = {
   part2: undefined,
 }
 
+export const aiInterviewInstructions = {
+  title: 'About this interview',
+  part1: `<p>You're about to have a short conversation about your experiences.</p>
+<p>There are no right or wrong answers. Answer in your own words, and share as much as you like.</p>`,
+  part2: undefined,
+}
+
 /** Strip empty-string values so they don't override defaults during merge */
 function stripEmpty<T extends object>(obj: T | undefined): Partial<T> {
   if (!obj) return {}
@@ -245,7 +252,7 @@ export function createStudyFlowSettings(
   }
 }
 
-const STUDY_TYPE_INSTRUCTIONS: Record<StudyType, { enabled: boolean; part1: string; part2?: string }> = {
+const STUDY_TYPE_INSTRUCTIONS: Record<StudyType, { enabled: boolean; title?: string; part1: string; part2?: string }> = {
   tree_test: { enabled: true, ...treeTestInstructions },
   card_sort: { enabled: true, ...cardSortInstructions.open },
   prototype_test: { enabled: true, ...prototypeTestInstructions },
@@ -253,6 +260,7 @@ const STUDY_TYPE_INSTRUCTIONS: Record<StudyType, { enabled: boolean; part1: stri
   first_impression: { enabled: true, ...firstImpressionInstructions },
   survey: { enabled: false, part1: '' },
   live_website_test: { enabled: true, ...liveWebsiteTestInstructions },
+  ai_interview: { enabled: true, ...aiInterviewInstructions },
 }
 
 export function getDefaultInstructions(studyType: StudyType): StudyFlowSettings['activityInstructions'] {
@@ -291,7 +299,10 @@ export function migrateToStudyFlowSettings(
   // Only override defaults with DB column values if they contain HTML
   // (meaning the user actually edited them). Plain-text default strings
   // from createStudy should NOT replace the HTML-formatted defaults.
-  const hasHtml = (s: string) => /<[a-z][\s\S]*>/i.test(s)
+  const hasHtml = (s: string) => {
+    const tag = s.search(/<[a-z]/i)
+    return tag >= 0 && s.lastIndexOf('>') > tag
+  }
 
   if (welcomeMessage && hasHtml(welcomeMessage) && !existingSettings?.welcome?.message) {
     settings.welcome.message = welcomeMessage

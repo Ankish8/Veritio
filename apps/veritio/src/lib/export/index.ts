@@ -27,7 +27,6 @@ export {
   formatPercentForCSV,
   formatBooleanForCSV,
   formatArrayForCSV,
-  sanitizeFilename,
   createCSVFilename,
 } from './csv/index'
 

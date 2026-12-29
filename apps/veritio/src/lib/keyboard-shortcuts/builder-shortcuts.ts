@@ -18,7 +18,7 @@ const MOD = getModifierKey()
 
 // ─── Study Type to Tab Mapping ───────────────────────────
 // Different study types have different tabs in position 2
-type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression'
+type StudyType = 'card_sort' | 'tree_test' | 'survey' | 'prototype_test' | 'first_click' | 'first_impression' | 'ai_interview'
 
 interface TabInfo {
   id: string
@@ -65,6 +65,13 @@ const STUDY_TYPE_TABS: Record<StudyType, TabInfo[]> = {
   first_impression: [
     { id: 'details', label: 'Details' },
     { id: 'first-impression-designs', label: 'Designs' },
+    { id: 'study-flow', label: 'Study Flow' },
+    { id: 'settings', label: 'Settings' },
+    { id: 'branding', label: 'Branding' },
+  ],
+  ai_interview: [
+    { id: 'details', label: 'Details' },
+    { id: 'interview-guide', label: 'Interview' },
     { id: 'study-flow', label: 'Study Flow' },
     { id: 'settings', label: 'Settings' },
     { id: 'branding', label: 'Branding' },

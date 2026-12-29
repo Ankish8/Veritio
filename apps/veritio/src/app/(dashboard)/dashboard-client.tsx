@@ -2,25 +2,7 @@
 
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import {
-  FolderKanban,
-  FlaskConical,
-  Play,
-  Users,
-  Layers3,
-  GitBranch,
-  ClipboardList,
-  MousePointerClick,
-  Frame,
-  Eye,
-  Globe,
-  Scale,
-  AppWindow,
-} from "lucide-react";
-import {
-  getLiveWebsiteStudyLabel,
-  getLiveWebsiteStudyVariant,
-} from "@/lib/live-website/study-label";
+import { FolderKanban, FlaskConical, Play, Users } from "lucide-react";
 import { useDashboardStats } from "@/hooks/use-dashboard-stats";
 import { useWorkspaceInitialization } from "@/hooks/use-workspace-initialization";
 import { useCurrentUser } from "@/hooks/use-current-user";
@@ -37,7 +19,10 @@ import { WorkspaceInitializing } from "@/components/dashboard/workspace-initiali
 import { NewStudyDropdown } from "@/components/dashboard/new-study-dropdown";
 import { CreateStudyWithProjectDialog } from "@/components/dashboard/create-study-with-project-dialog";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { USE_CASES } from "@/lib/plugins/study-type-icons";
+import {
+  getStudyTypeDisplay,
+  useVisibleUseCases,
+} from "@/lib/plugins/study-type-icons";
 
 interface DashboardClientProps {
   userName: string | null;
@@ -51,7 +36,7 @@ export function DashboardClient({
   const { isInitializing } = useWorkspaceInitialization();
   const searchParams = useSearchParams();
   const requestedStudyType = searchParams.get("new-study");
-  const onboardingUseCase = USE_CASES.find(
+  const onboardingUseCase = useVisibleUseCases().find(
     (useCase) => useCase.studyType === requestedStudyType && !useCase.comingSoon,
   );
 
@@ -102,32 +87,6 @@ export function DashboardClient({
     ],
     [stats],
   );
-
-  const getStudyTypeConfig = (
-    studyType: string,
-    study?: { settings?: unknown },
-  ) => {
-    const configs = {
-      card_sort: { icon: Layers3, label: "Card Sort" },
-      tree_test: { icon: GitBranch, label: "Tree Test" },
-      survey: { icon: ClipboardList, label: "Survey" },
-      first_click: { icon: MousePointerClick, label: "First-Click Test" },
-      prototype_test: { icon: Frame, label: "Figma Prototype Test" },
-      first_impression: { icon: Eye, label: "First Impression Test" },
-      live_website_test: { icon: Globe, label: "Web App Test" },
-      preference_test: { icon: Scale, label: "Preference Test" },
-    };
-    if (studyType === "live_website_test") {
-      // Two products share this study_type — resolve which from the settings.
-      const isPrototype =
-        getLiveWebsiteStudyVariant(study?.settings) === "website_prototype";
-      return {
-        icon: isPrototype ? AppWindow : Globe,
-        label: getLiveWebsiteStudyLabel(study?.settings),
-      };
-    }
-    return configs[studyType as keyof typeof configs] || configs.card_sort;
-  };
 
   if (isInitializing) {
     return (
@@ -185,7 +144,9 @@ export function DashboardClient({
             recentStudies.slice(0, 4) as unknown as DashboardRecentStudy[]
           }
           isLoading={isLoading}
-          getStudyTypeConfig={getStudyTypeConfig}
+          getStudyTypeConfig={(studyType, study) =>
+            getStudyTypeDisplay(studyType, study?.settings)
+          }
           getStudyUrl={(study) =>
             `/projects/${study.project_id}/studies/${study.id}`
           }

@@ -131,6 +131,8 @@ describe("resources", () => {
     ]) {
       expect(text, `guidance should cover ${studyType}`).toContain(studyType);
     }
+    // Everyone can read this, also accounts that can't use AI interviews.
+    expect(text).not.toContain("ai_interview");
   });
 
   it("exposes no study data as a resource", async () => {

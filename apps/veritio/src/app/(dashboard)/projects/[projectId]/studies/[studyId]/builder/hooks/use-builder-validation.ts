@@ -61,7 +61,8 @@ export function useBuilderValidation({
     | "prototype_test"
     | "first_click"
     | "first_impression"
-    | "live_website_test";
+    | "live_website_test"
+    | "ai_interview";
   const { validate } = useStudyValidation({ studyId, studyType });
 
   const openPreview = useCallback(
@@ -176,24 +177,26 @@ export function useBuilderValidation({
     try {
       await launchStudy();
 
-      // Update Zustand meta store so the navigation header immediately
-      // reflects the launched state (Recruit/Results links become enabled)
-      useStudyMetaStore.setState((state) => ({
-        meta: {
-          ...state.meta,
-          status: "active" as const,
-          launchedAt: new Date().toISOString(),
-        },
-      }));
+      // The navigation header enables Recruit and Results at once. The rest
+      // of what the launch changed comes with the next page.
+      useStudyMetaStore.getState().syncStatus(studyId, "active");
 
       toast.success("Study launched successfully", {
         description:
           "Participants can now access your study via the share link.",
       });
       router.push(`/projects/${projectId}/studies/${studyId}/recruit`);
-    } catch {
+    } catch (error) {
+      // The API says what is in the way, such as a plan limit. A lost connection or a crash has no useful text.
+      const reason =
+        error instanceof Error &&
+        !(error instanceof TypeError) &&
+        error.message !== "Failed to update study"
+          ? error.message
+          : null;
       toast.error("Failed to launch study", {
         description:
+          reason ??
           "Please try again or contact support if the issue persists.",
       });
     } finally {
@@ -238,6 +241,10 @@ export function useBuilderValidation({
       // Live website tasks
       if (tab === "live-website-tasks" && taskId) {
         setHighlightedItem(taskId, "task");
+      }
+      // Interview guide: a question, the goal or the list of questions
+      if (tab === "interview-guide" && itemId) {
+        setHighlightedItem(itemId, "question");
       }
     },
     [

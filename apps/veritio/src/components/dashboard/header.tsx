@@ -1,6 +1,7 @@
 "use client";
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
 
 interface HeaderProps {
   title?: string;
@@ -10,10 +11,11 @@ interface HeaderProps {
 
 export function Header({ title, children, leftContent }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-10 flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border/50 bg-background/90 px-3 py-2 backdrop-blur-sm md:h-14 md:flex-nowrap md:px-4 md:py-0 md:rounded-t-2xl">
+    // With the focus inside, it comes in front of the tabs that cover it while a page is scrolled
+    <header className="@container/header sticky top-0 z-10 has-focus-visible:z-30 flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border/50 bg-background/90 px-3 py-2 backdrop-blur-sm md:h-14 md:flex-nowrap md:px-4 md:py-0 md:rounded-t-2xl">
       <SidebarTrigger className="h-11 w-11 shrink-0 md:hidden" />
       {leftContent && (
-        <div className="flex min-w-0 flex-1 items-center md:flex-none md:shrink-0">
+        <div className="flex min-w-0 flex-1 items-center md:flex-initial">
           {leftContent}
         </div>
       )}
@@ -29,7 +31,7 @@ export function Header({ title, children, leftContent }: HeaderProps) {
         // line of vertical space for what is usually two icon buttons. Wrapping
         // is still allowed, so genuinely wide actions drop to a second row
         // instead of squashing the title.
-        <div className="ml-auto flex w-auto min-w-0 flex-wrap items-center justify-end gap-2">
+        <div className={cn("ml-auto flex w-auto min-w-0 flex-wrap items-center justify-end gap-2", leftContent && "md:shrink-0")}>
           {children}
         </div>
       )}

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { getInterviewSummary } from '../ai-interview/guide'
 import { getStudyByShareCode } from './study-access'
 
 vi.mock('../ab-test-service', () => ({
@@ -11,6 +12,8 @@ vi.mock('../../lib/supabase/motia-client', () => ({
     throw new Error('no admin client in tests')
   },
 }))
+
+vi.mock('../ai-interview/guide', () => ({ getInterviewSummary: vi.fn() }))
 
 /**
  * Thenable PostgREST-style builder: every chainable method returns itself, and
@@ -115,6 +118,68 @@ describe('participant study access appearance context', () => {
 
     expect(result.error?.message).toBe('Incorrect password')
     expect(result.failureContext?.branding).toEqual(branding)
+  })
+
+  it('asks for the password in the language of the study, and says nothing else about it', async () => {
+    const { client } = basicStudyClient({
+      id: 'study-2',
+      title: 'Protected study',
+      status: 'active',
+      password: 'correct-password',
+      branding: null,
+      language: 'de',
+      study_type: 'ai_interview',
+      response_prevention_settings: null,
+    })
+
+    const result = await getStudyByShareCode(client as never, 'protected-study')
+
+    expect(result.data).toEqual({
+      password_required: true,
+      study_id: 'study-2',
+      title: 'Protected study',
+      branding: {},
+      language: 'de',
+    })
+  })
+})
+
+describe('an AI interview that nobody can take', () => {
+  const { client } = basicStudyClient({ id: 'study-4', title: 'Paying bills', status: 'active', password: null, branding: null, study_type: 'ai_interview' })
+
+  it('is paused for participants, and tells whoever tries it out why', async () => {
+    vi.mocked(getInterviewSummary).mockResolvedValue(null)
+
+    const forParticipants = await getStudyByShareCode(client as never, 'interview')
+    const inPreview = await getStudyByShareCode(client as never, 'interview', undefined, true)
+
+    expect(forParticipants.error?.message).toContain('paused')
+    expect(inPreview.error?.message).toContain('needs access to AI interviews')
+  })
+})
+
+describe('what the researcher noted about an AI interview', () => {
+  const notes = { description: 'Find out why people cancel', purpose: '<p>Cut cancellations</p>', participant_requirements: 'Cancelled last month' }
+  const payload = async (study: Record<string, unknown>) => {
+    vi.mocked(getInterviewSummary).mockResolvedValue({ minutes: 20, language: 'en', ready: true })
+    const { client } = fullStudyClient({ id: 'study-5', title: 'Subscriptions', status: 'active', password: null, ...notes, ...study })
+    const { data } = await getStudyByShareCode(client as never, 'interview')
+    return data
+  }
+
+  it('stays on the server', async () => {
+    const data = await payload({ study_type: 'ai_interview', settings: {} })
+    expect(data).toMatchObject({ title: 'Subscriptions', description: null, purpose: null, participant_requirements: null })
+    expect(JSON.stringify(data)).not.toMatch(/cancel/i)
+  })
+
+  it('reaches people when it is on the welcome page', async () => {
+    const welcome = { includeDescription: true, includeParticipantRequirements: true }
+    expect(await payload({ study_type: 'ai_interview', settings: { studyFlow: { welcome } } })).toMatchObject({ ...notes, purpose: null })
+  })
+
+  it('is sent as before for the other types', async () => {
+    expect(await payload({ study_type: 'survey', settings: {} })).toMatchObject(notes)
   })
 })
 

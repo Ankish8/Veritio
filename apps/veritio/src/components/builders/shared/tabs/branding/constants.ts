@@ -2,16 +2,16 @@ import type { RadiusOption, ThemeMode } from '@/components/builders/shared/types
 
 // Predefined color options
 export const COLOR_PRESETS = [
-  '#007A66', // Teal (default)
-  '#2563EB', // Blue
-  '#7C3AED', // Purple
-  '#DB2777', // Pink
-  '#DC2626', // Red
-  '#EA580C', // Orange
-  '#16A34A', // Green
-  '#0D9488', // Cyan
-  '#1F2937', // Gray
-  '#000000', // Black
+  { color: '#007A66', name: 'Teal' }, // default
+  { color: '#2563EB', name: 'Blue' },
+  { color: '#7C3AED', name: 'Purple' },
+  { color: '#DB2777', name: 'Pink' },
+  { color: '#DC2626', name: 'Red' },
+  { color: '#EA580C', name: 'Orange' },
+  { color: '#16A34A', name: 'Green' },
+  { color: '#0D9488', name: 'Cyan' },
+  { color: '#1F2937', name: 'Gray' },
+  { color: '#000000', name: 'Black' },
 ]
 
 // Radius options

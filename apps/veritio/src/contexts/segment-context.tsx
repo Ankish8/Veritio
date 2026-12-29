@@ -21,11 +21,15 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
+  useMemo,
   type ReactNode,
 } from 'react'
+import { matchesConditionsV2 } from '@/lib/segment-matching'
 import {
   SegmentDataSync,
+  parseConditions,
   useSegmentMetadata,
   useSegmentLegacy,
 } from '@/stores/segment-store'
@@ -96,6 +100,9 @@ interface SegmentContextValue {
   categoriesRange: { min: number; max: number }
   timeRange: { min: number; max: number }
 
+  // Who is in a segment, also when it is not applied
+  participantsIn: (segment: StudySegment) => Set<string>
+
   // Actions
   addFilter: (filter: Omit<SegmentFilter, 'id'>) => void
   updateFilter: (id: string, updates: Partial<SegmentFilter>) => void
@@ -145,6 +152,7 @@ export function SegmentProvider({
     >
       <SegmentContextProvider
         participants={participants}
+        flowResponses={flowResponses}
         flowQuestions={flowQuestions}
         responses={responses}
       >
@@ -160,11 +168,13 @@ export function SegmentProvider({
 function SegmentContextProvider({
   children,
   participants,
+  flowResponses,
   flowQuestions,
   responses,
 }: {
   children: ReactNode
   participants: Participant[]
+  flowResponses: StudyFlowResponseRow[]
   flowQuestions: StudyFlowQuestionRow[]
   responses?: ResponseData[]
 }) {
@@ -174,10 +184,31 @@ function SegmentContextProvider({
   // Compute metadata from data
   const metadata = useSegmentMetadata(participants, flowQuestions, responses)
 
+  const answersOf = useMemo(() => {
+    const byParticipant = new Map<string, StudyFlowResponseRow[]>()
+    for (const response of flowResponses) {
+      const answers = byParticipant.get(response.participant_id)
+      if (answers) answers.push(response)
+      else byParticipant.set(response.participant_id, [response])
+    }
+    return byParticipant
+  }, [flowResponses])
+
+  const participantsIn = useCallback((segment: StudySegment) => {
+    const conditions = parseConditions(segment.conditions)
+    const responseOf = new Map(responses?.map((response) => [response.participant_id, response]))
+    return new Set(
+      participants
+        .filter((participant) => matchesConditionsV2(participant, conditions, answersOf.get(participant.id) ?? [], flowQuestions, responseOf.get(participant.id)))
+        .map(({ id }) => id)
+    )
+  }, [participants, answersOf, flowQuestions, responses])
+
   // Combine into context value
   const value: SegmentContextValue = {
     ...storeState,
     ...metadata,
+    participantsIn,
   }
 
   return (

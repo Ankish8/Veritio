@@ -14,6 +14,7 @@ import { Pencil, Copy, Check } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { useAuthFetch, useSorting } from "@/hooks";
 import { getAnalysisIncludedParticipantCount } from "@/lib/analysis/participant-analysis-counts";
+import { useStudyTypeFilterOptions } from "@/lib/plugins/study-type-icons";
 import { prefetchStudy } from "@/lib/swr";
 import {
   Table,
@@ -53,7 +54,8 @@ export type StudyType =
   | "prototype_test"
   | "first_click"
   | "first_impression"
-  | "live_website_test";
+  | "live_website_test"
+  | "ai_interview";
 
 export interface StudyWithCount {
   id: string;
@@ -151,6 +153,7 @@ export const StudiesTable = memo(function StudiesTable({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StudyStatus | "all">("all");
   const [typeFilter, setTypeFilter] = useState<StudyType | "all">("all");
+  const typeOptions = useStudyTypeFilterOptions(studies);
   // Use deferred value for smooth filtering
   const deferredSearch = useDeferredValue(searchQuery);
 
@@ -255,13 +258,14 @@ export const StudiesTable = memo(function StudiesTable({
         statusFilter={statusFilter}
         onStatusFilterChange={handleStatusFilterChange}
         typeFilter={typeFilter}
+        typeOptions={typeOptions}
         onTypeFilterChange={handleTypeFilterChange}
         selectedCount={selectedIds.size}
         onBulkDelete={actions.openBulkDeleteDialog}
         isDeleting={actions.isDeleting}
       />
 
-      <div className="grid gap-3 md:hidden">
+      <div className="grid grid-cols-1 gap-3 md:hidden">
         {sortedData.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border/70 bg-muted/30 p-8 text-center">
             <p className="text-sm text-muted-foreground">
@@ -650,6 +654,8 @@ export const StudiesTable = memo(function StudiesTable({
               This will archive &ldquo;{actions.studyToArchive?.title}&rdquo;.
               Archived studies are hidden from your main views but can be
               restored anytime from the Archive.
+              {actions.studyToArchive?.status === "active" &&
+                " This study is live. People can still take part until you pause or end it."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -189,6 +189,8 @@ export function ChartTypeSwitcher({
                     isActive && 'bg-background shadow-sm'
                   )}
                   onClick={() => onChartTypeChange(option.type)}
+                  aria-label={option.label}
+                  aria-pressed={isActive}
                 >
                   <Icon className={cn('h-4 w-4', isActive ? 'text-foreground' : 'text-muted-foreground')} />
                 </Button>
