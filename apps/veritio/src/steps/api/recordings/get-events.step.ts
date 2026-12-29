@@ -42,10 +42,9 @@ export const config = {
 export const handler = async (req: ApiRequest, { logger }: ApiHandlerContext) => {
   const { studyId, recordingId } = req.pathParams
 
-  const queryParams = (req as any).query || {}
-  const eventType = queryParams.event_type as string | undefined
-  const startMs = queryParams.start_ms ? parseInt(queryParams.start_ms, 10) : undefined
-  const endMs = queryParams.end_ms ? parseInt(queryParams.end_ms, 10) : undefined
+  const eventType = req.queryParams.event_type as string | undefined
+  const startMs = req.queryParams.start_ms ? parseInt(req.queryParams.start_ms as string, 10) : undefined
+  const endMs = req.queryParams.end_ms ? parseInt(req.queryParams.end_ms as string, 10) : undefined
 
   const supabase = getMotiaSupabaseClient()
 

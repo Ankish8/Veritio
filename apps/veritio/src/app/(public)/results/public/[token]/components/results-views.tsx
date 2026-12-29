@@ -170,7 +170,7 @@ export function SurveyResultsView({
   const completedParticipants = participants.filter((p: any) => p.status === 'completed').length
 
   // Determine default tab
-  const defaultTab = showOverview ? 'overview' : 'questions'
+  const defaultTab = showOverview ? 'overview' : showAnalysis ? 'questions' : 'questionnaire'
 
   return (
     <Tabs defaultValue={defaultTab} className="space-y-6">

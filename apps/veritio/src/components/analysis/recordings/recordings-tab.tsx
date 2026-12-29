@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { useRecordings, type Recording } from "@/hooks/use-recordings";
 import { toast } from "@/components/ui/sonner";
 import { RecordingListPanel } from "./recording-list-panel";
-import { STATUS_CONFIG } from "./recording-card";
 import { prefetchPlaybackUrl } from "@/hooks/use-recording";
+import { hasPlayableFile } from "@/lib/recording/recording-state";
 import { createParticipantNumberMap } from "@/lib/utils/participant-utils";
 import {
   resolveParticipantDisplay,
@@ -210,9 +210,7 @@ export function RecordingsTab({
         if (statusFilter === "has_transcript") {
           if ((recording.transcript_word_count ?? 0) <= 0) return false;
         } else if (statusFilter === "playable") {
-          const config =
-            STATUS_CONFIG[recording.status as keyof typeof STATUS_CONFIG];
-          if (!config?.canPlay) return false;
+          if (!hasPlayableFile(recording)) return false;
         } else if (recording.status !== statusFilter) {
           return false;
         }
@@ -285,19 +283,12 @@ export function RecordingsTab({
 
   // Playable recordings for keyboard navigation
   const playableRecordings = useMemo(() => {
-    return filteredRecordings.filter((r) => {
-      const config = STATUS_CONFIG[r.status as keyof typeof STATUS_CONFIG];
-      return config?.canPlay;
-    });
+    return filteredRecordings.filter(hasPlayableFile);
   }, [filteredRecordings]);
 
   // Auto-select the first playable recording when recordings load
   const firstPlayableId = useMemo(() => {
-    const first = recordings.find((r) => {
-      const config = STATUS_CONFIG[r.status as keyof typeof STATUS_CONFIG];
-      return config?.canPlay;
-    });
-    return first?.id ?? null;
+    return recordings.find(hasPlayableFile)?.id ?? null;
   }, [recordings]);
 
   useEffect(() => {

@@ -134,7 +134,8 @@ function LiveWebsiteAnalysisTabBase({
   const [showCreateSegmentModal, setShowCreateSegmentModal] = useState(false)
 
   // Skip auth-dependent hooks in readOnly/public mode
-  const { labels: semanticLabels, regenerate: regenerateLabels } = useLiveWebsiteSemanticLabels(readOnly ? null : studyId)
+  const { labels: semanticLabels, regenerate } = useLiveWebsiteSemanticLabels(readOnly ? null : studyId)
+  const regenerateLabels = readOnly ? undefined : regenerate
 
   const authFetch = useAuthFetch()
 

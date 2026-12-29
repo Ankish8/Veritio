@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { createParticipantNumberMap } from '@/lib/utils/participant-utils'
+import { hasPlayableFile } from '@/lib/recording/recording-state'
 
 interface Recording {
   id: string
@@ -211,7 +212,7 @@ export default function PublicRecordingsView({
   }, [participants])
 
   const filteredRecordings = useMemo(() => {
-    let filtered = recordings.filter(r => r.status === 'completed' || r.status === 'ready' || r.status === 'transcribing')
+    let filtered = recordings.filter(hasPlayableFile)
     if (participantIds) {
       filtered = filtered.filter(r => participantIds.has(r.participant_id))
     }

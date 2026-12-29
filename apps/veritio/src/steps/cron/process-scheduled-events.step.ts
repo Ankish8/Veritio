@@ -33,15 +33,33 @@ export const config = {
 } satisfies StepConfig
 
 export const handler = async (_input: unknown, { logger, enqueue }: EventHandlerContext) => {
-  // Atomic claim: one UPDATE ... WHERE status='pending' AND due RETURNING *.
-  // A claimed row is invisible to the next tick, so a slow batch never
-  // double-delivers.
-  const { data: due, error } = (await scheduledEvents()
-    .update({ status: 'processing', updated_at: new Date().toISOString() })
+  // Pick the batch first: PostgREST ignores a limit on an UPDATE, so claiming in
+  // one step would take the whole backlog.
+  const { data: candidates, error: findError } = (await scheduledEvents()
+    .select('id')
     .eq('status', 'pending')
     .lte('scheduled_for', new Date().toISOString())
-    .select('id, job_id, topic, data, attempts')
-    .limit(BATCH_LIMIT)) as { data: DueRow[] | null; error: { message: string } | null }
+    .order('scheduled_for')
+    .limit(BATCH_LIMIT)) as { data: { id: string }[] | null; error: { message: string } | null }
+
+  if (findError) {
+    logger.error('Failed to find due scheduled events', { error: findError.message })
+    return
+  }
+  if (!candidates || candidates.length === 0) return
+
+  // Atomic claim: only rows still pending change hands, and only those come
+  // back, so two overlapping ticks never deliver the same row. The time is
+  // checked again because a study's closing date can move in between.
+  const { data: due, error } = (await scheduledEvents()
+    .update({ status: 'processing', updated_at: new Date().toISOString() })
+    .in('id', candidates.map((row) => row.id))
+    .eq('status', 'pending')
+    .lte('scheduled_for', new Date().toISOString())
+    .select('id, job_id, topic, data, attempts')) as {
+      data: DueRow[] | null
+      error: { message: string } | null
+    }
 
   if (error) {
     logger.error('Failed to claim due scheduled events', { error: error.message })

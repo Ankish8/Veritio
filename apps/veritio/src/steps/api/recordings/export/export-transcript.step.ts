@@ -8,7 +8,8 @@ import { getMotiaSupabaseClient } from '../../../../lib/supabase/motia-client'
 import { exportTranscriptAsText, exportTranscriptAsJson } from '../../../../services/recording/index'
 
 const querySchema = z.object({
-  format: z.enum(['text', 'json']).optional().default('text'),
+  // The app sends 'txt'. 'text' is the name this endpoint first documented.
+  format: z.enum(['txt', 'text', 'json']).optional().default('txt'),
   include_timestamps: z.string().optional(), // 'true' or 'false'
   include_speakers: z.string().optional(), // 'true' or 'false'
 })
@@ -35,8 +36,7 @@ export const config = {
 
 export const handler = async (req: ApiRequest, { logger }: ApiHandlerContext) => {
   const { studyId, recordingId } = req.pathParams
-  const queryParams = (req as any).query || {}
-  const query = querySchema.parse(queryParams)
+  const query = querySchema.parse(req.queryParams)
 
   const supabase = getMotiaSupabaseClient()
 

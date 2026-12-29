@@ -4,20 +4,24 @@ import { memo } from 'react'
 import { Loader2, AlertCircle, CheckCircle2, CircleDot, Trash2 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import type { Recording } from '@/hooks/use-recordings'
+import { hasPlayableFile } from '@/lib/recording/recording-state'
 import { resolveParticipantDisplay, extractDemographicsFromMetadata } from '@/lib/utils/participant-display'
 import type { Participant } from '@veritio/study-types'
 import type { ParticipantDisplaySettings } from '@veritio/study-types/study-flow-types'
 
-export const STATUS_CONFIG = {
-  uploading: { label: 'Uploading', icon: Loader2, iconClassName: 'animate-spin', canPlay: false },
-  processing: { label: 'Processing', icon: Loader2, iconClassName: 'animate-spin', canPlay: false },
-  ready: { label: 'Ready', icon: CircleDot, iconClassName: '', canPlay: true },
-  transcribing: { label: 'Transcribing', icon: Loader2, iconClassName: 'animate-spin', canPlay: true },
-  completed: { label: 'Completed', icon: CheckCircle2, iconClassName: '', canPlay: true },
-  failed: { label: 'Failed', icon: AlertCircle, iconClassName: '', canPlay: false },
-  abandoned: { label: 'Abandoned', icon: AlertCircle, iconClassName: '', canPlay: false },
-  deleted: { label: 'Deleted', icon: Trash2, iconClassName: '', canPlay: false },
+const STATUS_CONFIG = {
+  uploading: { label: 'Uploading', icon: Loader2, iconClassName: 'animate-spin' },
+  processing: { label: 'Processing', icon: Loader2, iconClassName: 'animate-spin' },
+  ready: { label: 'Ready', icon: CircleDot, iconClassName: '' },
+  transcribing: { label: 'Transcribing', icon: Loader2, iconClassName: 'animate-spin' },
+  completed: { label: 'Completed', icon: CheckCircle2, iconClassName: '' },
+  failed: { label: 'Failed', icon: AlertCircle, iconClassName: '' },
+  abandoned: { label: 'Abandoned', icon: AlertCircle, iconClassName: '' },
+  deleted: { label: 'Deleted', icon: Trash2, iconClassName: '' },
 }
+
+/** The recording is fine, only its transcript could not be made. */
+const TRANSCRIPT_FAILED_CONFIG = { ...STATUS_CONFIG.failed, label: 'Transcript failed' }
 
 export const formatDuration = (ms: number | null): string => {
   if (!ms) return '-'
@@ -46,9 +50,11 @@ export const RecordingCard = memo(function RecordingCard({
   onClick,
   onPreload,
 }: RecordingCardProps) {
-  const statusConfig = STATUS_CONFIG[recording.status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.failed
+  const canPlay = hasPlayableFile(recording)
+  const statusConfig = recording.status === 'failed' && canPlay
+    ? TRANSCRIPT_FAILED_CONFIG
+    : STATUS_CONFIG[recording.status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.failed
   const StatusIcon = statusConfig.icon
-  const canPlay = statusConfig.canPlay
 
   const demographics = extractDemographicsFromMetadata(participant?.metadata)
   const display = resolveParticipantDisplay(displaySettings, {

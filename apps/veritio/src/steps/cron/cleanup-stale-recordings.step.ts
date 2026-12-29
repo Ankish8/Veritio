@@ -4,6 +4,7 @@ import { createMotiaSupabaseClient } from '../../lib/supabase/motia-client'
 import { completeMultipartUpload, abortMultipartUpload, listUploadedParts, isR2PermanentError, prepareSortedParts } from '../../services/storage/r2-client'
 import type { CompletedPart } from '../../services/storage/r2-client'
 import { throttledMapSettled } from '../../lib/utils/async'
+import { uploadIdleCutoff } from '../../lib/recording/recording-state'
 
 export const config = {
   name: 'CleanupStaleRecordings',
@@ -13,9 +14,16 @@ export const config = {
   flows: ['recording-management'],
 } satisfies StepConfig
 
-const STALE_THRESHOLD_MS = 15 * 60 * 1000
 const FAILED_RETRY_WINDOW_MS = 5 * 24 * 60 * 60 * 1000 // 5 days — R2 multipart uploads expire after ~7 days
 const R2_CONCURRENCY = 10
+
+// Failures worth another try, as written by this job and the two finalize
+// endpoints. The leading dash keeps "- not recoverable" out.
+const RETRYABLE_FAILURE_FILTER =
+  'status_message.ilike."%- recoverable",status_message.ilike."%- will retry"'
+
+const RECORDING_COLUMNS =
+  'id, study_id, participant_id, storage_path, upload_id, chunk_etags, started_at, updated_at, status, status_message'
 
 // Module-level singleton — recordings table is partitioned across 7 monthly partitions,
 // so even indexed queries take 600-1000ms as PostgREST scans all partitions.
@@ -30,6 +38,8 @@ interface StaleRecording {
   upload_id: string
   chunk_etags: Array<{ PartNumber: number; ETag: string }> | null
   started_at: string
+  /** Moves each time a part is confirmed, so it is the last sign of life. */
+  updated_at: string
   status: string
   status_message: string | null
 }
@@ -41,21 +51,30 @@ interface ClassifiedRecordings {
   failedNoData: StaleRecording[]
 }
 
+/**
+ * Time from the start to the last sign of life. Counting up to now would add
+ * however long the upload sat idle. When no part was ever confirmed the two
+ * times match, and the length is unknown.
+ */
+function recordedMs(recording: StaleRecording): number | null {
+  const ms = Date.parse(recording.updated_at) - Date.parse(recording.started_at)
+  return ms >= 1000 ? ms : null
+}
+
 export const handler = async (_input: unknown, { logger, enqueue }: EventHandlerContext) => {
 
   logger.info('Running cleanup stale recordings cron job')
 
   try {
-    const staleUploadingCutoff = new Date(Date.now() - STALE_THRESHOLD_MS).toISOString()
     const failedRetryCutoff = new Date(Date.now() - FAILED_RETRY_WINDOW_MS).toISOString()
 
     // Fetch data directly instead of count-then-fetch — the count queries are equally slow
     // on the partitioned table and provide no benefit (if 0 rows, data fetch also returns empty)
     const { data: uploadingRecordings, error: uploadingError } = await supabase
       .from('recordings')
-      .select('id, study_id, participant_id, storage_path, upload_id, chunk_etags, started_at, status, status_message')
+      .select(RECORDING_COLUMNS)
       .eq('status', 'uploading')
-      .lt('started_at', staleUploadingCutoff) as any
+      .lt('updated_at', uploadIdleCutoff()) as any
 
     if (uploadingError) {
       logger.error('Failed to fetch uploading recordings', { error: uploadingError })
@@ -64,10 +83,10 @@ export const handler = async (_input: unknown, { logger, enqueue }: EventHandler
 
     const { data: failedRecordings, error: failedError } = await supabase
       .from('recordings')
-      .select('id, study_id, participant_id, storage_path, upload_id, chunk_etags, started_at, status, status_message')
+      .select(RECORDING_COLUMNS)
       .eq('status', 'failed')
       .gt('started_at', failedRetryCutoff)
-      .ilike('status_message', '%recoverable%') as any
+      .or(RETRYABLE_FAILURE_FILTER) as any
 
     if (failedError) {
       logger.error('Failed to fetch failed recordings', { error: failedError })
@@ -139,13 +158,13 @@ export const handler = async (_input: unknown, { logger, enqueue }: EventHandler
             PartNumber: p.PartNumber,
             ETag: p.ETag,
           }))
-          // Also persist recovered ETags to DB so future runs don't need to re-check R2
+          // Also persist recovered ETags to DB so future runs don't need to re-check R2.
+          // updated_at stays put: finding old parts is not new activity.
           await supabase
             .from('recordings')
             .update({
               chunk_etags: result.recording.chunk_etags as any,
               chunks_uploaded: result.parts.length,
-              updated_at: new Date().toISOString(),
             })
             .eq('id', result.recording.id)
         }
@@ -310,9 +329,8 @@ export const handler = async (_input: unknown, { logger, enqueue }: EventHandler
       for (let i = 0; i < readyRecordings.length; i += UPDATE_CHUNK_SIZE) {
         await Promise.all(
           readyRecordings.slice(i, i + UPDATE_CHUNK_SIZE).map(async (recording) => {
-          const startedAt = new Date(recording.started_at)
           const completedAt = new Date()
-          const durationMs = completedAt.getTime() - startedAt.getTime()
+          const durationMs = recordedMs(recording)
           const isRetry = recording.status === 'failed'
           const statusMessage = isRetry
             ? 'Recovered by cleanup job (retry from failed)'
@@ -350,7 +368,8 @@ export const handler = async (_input: unknown, { logger, enqueue }: EventHandler
       }
     }
 
-    // Transient R2 failures — mark as failed but recoverable for next retry
+    // Transient R2 failures — mark as failed but recoverable for next retry.
+    // updated_at stays put: it still marks when the session ended.
     const transientR2FailureIds = transientR2Failures.map((r) => r.id)
     if (transientR2FailureIds.length > 0) {
       const { error: transientFailError } = await supabase
@@ -358,7 +377,6 @@ export const handler = async (_input: unknown, { logger, enqueue }: EventHandler
         .update({
           status: 'failed',
           status_message: 'Cleanup job failed to finalize - will retry',
-          updated_at: now,
         })
         .in('id', transientR2FailureIds)
 

@@ -18,23 +18,18 @@ import { toast } from '@/components/ui/sonner'
 import { usePublicResultsSettings } from '@/hooks'
 import { EmbedCodeDialog } from '@/components/analysis/shared/embed-code-dialog'
 import { getAuthFetchInstance } from '@/lib/swr'
+import { getSharedSectionOptions } from '@/components/builders/shared/tabs/sharing/shared-section-options'
 import type { PublicResultsSettings } from '@/components/builders/shared/types'
 
 interface SharingTabProps {
   studyId: string
   shareCode: string
   studyStatus: string
+  /** Website tests can also share their recordings. */
+  studyType?: string
 }
 
-const METRICS_OPTIONS = [
-  { key: 'overview', label: 'Overview', description: 'Summary statistics and completion rates' },
-  { key: 'participants', label: 'Participants', description: 'Response count and timing data' },
-  { key: 'analysis', label: 'Analysis', description: 'Main study results and visualizations' },
-  { key: 'questionnaire', label: 'Questionnaire', description: 'Pre/post survey responses' },
-  { key: 'aiInsights', label: 'AI Insights', description: 'AI-generated insights report with charts' },
-] as const
-
-export function SharingTab({ studyId }: SharingTabProps) {
+export function SharingTab({ studyId, studyType }: SharingTabProps) {
   const [copiedResults, setCopiedResults] = useState(false)
   const [regenerating, setRegenerating] = useState(false)
   const [passwordValue, setPasswordValue] = useState('')
@@ -256,14 +251,12 @@ export function SharingTab({ studyId }: SharingTabProps) {
           <div className="space-y-3 pt-2 border-t">
             <Label className="text-sm font-medium">Shared Sections</Label>
             <div className="space-y-2">
-              {METRICS_OPTIONS.map((metric) => (
+              {getSharedSectionOptions(studyType).map((metric) => (
                 <div key={metric.key} className="flex items-start gap-3">
                   <Checkbox
                     id={`metric-${metric.key}`}
-                    checked={(settings.sharedMetrics[metric.key as keyof typeof settings.sharedMetrics] as boolean | undefined) ?? false}
-                    onCheckedChange={(checked) =>
-                      handleMetricToggle(metric.key as keyof PublicResultsSettings['sharedMetrics'], checked as boolean)
-                    }
+                    checked={settings.sharedMetrics[metric.key] ?? false}
+                    onCheckedChange={(checked) => handleMetricToggle(metric.key, checked as boolean)}
                   />
                   <div className="space-y-0.5">
                     <Label

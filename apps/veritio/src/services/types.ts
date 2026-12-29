@@ -375,6 +375,7 @@ export const sharedMetricsSchema = z.object({
   analysis: z.boolean(),
   questionnaire: z.boolean(),
   aiInsights: z.boolean().optional(),
+  recordings: z.boolean().optional(),
 }).passthrough()
 
 export const publicResultsSettingsSchema = z.object({
