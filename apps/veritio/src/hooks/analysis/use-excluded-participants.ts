@@ -57,6 +57,8 @@ function isStudyScopedCacheKey(key: unknown, studyId: string): boolean {
   return false
 }
 
+export const excludedParticipantsKey = (studyId: string) => `/api/studies/${studyId}/excluded-participants`
+
 const initialExcludedIdsByStudyId = new Map<string, string[]>()
 
 function setInitialExcludedIdsForStudy(studyId: string | null, excludedIds?: string[]) {
@@ -83,7 +85,7 @@ export function useExcludedParticipants(
 ): UseExcludedParticipantsReturn {
   const authFetch = useAuthFetch()
   const router = useRouter()
-  const swrKey = studyId ? `/api/studies/${studyId}/excluded-participants` : null
+  const swrKey = studyId && excludedParticipantsKey(studyId)
   const fallbackExcludedIds = useMemo(() => {
     setInitialExcludedIdsForStudy(studyId, initialExcludedIds)
     return initialExcludedIds ?? getInitialExcludedIdsForStudy(studyId)

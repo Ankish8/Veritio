@@ -2,6 +2,8 @@
 
 import { useEffect, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { useSWRConfig } from 'swr'
+import { excludedParticipantsKey } from './analysis/use-excluded-participants'
 
 /** Loading again would cancel a click on a link that is still opening its page. */
 const QUIET_MS = 10_000
@@ -24,6 +26,7 @@ const QUIET_MS = 10_000
  */
 export function useRealtimeResultsRefresh(studyId: string, enabled = true, everyMs = 10000) {
   const router = useRouter()
+  const { mutate } = useSWRConfig()
   const [, startTransition] = useTransition()
 
   useEffect(() => {
@@ -45,6 +48,8 @@ export function useRealtimeResultsRefresh(studyId: string, enabled = true, every
       if (!isUp || usedAt >= now) return
       // Once the address was changed with history.replaceState, router.refresh() loads twice and scrolls to the top.
       startTransition(() => router.replace(window.location.href, { scroll: false }))
+      // The browser has its own list of who is excluded, and a teammate may have changed it.
+      void mutate(excludedParticipantsKey(studyId))
     }
     function noteUse() {
       usedAt = Date.now()
@@ -61,5 +66,5 @@ export function useRealtimeResultsRefresh(studyId: string, enabled = true, every
       window.removeEventListener('pointerdown', noteUse, true)
       window.removeEventListener('keydown', noteUse, true)
     }
-  }, [studyId, enabled, everyMs, router, startTransition])
+  }, [studyId, enabled, everyMs, router, mutate, startTransition])
 }

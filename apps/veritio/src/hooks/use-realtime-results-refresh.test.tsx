@@ -5,6 +5,8 @@ import { useRealtimeResultsRefresh } from './use-realtime-results-refresh'
 
 const router = { replace: vi.fn() }
 vi.mock('next/navigation', () => ({ useRouter: () => router }))
+const cache = { mutate: vi.fn() }
+vi.mock('swr', async (original) => ({ ...(await original<object>()), useSWRConfig: () => cache }))
 
 const site = vi.fn(async () => new Response(null, { status: 200 }))
 
@@ -25,6 +27,7 @@ describe('loading new results by itself', () => {
     vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => (isHidden ? 'hidden' : 'visible'))
     isHidden = false
     router.replace.mockClear()
+    cache.mutate.mockClear()
     root = createRoot(document.createElement('div'))
     act(() => root.render(<ResultsPage />))
   })
@@ -43,6 +46,13 @@ describe('loading new results by itself', () => {
     expect(router.replace).toHaveBeenCalledExactlyOnceWith(window.location.href, { scroll: false })
     await wait(60)
     expect(router.replace).toHaveBeenCalledTimes(2)
+  })
+
+  it('also asks again who is excluded, because a teammate may have changed it', async () => {
+    await wait(59)
+    expect(cache.mutate).not.toHaveBeenCalled()
+    await wait(1)
+    expect(cache.mutate).toHaveBeenCalledExactlyOnceWith('/api/studies/study-1/excluded-participants')
   })
 
   it.each(['pointerdown', 'keydown'])('waits until nobody has used the page for ten seconds (%s)', async (use) => {
